@@ -30,13 +30,19 @@ public final class CRSResult {
 
     private final String definition;
     private final Format format;
+    private final String projJson;
 
     private CRSResult(String definition, Format format) {
+        this(definition, format, format == Format.PROJJSON ? definition : null);
+    }
+
+    private CRSResult(String definition, Format format, String projJson) {
         if (definition == null || definition.trim().isEmpty()) {
             throw new IllegalArgumentException("CRS definition must not be null or blank");
         }
         this.definition = definition;
         this.format = format;
+        this.projJson = projJson;
     }
 
     /**
@@ -47,6 +53,15 @@ public final class CRSResult {
      */
     public static CRSResult proj4(String proj4String) {
         return new CRSResult(proj4String, Format.PROJ4);
+    }
+
+    // Some built-ins use a PROJ string for execution and an EPSG definition for metadata.
+    static CRSResult proj4(String definition, String projJson) {
+        return new CRSResult(definition, Format.PROJ4, projJson);
+    }
+
+    String getProjJson() {
+        return projJson;
     }
 
     /**
