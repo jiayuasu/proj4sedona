@@ -1,5 +1,7 @@
 package org.datasyslab.proj4sedona.defs;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,6 +28,39 @@ class DefsTest {
     }
 
     // ==================== Basic Registry Operations ====================
+
+    @Test
+    void registeredMetadataKeepsSourceAxesAndFollowsReplacements() {
+        Defs.globals();
+        Defs.clearProviders();
+        String name = "TEST:7";
+        String source = "{\"type\":\"GeographicCRS\",\"name\":\"Three axes\","
+                + "\"coordinate_system\":{\"subtype\":\"ellipsoidal\",\"axis\":["
+                + "{\"name\":\"Latitude\",\"direction\":\"north\",\"unit\":\"degree\"},"
+                + "{\"name\":\"Longitude\",\"direction\":\"east\",\"unit\":\"degree\"},"
+                + "{\"name\":\"Height\",\"direction\":\"up\",\"unit\":\"metre\"}]}}";
+        Defs.set(name, source);
+        Defs.alias("three-axes", name);
+        JsonObject registered = JsonParser.parseString(Defs.getProjJson("three-axes")).getAsJsonObject();
+        assertEquals(3, registered.getAsJsonObject("coordinate_system").getAsJsonArray("axis").size());
+        assertEquals(7, registered.getAsJsonObject("id").get("code").getAsInt());
+
+        Defs.set(name, "+proj=longlat +datum=WGS84");
+        JsonObject replacement = JsonParser.parseString(Defs.getProjJson(name)).getAsJsonObject();
+        assertEquals(2, replacement.getAsJsonObject("coordinate_system").getAsJsonArray("axis").size());
+        Defs.remove(name);
+        assertNull(Defs.getProjJson(name));
+    }
+
+    @Test
+    void webMercatorHasItsEpsgBaseAndMethodOffline() {
+        Defs.globals();
+        Defs.clearProviders();
+        JsonObject json = JsonParser.parseString(Defs.getProjJson("EPSG:3857")).getAsJsonObject();
+        assertEquals(4326, json.getAsJsonObject("base_crs").getAsJsonObject("id").get("code").getAsInt());
+        assertEquals(1024, json.getAsJsonObject("conversion").getAsJsonObject("method")
+                .getAsJsonObject("id").get("code").getAsInt());
+    }
 
     @Test
     void testSetAndGetProjString() {

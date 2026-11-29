@@ -1,7 +1,13 @@
 package org.datasyslab.proj4sedona.defs;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import org.datasyslab.proj4sedona.core.Proj;
 import org.datasyslab.proj4sedona.core.ProjectionDef;
+import org.datasyslab.proj4sedona.parser.CRSSerializer;
 import org.datasyslab.proj4sedona.parser.ProjString;
 import org.datasyslab.proj4sedona.parser.WktParser;
 
@@ -45,7 +51,7 @@ import org.datasyslab.proj4sedona.util.CRSUtils;
 public final class Defs {
 
     /** Cache of parsed projection definitions, keyed by normalized name */
-    private static final Map<String, ProjectionDef> definitions = new ConcurrentHashMap<>();
+    private static final Map<String, RegisteredDefinition> definitions = new ConcurrentHashMap<>();
     /**
      * Definitions resolved by {@link #getLocal} from non-remote providers, kept apart from
      * {@link #definitions} so an offline lookup never shadows a higher-priority remote
@@ -64,6 +70,18 @@ public final class Defs {
         Pattern.compile("^([A-Za-z][A-Za-z0-9_]*):(\\S+)$");
 
     // ==================== Provider Chain ====================
+
+    // Keep source metadata and execution parameters in the same cache entry across
+    // replacement, removal and aliasing. Projection initialization is intentionally lossy.
+    private static final class RegisteredDefinition {
+        final ProjectionDef projection;
+        final String projJson;
+
+        RegisteredDefinition(ProjectionDef projection, String projJson) {
+            this.projection = projection;
+            this.projJson = projJson;
+        }
+    }
 
     /** A provider paired with its priority for ordering. */
     private static final class ProviderEntry implements Comparable<ProviderEntry> {
@@ -195,22 +213,14 @@ public final class Defs {
             return;
         }
 
-        ProjectionDef def;
-        if (trimmed.charAt(0) == '+') {
-            def = ProjString.parse(trimmed);
-        } else if (trimmed.charAt(0) == '{') {
-            // PROJJSON
-            @SuppressWarnings("unchecked")
-            Map<String, Object> json = GSON.fromJson(trimmed, Map.class);
-            def = WktParser.parse(json);
+        if (trimmed.charAt(0) == '{') {
+            definitions.put(key, registerProjJson(key, JsonParser.parseString(trimmed).getAsJsonObject()));
         } else {
-            // WKT1 / WKT2
-            def = WktParser.parse(trimmed);
+            ProjectionDef def = trimmed.charAt(0) == '+'
+                    ? ProjString.parse(trimmed) : WktParser.parse(trimmed);
+            def.setSrsCode(key);
+            definitions.put(key, new RegisteredDefinition(def, null));
         }
-        // The registered code identifies the definition (parsers may have set srsCode
-        // to the raw definition or its embedded name).
-        def.setSrsCode(key);
-        definitions.put(key, def);
         localDefinitions.remove(key);
     }
 
@@ -227,9 +237,7 @@ public final class Defs {
             remove(key);
             return;
         }
-        ProjectionDef def = WktParser.parse(projjson);
-        def.setSrsCode(key);
-        definitions.put(key, def);
+        definitions.put(key, registerProjJson(key, GSON.toJsonTree(projjson).getAsJsonObject()));
         localDefinitions.remove(key);
     }
 
@@ -247,7 +255,7 @@ public final class Defs {
             if (def.getSrsCode() == null) {
                 def.setSrsCode(key);
             }
-            definitions.put(key, def);
+            definitions.put(key, new RegisteredDefinition(def, null));
             localDefinitions.remove(key);
         }
     }
@@ -272,6 +280,26 @@ public final class Defs {
      *         open circuit, or invalid response
      */
     public static ProjectionDef get(String name) {
+        RegisteredDefinition entry = lookup(name);
+        return entry == null ? null : entry.projection;
+    }
+
+    /**
+     * Get the registered CRS as PROJJSON, or null for an unknown name. Use this
+     * for file metadata: a registry document retains its conversion method, datum
+     * and axes even when those details are unnecessary for executing a transform.
+     * Definitions registered only as projection parameters are serialized on demand.
+     */
+    public static String getProjJson(String name) {
+        RegisteredDefinition entry = lookup(name);
+        if (entry == null) {
+            return null;
+        }
+        return entry.projJson != null ? entry.projJson
+            : CRSSerializer.toProjJson(new Proj(entry.projection));
+    }
+
+    private static RegisteredDefinition lookup(String name) {
         // Auto-initialize globals if not yet done
         if (!globalsInitialized) {
             globals();
@@ -281,7 +309,7 @@ public final class Defs {
         String normalizedName = CRSUtils.normalizeAuthorityCode(name);
 
         // Check local cache first
-        ProjectionDef def = definitions.get(normalizedName);
+        RegisteredDefinition def = definitions.get(normalizedName);
         if (def != null) {
             return def;
         }
@@ -293,8 +321,8 @@ public final class Defs {
             String code = matcher.group(2);
             def = resolveFromProviders(authority, code, normalizedName);
             if (def != null) {
-                definitions.put(normalizedName, def);
-                return def;
+                RegisteredDefinition cached = definitions.putIfAbsent(normalizedName, def);
+                return cached != null ? cached : def;
             }
         }
 
@@ -324,11 +352,11 @@ public final class Defs {
             globals();
         }
         String normalizedName = CRSUtils.normalizeAuthorityCode(name);
-        ProjectionDef def = definitions.get(normalizedName);
-        if (def != null) {
-            return def;
+        RegisteredDefinition cached = definitions.get(normalizedName);
+        if (cached != null) {
+            return cached.projection;
         }
-        def = localDefinitions.get(normalizedName);
+        ProjectionDef def = localDefinitions.get(normalizedName);
         if (def != null) {
             return def;
         }
@@ -344,7 +372,7 @@ public final class Defs {
             }
             CRSResult result = entry.provider.resolve(authority, code);
             if (result != null) {
-                def = parseResult(result, normalizedName);
+                def = parseResult(result, normalizedName).projection;
                 if (def != null) {
                     localDefinitions.put(normalizedName, def);
                 }
@@ -380,7 +408,7 @@ public final class Defs {
     /**
      * Iterate through providers in priority order, parse the first non-null result.
      */
-    private static ProjectionDef resolveFromProviders(String authority, String code, String fullCode) {
+    private static RegisteredDefinition resolveFromProviders(String authority, String code, String fullCode) {
         for (ProviderEntry entry : providers) {
             CRSResult result = entry.provider.resolve(authority, code);
             if (result != null) {
@@ -393,8 +421,7 @@ public final class Defs {
     /**
      * Parse a {@link CRSResult} into a {@link ProjectionDef} based on its format.
      */
-    @SuppressWarnings("unchecked")
-    private static ProjectionDef parseResult(CRSResult result, String fullCode) {
+    private static RegisteredDefinition parseResult(CRSResult result, String fullCode) {
         try {
             ProjectionDef def;
             switch (result.getFormat()) {
@@ -402,9 +429,8 @@ public final class Defs {
                     def = ProjString.parse(result.getDefinition());
                     break;
                 case PROJJSON:
-                    Map<String, Object> json = GSON.fromJson(result.getDefinition(), Map.class);
-                    def = WktParser.parse(json);
-                    break;
+                    return registerProjJson(fullCode,
+                            JsonParser.parseString(result.getDefinition()).getAsJsonObject());
                 case WKT1:
                 case WKT2:
                     def = WktParser.parse(result.getDefinition());
@@ -413,13 +439,57 @@ public final class Defs {
                     throw new IllegalArgumentException("Unknown CRSResult format: " + result.getFormat());
             }
             def.setSrsCode(fullCode);
-            return def;
+            return new RegisteredDefinition(def, result.getProjJson());
         } catch (CRSFetchException e) {
             throw e; // re-throw provider exceptions as-is
         } catch (Exception e) {
             throw new CRSFetchException(fullCode, CRSFetchException.Reason.INVALID_RESPONSE,
                 "Failed to parse CRS definition for " + fullCode + ": " + e.getMessage(), e);
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static RegisteredDefinition registerProjJson(String name, JsonObject json) {
+        ProjectionDef def = WktParser.parse((Map<String, Object>) GSON.fromJson(json, Map.class));
+        def.setSrsCode(name);
+        // Registration supplies the identity even for a custom document without an id.
+        // An alias shares this entry and therefore still names the original registered CRS.
+        Matcher code = AUTHORITY_CODE_PATTERN.matcher(name);
+        if (code.matches()) {
+            JsonObject id = new JsonObject();
+            id.addProperty("authority", code.group(1));
+            try {
+                id.addProperty("code", Integer.valueOf(code.group(2)));
+            } catch (NumberFormatException e) {
+                id.addProperty("code", code.group(2));
+            }
+            JsonElement declared = json.get("id");
+            if (declared == null && json.get("ids") instanceof JsonArray) {
+                JsonArray ids = json.getAsJsonArray("ids");
+                if (ids.isEmpty() || !sameIdentifier(ids.get(0), id)) {
+                    JsonArray registered = new JsonArray();
+                    registered.add(id);
+                    for (JsonElement existing : ids) {
+                        if (!sameIdentifier(existing, id)) {
+                            registered.add(existing);
+                        }
+                    }
+                    json.add("ids", registered);
+                }
+            } else if (!sameIdentifier(declared, id)) {
+                json.add("id", id);
+            }
+        }
+        return new RegisteredDefinition(def, GSON.toJson(json));
+    }
+
+    private static boolean sameIdentifier(JsonElement declared, JsonObject registered) {
+        if (!(declared instanceof JsonObject)) {
+            return false;
+        }
+        JsonObject id = declared.getAsJsonObject();
+        return registered.get("authority").equals(id.get("authority"))
+                && registered.get("code").equals(id.get("code"));
     }
 
     // ==================== Cache Inspection ====================
@@ -449,9 +519,9 @@ public final class Defs {
      */
     public static ProjectionDef remove(String name) {
         String key = CRSUtils.normalizeAuthorityCode(name);
-        ProjectionDef removed = definitions.remove(key);
+        RegisteredDefinition removed = definitions.remove(key);
         ProjectionDef local = localDefinitions.remove(key);
-        return removed != null ? removed : local;
+        return removed != null ? removed.projection : local;
     }
 
     /**
@@ -469,7 +539,7 @@ public final class Defs {
             globals();
         }
         String normalizedExisting = CRSUtils.normalizeAuthorityCode(existingName);
-        ProjectionDef def = definitions.get(normalizedExisting);
+        RegisteredDefinition def = definitions.get(normalizedExisting);
         if (def == null) {
             throw new IllegalArgumentException("Definition not found: " + existingName);
         }
@@ -509,12 +579,12 @@ public final class Defs {
         CRSResult wgs84Result = builtIn.resolve("epsg", "4326");
         CRSResult webMercResult = builtIn.resolve("epsg", "3857");
         if (wgs84Result != null) {
-            ProjectionDef wgs84 = parseResult(wgs84Result, "EPSG:4326");
+            RegisteredDefinition wgs84 = parseResult(wgs84Result, "EPSG:4326");
             definitions.put("EPSG:4326", wgs84);
             definitions.put(CRSUtils.normalizeAuthorityCode("WGS84"), wgs84);
         }
         if (webMercResult != null) {
-            ProjectionDef webMerc = parseResult(webMercResult, "EPSG:3857");
+            RegisteredDefinition webMerc = parseResult(webMercResult, "EPSG:3857");
             definitions.put("EPSG:3857", webMerc);
             definitions.put(CRSUtils.normalizeAuthorityCode("EPSG:3785"), webMerc);
             definitions.put(CRSUtils.normalizeAuthorityCode("GOOGLE"), webMerc);
