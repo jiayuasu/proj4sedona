@@ -22,8 +22,8 @@ Proj fromJson = new Proj("{\"type\": \"ProjectedCRS\", ...}");
 | Format | How it is detected |
 |--------|-------------------|
 | PROJ string | Starts with `+` |
-| WKT1 | Contains `[` and starts with `PROJCS`, `GEOGCS`, `GEOCCS`, or `LOCAL_CS` |
-| WKT2 | Contains `[` and starts with `PROJCRS`, `GEOGCRS`, `GEODCRS`, `BOUNDCRS`, or `VERTCRS` |
+| WKT1 | Contains `[`, or is a node written with parentheses, and starts with `PROJCS`, `GEOGCS`, `GEOCCS`, or `LOCAL_CS` |
+| WKT2 | Contains `[`, or is a node written with parentheses, and starts with `PROJCRS`, `GEOGCRS`, `GEODCRS`, `BOUNDCRS`, or `VERTCRS` |
 | PROJJSON | Starts with `{` |
 | Authority code | Matches pattern `AUTHORITY:CODE` (e.g., `EPSG:4326`, `ESRI:102001`, `IAU_2015:49900`) |
 | Shorthand alias | Matches a pre-registered name like `WGS84` or `GOOGLE` |
@@ -121,6 +121,15 @@ String wkt2 = "GEOGCRS[\"WGS 84\"," +
 
 Proj wgs84 = new Proj(wkt2);
 ```
+
+### Accepted WKT Syntax
+
+Both WKT versions are read leniently where the standards allow more than one spelling:
+
+- Nodes may be delimited with parentheses instead of brackets, as in
+  `GEOGCS("WGS 84", DATUM(...), ...)`. A name that is registered with `Defs` is
+  looked up first, so a registered name such as `NAD83(HARN)` is never parsed as WKT.
+- Numbers may use an exponent in either case (`2.19e-07` or `2.19E-07`).
 
 ### Detecting WKT Version
 

@@ -140,7 +140,7 @@ public class Proj {
      * <ul>
      *   <li>PROJ string: starts with '+'</li>
      *   <li>PROJJSON: starts with '{'</li>
-     *   <li>WKT1/WKT2: contains '['</li>
+     *   <li>WKT1/WKT2: contains '[', or starts with a keyword and '('</li>
      *   <li>EPSG codes: looked up in Defs registry</li>
      * </ul>
      */
@@ -172,8 +172,10 @@ public class Proj {
                 throw new IllegalArgumentException("Invalid PROJJSON: " + e.getMessage(), e);
             }
         }
-        // Check if it's WKT format (contains '[' and doesn't start with '+')
-        else if (WktParser.isWkt(trimmed)) {
+        // Check if it's WKT format: brackets or parentheses, and not a PROJ string. A
+        // registered name comes first, as in proj4js's parseCode, so that a name with
+        // a parenthesis, such as "NAD83(HARN)", is looked up instead of parsed.
+        else if (WktParser.isWkt(trimmed) && !Defs.has(trimmed)) {
             out = WktParser.parse(trimmed);
         } else {
             // Try looking up in the Defs registry (for EPSG codes, aliases, etc.)

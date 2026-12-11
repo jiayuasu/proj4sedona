@@ -1,6 +1,7 @@
 package org.datasyslab.proj4sedona.parser;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 /**
  * WKT version detection utilities.
@@ -21,6 +22,10 @@ public enum WktVersion {
      * Uses keywords like PROJCRS, GEOGCRS, LENGTHUNIT, ANGLEUNIT.
      */
     WKT2;
+
+    /** A WKT node written with parentheses: a keyword, then "(" through to a final ")". */
+    private static final Pattern PARENTHESIZED_NODE =
+        Pattern.compile("\\s*[A-Za-z][A-Za-z0-9_]*\\s*\\(.*\\)\\s*", Pattern.DOTALL);
 
     /**
      * WKT2 sub-versions.
@@ -110,16 +115,24 @@ public enum WktVersion {
     }
 
     /**
-     * Check if a string looks like WKT (contains square brackets).
-     * 
+     * Check if a string looks like WKT: it is not a PROJ string, and it either contains
+     * a square bracket or is a single node written with parentheses, the alternative
+     * WKT delimiter (wkt-parser 1d9f9b8, proj4js e2a6d3f).
+     *
+     * <p>proj4js treats any string with a parenthesis as WKT, after it has looked the
+     * string up in its definition registry. A whole node is required here, a keyword
+     * and an opening parenthesis through to a closing one, so that a name such as
+     * {@code "NAD83 (HARN) / Texas Centric"} is not taken for WKT; {@code Proj} looks a
+     * string up in the registry first for the names that remain ambiguous, such as
+     * {@code "NAD83(HARN)"}.</p>
+     *
      * @param str The string to check
      * @return true if the string appears to be WKT format
      */
     public static boolean isWkt(String str) {
-        if (str == null || str.isEmpty()) {
+        if (str == null || str.isEmpty() || str.startsWith("+")) {
             return false;
         }
-        // WKT strings contain '[' and typically start with a keyword
-        return str.contains("[") && !str.startsWith("+");
+        return str.contains("[") || PARENTHESIZED_NODE.matcher(str).matches();
     }
 }

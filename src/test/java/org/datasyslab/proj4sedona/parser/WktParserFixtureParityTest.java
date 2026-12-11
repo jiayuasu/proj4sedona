@@ -80,8 +80,6 @@ class WktParserFixtureParityTest {
         pending.put(40, "b157549: Height maps to h");
         pending.put(42, "b157549: viewpoint height maps to h");
         pending.put(51, "bc9032e: WKT1-style parameter names in WKT2");
-        pending.put(52, "1d9f9b8: parentheses as delimiters");
-        pending.put(53, "1d9f9b8: parentheses as delimiters");
         pending.put(54, "15d3733: compound CRS through its horizontal CRS");
         pending.put(55, "15d3733: compound CRS through its horizontal CRS");
         pending.put(56, "15d3733: compound CRS through its horizontal CRS");

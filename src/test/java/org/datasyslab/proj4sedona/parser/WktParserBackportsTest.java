@@ -1,12 +1,19 @@
 package org.datasyslab.proj4sedona.parser;
 
+import org.datasyslab.proj4sedona.Proj4;
+import org.datasyslab.proj4sedona.core.Proj;
 import org.datasyslab.proj4sedona.core.ProjectionDef;
+import org.datasyslab.proj4sedona.defs.Defs;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Behaviour backported from wkt-parser 1.7.0 to 1.9.0, one nested class per upstream
@@ -45,6 +52,80 @@ class WktParserBackportsTest {
         private String geogcs(String a, String rf, String degree) {
             return "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\"," + a + "," + rf
                     + "]],PRIMEM[\"Greenwich\",0],UNIT[\"degree\"," + degree + "]]";
+        }
+    }
+
+    /** wkt-parser 1d9f9b8 and proj4js e2a6d3f: parentheses as delimiters. */
+    @Nested
+    class ParenthesesAsDelimiters {
+
+        private static final String UTM_32N =
+                "PROJCS[\"ETRS89 / UTM zone 32N\",GEOGCS[\"ETRS89\","
+                + "DATUM[\"European_Terrestrial_Reference_System_1989\","
+                + "SPHEROID[\"GRS 1980\",6378137,298.257222101]],PRIMEM[\"Greenwich\",0],"
+                + "UNIT[\"degree\",0.0174532925199433]],PROJECTION[\"Transverse_Mercator\"],"
+                + "PARAMETER[\"latitude_of_origin\",0],PARAMETER[\"central_meridian\",9],"
+                + "PARAMETER[\"scale_factor\",0.9996],PARAMETER[\"false_easting\",500000],"
+                + "PARAMETER[\"false_northing\",0],UNIT[\"metre\",1]]";
+
+        private String withParentheses(String wkt) {
+            return wkt.replace('[', '(').replace(']', ')');
+        }
+
+        @Test
+        void tokenizerReadsParenthesesLikeBrackets() {
+            assertEquals(WktParser.parseToAst(UTM_32N),
+                    WktParser.parseToAst(withParentheses(UTM_32N)));
+        }
+
+        @Test
+        void parenthesesInsideAQuotedNameAreText() {
+            List<Object> ast = WktParser.parseToAst(
+                    "PROJCS(\"NAD83 / Kentucky (ftUS)\",UNIT(\"US survey foot\",0.3048006))");
+
+            assertEquals("NAD83 / Kentucky (ftUS)", ast.get(1));
+        }
+
+        @Test
+        void projectsThroughWkt1WrittenWithParentheses() {
+            double[] point = {9.5, 53.5};
+
+            assertArrayEquals(Proj4.proj4(UTM_32N, point),
+                    Proj4.proj4(withParentheses(UTM_32N), point), 0.0);
+        }
+
+        @Test
+        void recognisesAKeywordFollowedByAParenthesisAsWkt() {
+            assertTrue(WktParser.isWkt(withParentheses(UTM_32N)));
+            assertTrue(WktParser.isWkt("GEOGCS (\"WGS 84\")"));
+        }
+
+        @Test
+        void aParenthesisElsewhereDoesNotMakeAStringWkt() {
+            assertFalse(WktParser.isWkt("+proj=longlat +ellps=GRS80 +title=NAD83(HARN)"));
+            assertFalse(WktParser.isWkt("title=NAD83(HARN) +proj=longlat +ellps=GRS80"));
+            assertFalse(WktParser.isWkt("NAD83 (HARN) / Texas Centric"));
+            assertFalse(WktParser.isWkt("EPSG:4326"));
+        }
+
+        @Test
+        void anUnregisteredNameWithAParenthesisIsStillRejected() {
+            assertThrows(IllegalArgumentException.class, () -> new Proj("NAD83(HARN)"));
+            assertThrows(IllegalArgumentException.class,
+                    () -> new Proj("NAD83 (HARN) / Texas Centric"));
+        }
+
+        @Test
+        void aRegisteredNameWithAParenthesisIsLookedUpNotParsed() {
+            Defs.set("NAD83(HARN)", "+proj=longlat +ellps=GRS80 +no_defs");
+            try {
+                Proj proj = new Proj("NAD83(HARN)");
+
+                assertEquals("longlat", proj.getParams().projName);
+                assertEquals(298.257222101, proj.getParams().rf, 1e-9);
+            } finally {
+                Defs.remove("NAD83(HARN)");
+            }
         }
     }
 }
