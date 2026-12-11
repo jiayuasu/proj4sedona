@@ -192,6 +192,13 @@ easting from northing, including northing-first UPS definitions. The default
 Malformed or incomplete duplicate-direction metadata cannot be enforced and
 causes the transformation to fail instead of silently dropping a coordinate.
 
+Two methods are defined by the direction of their axes: Transverse Mercator (South
+Orientated) counts westwards and southwards, and Lambert Conic Conformal (West
+Orientated) counts westwards. A definition of one of them that declares no axes, such
+as a WKT1 `PROJCS` without `AXIS`, gets the axes of the method (`wsu` and `wnu`), so
+`enforceAxis=true` returns its westing first. A declared axis order is kept. See
+[Projections](projections.md) for how their false origins count.
+
 ## Choosing the Right Method
 
 | Method | Best for | Notes |

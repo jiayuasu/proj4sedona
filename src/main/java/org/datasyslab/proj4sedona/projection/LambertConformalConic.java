@@ -4,6 +4,8 @@ import org.datasyslab.proj4sedona.common.ProjMath;
 import org.datasyslab.proj4sedona.constants.Values;
 import org.datasyslab.proj4sedona.core.Point;
 
+import java.util.regex.Pattern;
+
 /**
  * Lambert Conformal Conic projection implementation.
  * Mirrors: lib/projections/lcc.js
@@ -12,6 +14,12 @@ import org.datasyslab.proj4sedona.core.Point;
  * mid-latitude regions with east-west extent, such as the US State Plane system.</p>
  * 
  * <p>Supports both 1SP (single standard parallel) and 2SP (two standard parallels) variants.</p>
+ *
+ * <p>The method Lambert Conic Conformal (West Orientated), EPSG method 9826, counts its
+ * first coordinate and its false easting westwards: westing = FE - easting. The
+ * projection stays east orientated here, as in proj4js 91140f3: the false easting is
+ * subtracted instead of added, and an axis order that was not declared becomes west,
+ * north, so that the first coordinate is the westing where the axes are enforced.</p>
  */
 public class LambertConformalConic implements Projection {
 
@@ -19,8 +27,14 @@ public class LambertConformalConic implements Projection {
         "Lambert Tangential Conformal Conic Projection",
         "Lambert_Conformal_Conic", "Lambert_Conformal_Conic_1SP",
         "Lambert_Conformal_Conic_2SP", "lcc",
-        "Lambert Conic Conformal (1SP)", "Lambert Conic Conformal (2SP)"
+        "Lambert Conic Conformal (1SP)", "Lambert Conic Conformal (2SP)",
+        "Lambert Conic Conformal (West Orientated)",
+        "Lambert_Conic_Conformal_(West_Orientated)"
     };
+
+    /** "West Orientated" in a method name, however its words are joined. */
+    private static final Pattern WEST_ORIENTATED =
+        Pattern.compile("west[\\W_]*orientated", Pattern.CASE_INSENSITIVE);
 
     private double a, e, es, lat0, lat1, lat2, long0, k0, x0, y0;
     private double ns, f0, rh;
@@ -28,6 +42,11 @@ public class LambertConformalConic implements Projection {
 
     @Override
     public String[] getNames() { return NAMES; }
+
+    /** Whether the method is Lambert Conic Conformal (West Orientated), EPSG method 9826. */
+    public static boolean isWestOrientated(ProjectionParams params) {
+        return params.projName != null && WEST_ORIENTATED.matcher(params.projName).find();
+    }
 
     @Override
     public void init(ProjectionParams params) {
@@ -42,6 +61,14 @@ public class LambertConformalConic implements Projection {
         this.x0 = params.x0;
         this.y0 = params.y0;
         this.over = params.over;
+
+        if (isWestOrientated(params)) {
+            // Westing = FE - easting
+            this.x0 = -params.x0;
+            if ("enu".equals(params.axis)) {
+                params.axis = "wnu";
+            }
+        }
 
         // Standard parallels cannot be equal and on opposite sides of equator
         if (Math.abs(lat1 + lat2) < Values.EPSLN) {

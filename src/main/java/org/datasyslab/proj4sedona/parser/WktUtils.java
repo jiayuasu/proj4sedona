@@ -436,6 +436,9 @@ public final class WktUtils {
             {"latitude_of_origin", "Latitude of natural origin", null},
             {"latitude_of_origin", "Latitude of false origin", null},
             {"scale_factor", "Scale_Factor", null},
+            // PROJ writes the EPSG parameter names in WKT1 for a method that GDAL or
+            // Esri has no parameters for, such as Lambert_Conic_Conformal_(West_Orientated)
+            {"scale_factor", "Scale factor at natural origin", null},
             {"k0", "scale_factor", null},
             {"latitude_of_center", "Latitude_Of_Center", null},
             {"latitude_of_center", "Latitude_of_center", null},

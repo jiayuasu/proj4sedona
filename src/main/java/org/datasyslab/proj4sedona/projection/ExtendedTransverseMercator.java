@@ -4,6 +4,7 @@ import org.datasyslab.proj4sedona.common.ProjMath;
 import org.datasyslab.proj4sedona.core.Point;
 
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * Extended Transverse Mercator projection implementation.
@@ -28,6 +29,13 @@ import java.util.Set;
  * less accurate) traditional Transverse Mercator algorithm. A spherical tmerc takes
  * the same path, because the traditional formulas are exact on a sphere; etmerc and
  * UTM still reject a sphere, as PROJ does.</p>
+ *
+ * <p>The method Transverse Mercator (South Orientated), EPSG method 9808, counts its
+ * coordinates and its false origin westwards and southwards: westing = FE - easting and
+ * southing = FN - northing. The projection stays east and north orientated here, as in
+ * proj4js 91140f3: the false origin is subtracted instead of added, and an axis order
+ * that was not declared becomes west, south, so that the coordinates are the westing
+ * and southing where the axes are enforced.</p>
  */
 public class ExtendedTransverseMercator implements Projection {
 
@@ -35,13 +43,19 @@ public class ExtendedTransverseMercator implements Projection {
         "Extended_Transverse_Mercator", "Extended Transverse Mercator", 
         "etmerc", "Transverse_Mercator", "Transverse Mercator", 
         "Gauss Kruger", "Gauss_Kruger", "tmerc",
-        "Fast_Transverse_Mercator", "Fast Transverse Mercator"
+        "Fast_Transverse_Mercator", "Fast Transverse Mercator",
+        "Transverse_Mercator_South_Orientated"
     };
 
     // The names proj4js registers on its tmerc dispatcher (lib/projections/tmerc.js),
     // in ProjectionRegistry.getNormalizedProjName form, lower-cased
     private static final Set<String> TMERC_NAMES = Set.of(
-        "transverse_mercator", "gauss_kruger", "tmerc");
+        "transverse_mercator", "gauss_kruger", "tmerc",
+        "transverse_mercator_south_orientated");
+
+    /** "South Orientated" in a method name, however its words are joined. */
+    private static final Pattern SOUTH_ORIENTATED =
+        Pattern.compile("south[\\W_]*orientated", Pattern.CASE_INSENSITIVE);
 
     // Projection parameters
     protected double a;      // Semi-major axis
@@ -85,6 +99,15 @@ public class ExtendedTransverseMercator implements Projection {
         this.lat0 = params.getLat0();
         this.over = params.over;
         this.approx = params.approx;
+
+        if (isSouthOrientated(params)) {
+            // Westing = FE - easting and southing = FN - northing
+            this.x0 = -params.x0;
+            this.y0 = -params.y0;
+            if ("enu".equals(params.axis)) {
+                params.axis = "wsu";
+            }
+        }
 
         // The extended series is undefined at zero eccentricity, so exact ETMERC needs an
         // ellipsoid. A spherical tmerc uses the traditional algorithm instead, as proj4js
@@ -159,6 +182,11 @@ public class ExtendedTransverseMercator implements Projection {
 
         double Z = ProjMath.gatg(cbg, lat0);
         Zb = -Qn * (Z + ProjMath.clens(gtu, 2 * Z));
+    }
+
+    /** Whether the method is Transverse Mercator (South Orientated), EPSG method 9808. */
+    public static boolean isSouthOrientated(ProjectionParams params) {
+        return params.projName != null && SOUTH_ORIENTATED.matcher(params.projName).find();
     }
 
     /** Whether this parameter set takes the traditional Transverse Mercator path. */

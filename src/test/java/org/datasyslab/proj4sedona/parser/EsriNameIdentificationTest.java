@@ -222,6 +222,17 @@ class EsriNameIdentificationTest {
             + parameter("Scale factor on pseudo standard parallel", 0.9998, "unity") + ","
             + parameter("False easting", 1000, "metre") + "," + parameter("False northing", 2000, "metre"),
             "metre", "east", "north"), 589, 76, 480, 0, 0, 0, 0));
+        // Invented: the plain methods with a west axis and a false easting, under the codes
+        // of two UTM zones. The south and west orientated methods count that false easting
+        // the other way, so they are other CRSs.
+        CATALOG.put("25833", projected("Plain Transverse Mercator, west and south", 25833, etrs89, "Transverse Mercator",
+            parameter("Latitude of natural origin", 0, "degree") + "," + parameter("Longitude of natural origin", 15, "degree") + ","
+            + parameter("Scale factor at natural origin", 1, "unity") + "," + parameter("False easting", 1000, "metre") + ","
+            + parameter("False northing", 2000, "metre"), "metre", "west", "south"));
+        CATALOG.put("25831", projected("Plain Lambert, west and north", 25831, etrs89, "Lambert Conic Conformal (1SP)",
+            parameter("Latitude of natural origin", 62, "degree") + "," + parameter("Longitude of natural origin", -9, "degree") + ","
+            + parameter("Scale factor at natural origin", 1, "unity") + "," + parameter("False easting", 1000, "metre") + ","
+            + parameter("False northing", 2000, "metre"), "metre", "west", "north"));
         // EPSG lists NZTM north-first.
         CATALOG.put("2193", transverseMercator("NZGD2000 / New Zealand Transverse Mercator 2000", 2193, nzgd2000, -1, 172.5, 0.9993, 1550000, 9500000, "north", "east"));
     }
@@ -325,6 +336,25 @@ class EsriNameIdentificationTest {
     void krovakNameDoesNotVouchForTheModifiedProjection() {
         assertEquals("EPSG:5514", identify(krovak("S-JTSK_Krovak_East_North", S_JTSK_GCS, "Krovak")));
         assertNull(identify(krovak("S-JTSK_Krovak_East_North", S_JTSK_GCS, "Krovak Modified (North Orientated)")));
+    }
+
+    @Test
+    @DisplayName("A name does not vouch for a south or west orientated method its definition does not use")
+    void orientatedMethodsAreNotThePlainMethodsWithTurnedAxes() {
+        String westSouth = ",AXIS[\"Westing\",WEST],AXIS[\"Southing\",SOUTH]";
+        String plainTm = tm("ETRS_1989_UTM_Zone_33N", ETRS89_GCS, 0.0, 15.0, 1.0, 1000.0, 2000.0, westSouth);
+        assertEquals("EPSG:25833", identify(plainTm));
+        assertNull(identify(plainTm.replace("Transverse_Mercator", "Transverse_Mercator_South_Orientated")));
+
+        String plainLambert = "PROJCS[\"ETRS_1989_UTM_Zone_31N\"," + ETRS89_GCS
+            + ",PROJECTION[\"Lambert_Conformal_Conic\"],PARAMETER[\"False_Easting\",1000.0],"
+            + "PARAMETER[\"False_Northing\",2000.0],PARAMETER[\"Central_Meridian\",-9.0],"
+            + "PARAMETER[\"Standard_Parallel_1\",62.0],PARAMETER[\"Scale_Factor\",1.0],"
+            + "PARAMETER[\"Latitude_Of_Origin\",62.0]," + METER
+            + ",AXIS[\"Westing\",WEST],AXIS[\"Northing\",NORTH]]";
+        assertEquals("EPSG:25831", identify(plainLambert));
+        assertNull(identify(plainLambert.replace("Lambert_Conformal_Conic",
+            "Lambert_Conic_Conformal_(West_Orientated)")));
     }
 
     @Test

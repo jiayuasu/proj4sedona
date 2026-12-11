@@ -23,8 +23,10 @@ double[] result = Proj4.proj4(
 
 Conformal cylindrical projection rotated 90 degrees. Used for UTM zones and many national grids.
 
+The method `Transverse Mercator (South Orientated)` (EPSG method 9808, WKT1 `Transverse_Mercator_South_Orientated`), used by the Lo grids of southern Africa such as EPSG:2046 (Hartebeesthoek94 / Lo15), counts its coordinates and its false origin westwards and southwards: westing = false easting - easting, southing = false northing - northing. With `enforceAxis=true` the coordinates are the westing and southing, also for a WKT1 definition without `AXIS`; without it they are the easting and northing, the negated westing and southing. A PROJ string has no such method, so the export writes the equivalent `+proj=tmerc +axis=wsu` with the false origin negated. PROJ itself supports the method only with a false origin of zero, which is what every EPSG grid has.
+
 - PROJ name: `tmerc`, `etmerc`
-- Aliases: `Transverse_Mercator`, `Transverse Mercator`, `Gauss Kruger`, `Gauss_Kruger`, `Extended_Transverse_Mercator`
+- Aliases: `Transverse_Mercator`, `Transverse Mercator`, `Gauss Kruger`, `Gauss_Kruger`, `Extended_Transverse_Mercator`, `Transverse_Mercator_South_Orientated`, `Transverse Mercator (South Orientated)`
 
 ```java
 double[] result = Proj4.proj4(
@@ -279,8 +281,10 @@ double[] result = Proj4.proj4(
 
 Conformal conic projection. Widely used for aeronautical charts and State Plane coordinates.
 
+The method `Lambert Conic Conformal (West Orientated)` (EPSG method 9826), used by the Lambert grids of the Faroe Islands, Iceland and Greenland such as EPSG:3145 (ETRS89 / Faroe Lambert), counts its first coordinate and its false easting westwards: westing = false easting - easting. With `enforceAxis=true` the coordinates are in the axis order of the definition (northing, westing for EPSG:3145), or westing, northing for a WKT1 definition without `AXIS`; without it the first coordinate is the easting, the negated westing. A PROJ string has no such method, so the export writes the equivalent `+proj=lcc` with a west axis and the false easting negated. PROJ 9.8.1 does not implement this method at all.
+
 - PROJ name: `lcc`
-- Aliases: `Lambert_Conformal_Conic`, `Lambert_Conformal_Conic_1SP`, `Lambert_Conformal_Conic_2SP`, `Lambert Conic Conformal (1SP)`, `Lambert Conic Conformal (2SP)`
+- Aliases: `Lambert_Conformal_Conic`, `Lambert_Conformal_Conic_1SP`, `Lambert_Conformal_Conic_2SP`, `Lambert Conic Conformal (1SP)`, `Lambert Conic Conformal (2SP)`, `Lambert Conic Conformal (West Orientated)`, `Lambert_Conic_Conformal_(West_Orientated)`
 
 ```java
 // Two standard parallels

@@ -17,8 +17,10 @@ import org.datasyslab.proj4sedona.core.ProjectionDef;
 import org.datasyslab.proj4sedona.defs.Defs;
 import org.datasyslab.proj4sedona.projection.AzimuthalEquidistant;
 import org.datasyslab.proj4sedona.projection.CassiniSoldner;
+import org.datasyslab.proj4sedona.projection.ExtendedTransverseMercator;
 import org.datasyslab.proj4sedona.projection.Krovak;
 import org.datasyslab.proj4sedona.projection.Laborde;
+import org.datasyslab.proj4sedona.projection.LambertConformalConic;
 import org.datasyslab.proj4sedona.projection.Orthographic;
 import org.datasyslab.proj4sedona.projection.ProjectionParams;
 import org.datasyslab.proj4sedona.projection.ProjectionRegistry;
@@ -340,12 +342,17 @@ public final class CRSSerializer {
                 Orthographic.resolveAzimuth(params) * RAD_TO_DEG));
         }
 
-        // False easting/northing
+        // False easting/northing. +x_0 and +y_0 are added to the easting and northing.
+        // The south and west orientated methods, which a PROJ string can only give as
+        // the plain projection with a west or south axis, count theirs the other way.
+        boolean southOrientated = isSouthOrientatedTransverseMercator(normProj, params);
+        boolean westOrientated = isWestOrientatedLambert(normProj, params);
         if (params.x0 != 0.0) {
-            sb.append(" +x_0=").append(params.x0);
+            sb.append(" +x_0=").append(
+                southOrientated || westOrientated ? -params.x0 : params.x0);
         }
         if (params.y0 != 0.0) {
-            sb.append(" +y_0=").append(params.y0);
+            sb.append(" +y_0=").append(southOrientated ? -params.y0 : params.y0);
         }
 
         // Oblique Mercator (omerc) defining parameters: either the azimuth/gamma
@@ -664,6 +671,10 @@ public final class CRSSerializer {
             methodName = "Krovak";
         } else if ("labrd".equals(proj)) {
             methodName = "Laborde_Oblique_Mercator";
+        } else if (isSouthOrientatedTransverseMercator(proj, params)) {
+            methodName = "Transverse_Mercator_South_Orientated";
+        } else if (isWestOrientatedLambert(proj, params)) {
+            methodName = "Lambert_Conic_Conformal_(West_Orientated)";
         } else {
             methodName = isPolarStereographicVariantB(proj, params)
                 ? "Polar_Stereographic"
@@ -2706,6 +2717,10 @@ public final class CRSSerializer {
                     || CassiniSoldner.isHyperbolic(params) != CassiniSoldner.isHyperbolic(refParams)
                     || AzimuthalEquidistant.isGuam(params) != AzimuthalEquidistant.isGuam(refParams)
                     || Krovak.isModified(params) != Krovak.isModified(refParams)
+                    || ExtendedTransverseMercator.isSouthOrientated(params)
+                        != ExtendedTransverseMercator.isSouthOrientated(refParams)
+                    || LambertConformalConic.isWestOrientated(params)
+                        != LambertConformalConic.isWestOrientated(refParams)
                     || ("labrd".equals(normalizedInput) && Math.abs(
                         Laborde.resolveAzimuth(params) - Laborde.resolveAzimuth(refParams)) > 1e-9)
                     || booleanValue(params.approx) != booleanValue(refParams.approx)
@@ -3251,6 +3266,12 @@ public final class CRSSerializer {
         }
         if (isGuamProjection(proj, params)) {
             return "Guam Projection";
+        }
+        if (isSouthOrientatedTransverseMercator(proj, params)) {
+            return "Transverse Mercator (South Orientated)";
+        }
+        if (isWestOrientatedLambert(proj, params)) {
+            return "Lambert Conic Conformal (West Orientated)";
         }
         if (isLocalOrthographic(proj, params)) {
             return "Local Orthographic";
@@ -3823,6 +3844,18 @@ public final class CRSSerializer {
     /** Azimuthal Equidistant in its Guam form (EPSG method 9831). */
     private static boolean isGuamProjection(String proj, ProjectionParams params) {
         return "aeqd".equals(proj) && AzimuthalEquidistant.isGuam(params);
+    }
+
+    /** Transverse Mercator counted westwards and southwards (EPSG method 9808). */
+    private static boolean isSouthOrientatedTransverseMercator(
+            String proj, ProjectionParams params) {
+        return ("tmerc".equals(proj) || "etmerc".equals(proj))
+            && ExtendedTransverseMercator.isSouthOrientated(params);
+    }
+
+    /** Lambert Conic Conformal counted westwards (EPSG method 9826). */
+    private static boolean isWestOrientatedLambert(String proj, ProjectionParams params) {
+        return "lcc".equals(proj) && LambertConformalConic.isWestOrientated(params);
     }
 
     /** Krovak with the S-JTSK/05 correction (EPSG methods 1042 and 1043). */

@@ -86,12 +86,15 @@ final class ProjCrsExports {
 
     /**
      * Longitude and latitude from Greenwich, in degrees, on the datum of the CRS itself:
-     * its ellipsoid and its datum shift, without its prime meridian.
+     * its very ellipsoid and its datum shift, without its prime meridian.
      */
     static Proj geographicOf(Proj crs) {
-        StringBuilder geographic = new StringBuilder("+proj=longlat");
+        // The axes as they are, and not the +ellps of the export, which is the nearest
+        // ellipsoid PROJ has a name for
+        StringBuilder geographic = new StringBuilder("+proj=longlat +a=")
+            .append(crs.getParams().a).append(" +b=").append(crs.getParams().b);
         for (String token : CRSSerializer.toProjString(crs).split("\\s+")) {
-            if (token.matches("\\+(ellps|datum|a|b|rf|towgs84|nadgrids)=.*")) {
+            if (token.matches("\\+(datum|towgs84|nadgrids)=.*")) {
                 geographic.append(' ').append(token);
             }
         }
