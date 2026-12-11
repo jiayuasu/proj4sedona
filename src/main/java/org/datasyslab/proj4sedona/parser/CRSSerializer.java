@@ -238,6 +238,10 @@ public final class CRSSerializer {
         }
         boolean isOmerc = "omerc".equals(normProj);
         boolean isKrovak = "krovak".equals(normProj);
+        // ob_tran hands the parameters it does not use itself to its inner projection,
+        // so +alpha and +hyperbolic are decided by that projection
+        String innerProj = "ob_tran".equals(normProj) && params.oProj != null
+            ? normalizeProjName(params.oProj) : normProj;
 
         // Projection name. normalizeProjName maps any WKT/GeoTools method name or
         // registered alias to the PROJ short code, so a CRS that round-tripped
@@ -323,7 +327,7 @@ public final class CRSSerializer {
                 Krovak.CO_LATITUDE_OF_CONE_AXIS * RAD_TO_DEG));
         }
         // The rotation of a Local Orthographic grid
-        if ("ortho".equals(normProj) && Orthographic.resolveAzimuth(params) != 0.0) {
+        if ("ortho".equals(innerProj) && Orthographic.resolveAzimuth(params) != 0.0) {
             sb.append(" +alpha=").append(formatAngle(
                 Orthographic.resolveAzimuth(params) * RAD_TO_DEG));
         }
@@ -496,7 +500,7 @@ public final class CRSSerializer {
         }
 
         // Flags
-        if (isHyperbolicCassini(normProj, params)) {
+        if (isHyperbolicCassini(innerProj, params)) {
             sb.append(" +hyperbolic");
         }
         if (Boolean.TRUE.equals(params.rA)) {

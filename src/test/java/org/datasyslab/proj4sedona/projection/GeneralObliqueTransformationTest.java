@@ -194,4 +194,35 @@ class GeneralObliqueTransformationTest {
         assertEquals(ex, xy.x, tol, "x for " + def);
         assertEquals(ey, xy.y, tol, "y for " + def);
     }
+
+    @Test
+    void testProjStringExportKeepsTheFlagsOfTheInnerProjection() {
+        // ob_tran hands the parameters it does not use itself to its inner projection.
+        // +alpha rotates an inner ortho and +hyperbolic selects the inner Cassini-Soldner
+        // variant, so an export that leaves them out re-imports as another projection:
+        // the ortho point moved by 510 km and the Cassini northing by 551 km.
+        // Expected values from cs2cs (PROJ 9.8.1).
+        assertInnerFlagSurvivesExport(
+            "+proj=ob_tran +o_proj=ortho +alpha=30 +o_lat_p=45 +o_lon_p=0 +datum=WGS84",
+            "+proj=longlat +datum=WGS84 +no_defs",
+            " +alpha=", 984802.850698, -8825.284134);
+        assertInnerFlagSurvivesExport(
+            "+proj=ob_tran +o_proj=cass +hyperbolic +o_lat_p=80 +o_lon_p=0 +lat_0=-16.25 "
+                + "+lon_0=10 +ellps=clrk80",
+            "+proj=longlat +ellps=clrk80 +no_defs",
+            " +hyperbolic ", 0.0, 4566222.852576);
+    }
+
+    private static void assertInnerFlagSurvivesExport(
+            String def, String geographic, String flag, double x, double y) {
+        double[] direct = Proj4.proj4(geographic, def, new double[] {10, 40});
+        assertEquals(x, direct[0], 1e-3, "x of " + def);
+        assertEquals(y, direct[1], 1e-3, "y of " + def);
+
+        String exported = CRSSerializer.toProjString(new Proj(def));
+        assertTrue((exported + " ").contains(flag), exported);
+        double[] reimported = Proj4.proj4(geographic, exported, new double[] {10, 40});
+        assertEquals(direct[0], reimported[0], 1e-6, "x after re-import of " + exported);
+        assertEquals(direct[1], reimported[1], 1e-6, "y after re-import of " + exported);
+    }
 }
