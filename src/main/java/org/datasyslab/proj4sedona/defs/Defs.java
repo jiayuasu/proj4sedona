@@ -207,9 +207,7 @@ public final class Defs {
             // WKT1 / WKT2
             def = WktParser.parse(trimmed);
         }
-        // The registered code identifies the definition (parsers may have set srsCode
-        // to the raw definition or its embedded name).
-        def.setSrsCode(key);
+        identifyByCode(def, key);
         definitions.put(key, def);
         localDefinitions.remove(key);
     }
@@ -228,7 +226,7 @@ public final class Defs {
             return;
         }
         ProjectionDef def = WktParser.parse(projjson);
-        def.setSrsCode(key);
+        identifyByCode(def, key);
         definitions.put(key, def);
         localDefinitions.remove(key);
     }
@@ -249,6 +247,22 @@ public final class Defs {
             }
             definitions.put(key, def);
             localDefinitions.remove(key);
+        }
+    }
+
+    /**
+     * Give a definition parsed for a code that code as its identity: the parsers may have
+     * set srsCode to the raw definition or its embedded name.
+     *
+     * <p>Not for the horizontal CRS of a compound CRS. The code names the compound, whose
+     * vertical CRS was dropped, so it is the lookup key only. Stamping it on the
+     * horizontal definition would export, say, a two-axis WGS 84 identified as EPSG:9707
+     * (WGS 84 + EGM96 height), and a reader that trusts the id would take its heights
+     * for EGM96 heights.</p>
+     */
+    private static void identifyByCode(ProjectionDef def, String code) {
+        if (!def.isHorizontalOfCompound()) {
+            def.setSrsCode(code);
         }
     }
 
@@ -412,7 +426,7 @@ public final class Defs {
                 default:
                     throw new IllegalArgumentException("Unknown CRSResult format: " + result.getFormat());
             }
-            def.setSrsCode(fullCode);
+            identifyByCode(def, fullCode);
             return def;
         } catch (CRSFetchException e) {
             throw e; // re-throw provider exceptions as-is
