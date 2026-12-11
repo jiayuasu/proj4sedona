@@ -14,6 +14,9 @@ import java.util.Map;
  * - WKT1 (OGC Well-Known Text) strings
  * - WKT2 (ISO 19162:2015 and 2019) strings
  * - PROJJSON (as Map objects)
+ *
+ * A compound CRS (COMPD_CS, COMPOUNDCRS, CompoundCRS) is read as its horizontal CRS;
+ * the vertical component is ignored.
  * 
  * Example usage:
  * <pre>
@@ -101,7 +104,20 @@ public final class WktParser {
         // Get the processed CRS object
         Object crsObj = obj.get(type);
         if (crsObj instanceof Map) {
-            return WktUtils.mapToProjectionDef((Map<String, Object>) crsObj);
+            Map<String, Object> crs = (Map<String, Object>) crsObj;
+            if ("COMPD_CS".equals(type)) {
+                // Only the horizontal CS of a compound CS can be used (OGC 01-009, 7.2;
+                // wkt-parser 15d3733). wkt-parser copies the horizontal CS's projection
+                // onto the compound and keeps the compound's name; here the definition
+                // is the horizontal CS itself, as it is for WKT2 and PROJJSON, so that
+                // its title and EPSG identification are those of the CRS in use.
+                Object horizontal = crs.get("PROJCS") instanceof Map
+                    ? crs.get("PROJCS") : crs.get("GEOGCS");
+                if (horizontal instanceof Map) {
+                    return WktUtils.mapToProjectionDef((Map<String, Object>) horizontal);
+                }
+            }
+            return WktUtils.mapToProjectionDef(crs);
         }
 
         // Fallback: convert the whole object

@@ -72,11 +72,6 @@ class WktParserFixtureParityTest {
 
     private static Map<Integer, String> pending() {
         Map<Integer, String> pending = new TreeMap<>();
-        pending.put(11, "15d3733: compound CRS through its horizontal CRS");
-        pending.put(54, "15d3733: compound CRS through its horizontal CRS");
-        pending.put(55, "15d3733: compound CRS through its horizontal CRS");
-        pending.put(56, "15d3733: compound CRS through its horizontal CRS");
-        pending.put(57, "15d3733: compound CRS through its horizontal CRS");
         pending.put(63, "12974ed: Coordinate Frame rotation in a BoundCRS");
         return Collections.unmodifiableMap(pending);
     }

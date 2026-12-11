@@ -45,6 +45,18 @@ public final class ProjJsonTransformer {
             return new ProjectionDef();
         }
 
+        // Only the horizontal CRS of a compound CRS can be used (ISO 19111:2019, 9.3.2;
+        // wkt-parser 15d3733): the definition is that of the first horizontal component
+        if ("CompoundCRS".equals(projjson.get("type"))) {
+            Map<String, Object> horizontal = horizontalComponent(projjson.get("components"));
+            if (horizontal == null) {
+                // wkt-parser returns an empty definition here, which cannot be used
+                throw new IllegalArgumentException(
+                    "CompoundCRS has no horizontal component CRS");
+            }
+            return transform(horizontal);
+        }
+
         ProjectionDef def = new ProjectionDef();
         // Handle BoundCRS specially - recurse into source_crs
         if ("BoundCRS".equals(projjson.get("type"))) {
@@ -100,6 +112,38 @@ public final class ProjJsonTransformer {
         WktUtils.applyProjectionDefaults(def);
 
         return def;
+    }
+
+    /** The first component of a CompoundCRS that is a horizontal CRS, or null. */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> horizontalComponent(Object components) {
+        if (components instanceof List) {
+            for (Object component : (List<?>) components) {
+                if (component instanceof Map && isHorizontalCrs((Map<String, Object>) component)) {
+                    return (Map<String, Object>) component;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Whether a CRS is horizontal: geographic, projected, a geodetic CRS that is not
+     * geocentric, or a BoundCRS around one of these.
+     */
+    @SuppressWarnings("unchecked")
+    private static boolean isHorizontalCrs(Map<String, Object> crs) {
+        Object type = crs.get("type");
+        if ("BoundCRS".equals(type)) {
+            Object source = crs.get("source_crs");
+            return source instanceof Map && isHorizontalCrs((Map<String, Object>) source);
+        }
+        if ("GeodeticCRS".equals(type)) {
+            Object coordinateSystem = crs.get("coordinate_system");
+            return !(coordinateSystem instanceof Map) || !"Cartesian".equals(
+                ((Map<String, Object>) coordinateSystem).get("subtype"));
+        }
+        return "GeographicCRS".equals(type) || "ProjectedCRS".equals(type);
     }
 
     /**

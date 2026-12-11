@@ -22,8 +22,8 @@ Proj fromJson = new Proj("{\"type\": \"ProjectedCRS\", ...}");
 | Format | How it is detected |
 |--------|-------------------|
 | PROJ string | Starts with `+` |
-| WKT1 | Contains `[`, or is a node written with parentheses, and starts with `PROJCS`, `GEOGCS`, `GEOCCS`, or `LOCAL_CS` |
-| WKT2 | Contains `[`, or is a node written with parentheses, and starts with `PROJCRS`, `GEOGCRS`, `GEODCRS`, `BOUNDCRS`, or `VERTCRS`, or with the alternative `PROJECTEDCRS`, `GEOGRAPHICCRS`, or `GEODETICCRS` |
+| WKT1 | Contains `[`, or is a node written with parentheses, and starts with `PROJCS`, `GEOGCS`, `GEOCCS`, `LOCAL_CS`, or `COMPD_CS` |
+| WKT2 | Contains `[`, or is a node written with parentheses, and starts with `PROJCRS`, `GEOGCRS`, `GEODCRS`, `BOUNDCRS`, `COMPOUNDCRS`, or `VERTCRS`, or with the alternative `PROJECTEDCRS`, `GEOGRAPHICCRS`, or `GEODETICCRS` |
 | PROJJSON | Starts with `{` |
 | Authority code | Matches pattern `AUTHORITY:CODE` (e.g., `EPSG:4326`, `ESRI:102001`, `IAU_2015:49900`) |
 | Shorthand alias | Matches a pre-registered name like `WGS84` or `GOOGLE` |
@@ -135,6 +135,23 @@ Both WKT versions are read leniently where the standards allow more than one spe
 - WKT2's alternative keywords are read like their preferred forms: `PROJECTEDCRS`,
   `GEOGRAPHICCRS`, `GEODETICCRS`, `GEODETICDATUM` and `TRF` (for `DATUM`), `SPHEROID`,
   `PRIMEMERIDIAN`, and `PROJECTION` (for `METHOD`).
+
+### Compound CRSs
+
+A compound CRS combines a horizontal CRS with a vertical one. Only the horizontal CRS
+can be used for the coordinate transformations this library performs, so a compound
+CRS is read as its horizontal component and the vertical component is ignored. This
+applies to WKT1 `COMPD_CS`, WKT2 `COMPOUNDCRS` and PROJJSON `CompoundCRS`:
+
+```java
+Proj compound = new Proj("COMPD_CS[\"NAD83 / Texas North Central + NAVD88 height\"," +
+    "PROJCS[\"NAD83 / Texas North Central\", ...]," +
+    "VERT_CS[\"NAVD88 height\", ...]]");
+// Equivalent to new Proj("PROJCS[\"NAD83 / Texas North Central\", ...]")
+```
+
+The resulting `Proj` carries the name and authority code of the horizontal CRS, and it
+exports as that CRS. No vertical transformation between height systems is applied.
 
 ### Detecting WKT Version
 

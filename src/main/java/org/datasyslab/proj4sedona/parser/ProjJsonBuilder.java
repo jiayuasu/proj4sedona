@@ -145,6 +145,10 @@ public final class ProjJsonBuilder {
                 convertParameter(node, result);
                 break;
 
+            case "COMPOUNDCRS":
+                convertCompoundCrs(node, result);
+                break;
+
             case "BOUNDCRS":
                 convertBoundCrs(node, result);
                 break;
@@ -581,6 +585,35 @@ public final class ProjJsonBuilder {
             || name.contains("northing")
             || name.contains("geocentric")
             || name.contains("height");
+    }
+
+    /**
+     * Convert COMPOUNDCRS node: its components are the child nodes whose keyword
+     * names a CRS (wkt-parser 15d3733).
+     */
+    @SuppressWarnings("unchecked")
+    private static void convertCompoundCrs(List<Object> node, Map<String, Object> result) {
+        result.put("type", "CompoundCRS");
+        if (node.size() > 1) {
+            result.put("name", node.get(1));
+        }
+
+        List<Map<String, Object>> components = new ArrayList<>();
+        for (int i = 2; i < node.size(); i++) {
+            Object child = node.get(i);
+            if (child instanceof List) {
+                List<Object> childList = (List<Object>) child;
+                if (!childList.isEmpty() && childList.get(0).toString().endsWith("CRS")) {
+                    components.add(convert(childList, new HashMap<>()));
+                }
+            }
+        }
+        result.put("components", components);
+
+        Map<String, Object> id = getId(node);
+        if (id != null) {
+            result.put("id", id);
+        }
     }
 
     /**

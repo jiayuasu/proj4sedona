@@ -945,4 +945,181 @@ class WktParserBackportsTest {
             assertEquals(35785831.0, def.getH(), 1e-6);
         }
     }
+
+    /** wkt-parser 15d3733: a compound CRS is read through its horizontal CRS. */
+    @Nested
+    class CompoundCrs {
+
+        private static final String WKT1_HORIZONTAL =
+                "PROJCS[\"NAD83 / Texas North Central\",GEOGCS[\"NAD83\","
+                + "DATUM[\"North_American_Datum_1983\","
+                + "SPHEROID[\"GRS 1980\",6378137,298.257222101004]],"
+                + "PRIMEM[\"Greenwich\",0],UNIT[\"degree\",0.0174532925199433]],"
+                + "PROJECTION[\"Lambert_Conformal_Conic_2SP\"],"
+                + "PARAMETER[\"latitude_of_origin\",31.6666666666667],"
+                + "PARAMETER[\"central_meridian\",-98.5],"
+                + "PARAMETER[\"standard_parallel_1\",32.1333333333333],"
+                + "PARAMETER[\"standard_parallel_2\",33.9666666666667],"
+                + "PARAMETER[\"false_easting\",1968500],"
+                + "PARAMETER[\"false_northing\",6561666.66666667],"
+                + "UNIT[\"US survey foot\",0.304800609601219],"
+                + "AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],"
+                + "AUTHORITY[\"EPSG\",\"32138\"]]";
+        private static final String WKT1_GEOGRAPHIC =
+                "GEOGCS[\"NAD83\",DATUM[\"North_American_Datum_1983\","
+                + "SPHEROID[\"GRS 1980\",6378137,298.257222101004]],"
+                + "PRIMEM[\"Greenwich\",0],UNIT[\"degree\",0.0174532925199433],"
+                + "AUTHORITY[\"EPSG\",\"4269\"]]";
+        private static final String WKT1_VERTICAL =
+                "VERT_CS[\"NAVD88 height (ftUS)\","
+                + "VERT_DATUM[\"North American Vertical Datum 1988\",2005],"
+                + "UNIT[\"US survey foot\",0.304800609601219],AXIS[\"Up\",UP],"
+                + "AUTHORITY[\"EPSG\",\"6360\"]]";
+
+        private static final String DEGREE = "ANGLEUNIT[\"degree\",0.0174532925199433]";
+        private static final String METRE = "LENGTHUNIT[\"metre\",1]";
+        private static final String WKT2_GEOGRAPHIC_BODY =
+                "\"WGS 84\",DATUM[\"World Geodetic System 1984\","
+                + "ELLIPSOID[\"WGS 84\",6378137,298.257223563," + METRE + "]],"
+                + "PRIMEM[\"Greenwich\",0," + DEGREE + "]";
+        private static final String WKT2_HORIZONTAL =
+                "PROJCRS[\"WGS 84 / UTM zone 32N\",BASEGEOGCRS[" + WKT2_GEOGRAPHIC_BODY
+                + ",ID[\"EPSG\",4326]],CONVERSION[\"UTM zone 32N\","
+                + "METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],"
+                + "PARAMETER[\"Latitude of natural origin\",0," + DEGREE + "],"
+                + "PARAMETER[\"Longitude of natural origin\",9," + DEGREE + "],"
+                + "PARAMETER[\"Scale factor at natural origin\",0.9996,SCALEUNIT[\"unity\",1]],"
+                + "PARAMETER[\"False easting\",500000," + METRE + "],"
+                + "PARAMETER[\"False northing\",0," + METRE + "]],"
+                + "CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1]," + METRE + "],"
+                + "AXIS[\"(N)\",north,ORDER[2]," + METRE + "],ID[\"EPSG\",32632]]";
+        private static final String WKT2_GEOGRAPHIC =
+                "GEOGCRS[" + WKT2_GEOGRAPHIC_BODY + ",CS[ellipsoidal,2],"
+                + "AXIS[\"geodetic latitude (Lat)\",north,ORDER[1]," + DEGREE + "],"
+                + "AXIS[\"geodetic longitude (Lon)\",east,ORDER[2]," + DEGREE + "],"
+                + "ID[\"EPSG\",4326]]";
+        private static final String WKT2_VERTICAL =
+                "VERTCRS[\"EGM96 height\",VDATUM[\"EGM96 geoid\"],CS[vertical,1],"
+                + "AXIS[\"gravity-related height (H)\",up," + METRE + "],ID[\"EPSG\",5773]]";
+
+        private void assertSameDefinition(ProjectionDef expected, ProjectionDef actual) {
+            assertEquals(expected.getProjName(), actual.getProjName());
+            assertEquals(expected.getTitle(), actual.getTitle());
+            assertEquals(expected.getSrsCode(), actual.getSrsCode());
+            assertEquals(expected.getDatumCode(), actual.getDatumCode());
+            assertEquals(expected.getA(), actual.getA());
+            assertEquals(expected.getRf(), actual.getRf());
+            assertEquals(expected.getLat0(), actual.getLat0());
+            assertEquals(expected.getLat1(), actual.getLat1());
+            assertEquals(expected.getLat2(), actual.getLat2());
+            assertEquals(expected.getLong0(), actual.getLong0());
+            assertEquals(expected.getK0(), actual.getK0());
+            assertEquals(expected.getX0(), actual.getX0());
+            assertEquals(expected.getY0(), actual.getY0());
+            assertEquals(expected.getUnits(), actual.getUnits());
+            assertEquals(expected.getToMeter(), actual.getToMeter());
+            assertEquals(expected.getAxis(), actual.getAxis());
+        }
+
+        @Test
+        void wkt1CompoundCsIsItsProjectedCs() {
+            ProjectionDef compound = WktParser.parse("COMPD_CS[\"NAD83 / Texas North Central"
+                    + " + NAVD88 height (ftUS)\"," + WKT1_HORIZONTAL + "," + WKT1_VERTICAL
+                    + ",AUTHORITY[\"EPSG\",\"9999\"]]");
+
+            assertEquals("Lambert_Conformal_Conic_2SP", compound.getProjName());
+            assertEquals("EPSG:32138", compound.getTitle());
+            assertSameDefinition(WktParser.parse(WKT1_HORIZONTAL), compound);
+        }
+
+        @Test
+        void wkt1CompoundCsIsItsGeographicCs() {
+            ProjectionDef compound = WktParser.parse("COMPD_CS[\"NAD83 + NAVD88 height\","
+                    + WKT1_GEOGRAPHIC + "," + WKT1_VERTICAL + "]");
+
+            assertEquals("longlat", compound.getProjName());
+            assertSameDefinition(WktParser.parse(WKT1_GEOGRAPHIC), compound);
+        }
+
+        @Test
+        void wkt2CompoundCrsIsItsProjectedCrs() {
+            ProjectionDef compound = WktParser.parse("COMPOUNDCRS[\"WGS 84 / UTM zone 32N"
+                    + " + EGM96 height\"," + WKT2_HORIZONTAL + "," + WKT2_VERTICAL
+                    + ",ID[\"EPSG\",9999]]");
+
+            assertEquals("Transverse Mercator", compound.getProjName());
+            assertEquals("EPSG:32632", compound.getTitle());
+            assertSameDefinition(WktParser.parse(WKT2_HORIZONTAL), compound);
+        }
+
+        @Test
+        void wkt2CompoundCrsIsItsGeographicCrs() {
+            ProjectionDef compound = WktParser.parse("COMPOUNDCRS[\"WGS 84 + EGM96 height\","
+                    + WKT2_GEOGRAPHIC + "," + WKT2_VERTICAL + "]");
+
+            assertEquals("longlat", compound.getProjName());
+            assertSameDefinition(WktParser.parse(WKT2_GEOGRAPHIC), compound);
+        }
+
+        @Test
+        void theHorizontalCrsNeedNotComeFirst() {
+            ProjectionDef compound = WktParser.parse("COMPOUNDCRS[\"EGM96 height + UTM\","
+                    + WKT2_VERTICAL + "," + WKT2_HORIZONTAL + "]");
+
+            assertSameDefinition(WktParser.parse(WKT2_HORIZONTAL), compound);
+        }
+
+        @Test
+        void projJsonCompoundCrsIsItsHorizontalComponent() {
+            Gson gson = new Gson();
+            String horizontal = gson.toJson(WktParser.parseWkt2ToProjJson(WKT2_HORIZONTAL));
+            String vertical = "{\"type\":\"VerticalCRS\",\"name\":\"EGM96 height\","
+                    + "\"datum\":{\"type\":\"VerticalReferenceFrame\",\"name\":\"EGM96 geoid\"},"
+                    + "\"coordinate_system\":{\"subtype\":\"vertical\",\"axis\":[{"
+                    + "\"name\":\"Gravity-related height\",\"abbreviation\":\"H\","
+                    + "\"direction\":\"up\",\"unit\":\"metre\"}]}}";
+
+            ProjectionDef compound = parseProjJson("{\"type\":\"CompoundCRS\","
+                    + "\"name\":\"WGS 84 / UTM zone 32N + EGM96 height\",\"components\":["
+                    + vertical + "," + horizontal + "]}");
+
+            assertSameDefinition(WktParser.parse(WKT2_HORIZONTAL), compound);
+        }
+
+        @Test
+        void aGeocentricComponentIsNotAHorizontalCrs() {
+            String geocentric = "{\"type\":\"GeodeticCRS\",\"name\":\"WGS 84\",\"datum\":{"
+                    + "\"type\":\"GeodeticReferenceFrame\","
+                    + "\"name\":\"World Geodetic System 1984\",\"ellipsoid\":{"
+                    + "\"name\":\"WGS 84\",\"semi_major_axis\":6378137,"
+                    + "\"inverse_flattening\":298.257223563}},"
+                    + "\"coordinate_system\":{\"subtype\":\"Cartesian\",\"axis\":["
+                    + "{\"name\":\"Geocentric X\",\"abbreviation\":\"X\","
+                    + "\"direction\":\"geocentricX\",\"unit\":\"metre\"},"
+                    + "{\"name\":\"Geocentric Y\",\"abbreviation\":\"Y\","
+                    + "\"direction\":\"geocentricY\",\"unit\":\"metre\"},"
+                    + "{\"name\":\"Geocentric Z\",\"abbreviation\":\"Z\","
+                    + "\"direction\":\"geocentricZ\",\"unit\":\"metre\"}]}}";
+
+            IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class,
+                    () -> parseProjJson("{\"type\":\"CompoundCRS\",\"name\":\"x\","
+                            + "\"components\":[" + geocentric + "]}"));
+
+            assertTrue(thrown.getMessage().contains("horizontal"), thrown.getMessage());
+        }
+
+        @Test
+        void projectsLikeItsHorizontalCrs() {
+            double[] lonLat = {-97.0, 32.5};
+            String wkt1 = "COMPD_CS[\"compound\"," + WKT1_HORIZONTAL + "," + WKT1_VERTICAL + "]";
+            double[] utmLonLat = {9.5, 53.5};
+            String wkt2 = "COMPOUNDCRS[\"compound\"," + WKT2_HORIZONTAL + "," + WKT2_VERTICAL
+                    + "]";
+
+            assertArrayEquals(Proj4.proj4(WKT1_HORIZONTAL, lonLat),
+                    Proj4.proj4(wkt1, lonLat), 0.0);
+            assertArrayEquals(Proj4.proj4(WKT2_HORIZONTAL, utmLonLat),
+                    Proj4.proj4(wkt2, utmLonLat), 0.0);
+        }
+    }
 }
