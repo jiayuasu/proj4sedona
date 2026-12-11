@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 
 /**
  * WKT parsing utilities for parameter renaming and property processing.
@@ -16,6 +17,10 @@ import java.util.function.Function;
  * and wkt-parser/util.js (d2r, applyProjectionDefaults)
  */
 public final class WktUtils {
+
+    /** The start of every Equidistant Cylindrical projection or method name. */
+    private static final Pattern EQUIDISTANT_CYLINDRICAL = Pattern.compile(
+        "(equirectangular|equidistant[ _]cylindrical)", Pattern.CASE_INSENSITIVE);
 
     /** Known CRS type keywords */
     private static final Set<String> KNOWN_TYPES = new HashSet<>(Arrays.asList(
@@ -94,12 +99,22 @@ public final class WktUtils {
                 normalizedProjName.equals("lambert cylindrical equal area") ||
                 stripped.equals("lambert cylindrical equal area spherical") ||
                 normalizedProjName.equals("lambert cylindrical equal area (spherical)") ||
-                normalizedProjName.equals("equidistant cylindrical") ||
-                normalizedProjName.equals("equirectangular")) {
+                isEquidistantCylindrical(projName)) {
                 def.setLatTs(def.getLat1());
                 def.setLat1(null);
             }
         }
+    }
+
+    /**
+     * Whether a WKT projection or method name is an Equidistant Cylindrical one:
+     * Equirectangular, Equidistant_Cylindrical, Equidistant Cylindrical (Spherical),
+     * Equidistant_Cylindrical_Ellipsoidal and so on. The standard parallel of these
+     * methods is their latitude of true scale and not their latitude of origin.
+     * Mirrors: wkt-parser/util.js isEquidistantCylindrical()
+     */
+    static boolean isEquidistantCylindrical(String projName) {
+        return projName != null && EQUIDISTANT_CYLINDRICAL.matcher(projName).lookingAt();
     }
 
     /**
@@ -432,7 +447,6 @@ public final class WktUtils {
             {"y0", "false_northing", (Function<Double, Double>) v -> v * toMeter},
             {"long0", "central_meridian", toRadians},
             {"lat0", "latitude_of_origin", toRadians},
-            {"lat0", "standard_parallel_1", toRadians},
             {"lat1", "standard_parallel_1", toRadians},
             {"lat1", "pseudo_standard_parallel_1", toRadians},
             {"lat2", "standard_parallel_2", toRadians},
@@ -448,6 +462,15 @@ public final class WktUtils {
             String inName = (String) rule[1];
             Function<Double, Double> transformer = (Function<Double, Double>) rule[2];
             rename(wkt, outName, inName, transformer);
+        }
+
+        // Without a latitude of origin, a lone standard parallel is also the origin
+        // (Lambert_Conformal_Conic with only Standard_Parallel_1, for example). Not for
+        // Equidistant Cylindrical, whose standard parallel is its latitude of true
+        // scale: its origin stays on the equator (wkt-parser 6a5ceff).
+        Object projName = wkt.get("projName");
+        if (!isEquidistantCylindrical(projName == null ? null : projName.toString())) {
+            rename(wkt, "lat0", "standard_parallel_1", toRadians);
         }
     }
 

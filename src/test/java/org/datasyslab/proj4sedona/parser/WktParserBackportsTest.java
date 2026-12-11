@@ -1,5 +1,6 @@
 package org.datasyslab.proj4sedona.parser;
 
+import com.google.gson.Gson;
 import org.datasyslab.proj4sedona.Proj4;
 import org.datasyslab.proj4sedona.core.Point;
 import org.datasyslab.proj4sedona.core.Proj;
@@ -9,10 +10,12 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -22,6 +25,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * here pin each change on its own and cover what the fixtures leave out.
  */
 class WktParserBackportsTest {
+
+    /** Parses a PROJJSON document the way {@code Proj} does. */
+    @SuppressWarnings("unchecked")
+    private static ProjectionDef parseProjJson(String json) {
+        return WktParser.parse(new Gson().fromJson(json, Map.class));
+    }
 
     /** wkt-parser aa8819e: scientific notation with a lowercase 'e'. */
     @Nested
@@ -657,6 +666,186 @@ class WktParserBackportsTest {
 
             assertEquals(fromProj.x, fromWkt.x, 1e-6);
             assertEquals(fromProj.y, fromWkt.y, 1e-6);
+        }
+    }
+
+    /**
+     * wkt-parser 6a5ceff, 86d202b, 898b875: the standard parallel of Equidistant
+     * Cylindrical is its latitude of true scale, not its latitude of origin.
+     */
+    @Nested
+    class EquidistantCylindricalStandardParallel {
+
+        private static final String DEGREE = "ANGLEUNIT[\"degree\",0.0174532925199433]";
+        private static final String METRE = "LENGTHUNIT[\"metre\",1]";
+
+        private String wkt1(String projection, String... parameters) {
+            return "PROJCS[\"World\",GEOGCS[\"GCS_Sphere\",DATUM[\"D_Sphere\","
+                    + "SPHEROID[\"Sphere\",6371000.0,0.0]],PRIMEM[\"Greenwich\",0.0],"
+                    + "UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"" + projection + "\"],"
+                    + String.join(",", parameters) + ",UNIT[\"Meter\",1.0]]";
+        }
+
+        private String wkt2(String method, String... parameters) {
+            return "PROJCRS[\"World\",BASEGEOGCRS[\"Sphere\",DATUM[\"Sphere\","
+                    + "ELLIPSOID[\"Sphere\",6371000,0," + METRE + "]],"
+                    + "PRIMEM[\"Greenwich\",0," + DEGREE + "]],"
+                    + "CONVERSION[\"World\",METHOD[\"" + method + "\"],"
+                    + String.join(",", parameters) + "],"
+                    + "CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1]," + METRE + "],"
+                    + "AXIS[\"(N)\",north,ORDER[2]," + METRE + "]]";
+        }
+
+        private String wkt1Parameter(String name, double value) {
+            return "PARAMETER[\"" + name + "\"," + value + "]";
+        }
+
+        private String wkt2Angle(String name, double degrees) {
+            return "PARAMETER[\"" + name + "\"," + degrees + "," + DEGREE + "]";
+        }
+
+        private String projJson(String method, String parameterName, double degrees) {
+            return "{\"type\":\"ProjectedCRS\",\"name\":\"World\",\"base_crs\":{"
+                    + "\"type\":\"GeographicCRS\",\"name\":\"Sphere\",\"datum\":{"
+                    + "\"type\":\"GeodeticReferenceFrame\",\"name\":\"Sphere\","
+                    + "\"ellipsoid\":{\"name\":\"Sphere\",\"radius\":6371000}},"
+                    + "\"coordinate_system\":{\"subtype\":\"ellipsoidal\",\"axis\":["
+                    + "{\"name\":\"Longitude\",\"abbreviation\":\"lon\","
+                    + "\"direction\":\"east\",\"unit\":\"degree\"},"
+                    + "{\"name\":\"Latitude\",\"abbreviation\":\"lat\","
+                    + "\"direction\":\"north\",\"unit\":\"degree\"}]}},"
+                    + "\"conversion\":{\"name\":\"World\",\"method\":{\"name\":\"" + method
+                    + "\"},\"parameters\":[{\"name\":\"" + parameterName + "\",\"value\":"
+                    + degrees + ",\"unit\":\"degree\"},"
+                    + "{\"name\":\"Longitude of natural origin\",\"value\":0,"
+                    + "\"unit\":\"degree\"}]},"
+                    + "\"coordinate_system\":{\"subtype\":\"Cartesian\",\"axis\":["
+                    + "{\"name\":\"Easting\",\"abbreviation\":\"E\","
+                    + "\"direction\":\"east\",\"unit\":\"metre\"},"
+                    + "{\"name\":\"Northing\",\"abbreviation\":\"N\","
+                    + "\"direction\":\"north\",\"unit\":\"metre\"}]}}";
+        }
+
+        @Test
+        void wkt1StandardParallelIsNotTheLatitudeOfOrigin() {
+            for (String projection : new String[]{
+                    "Equidistant_Cylindrical", "Equirectangular",
+                    "Equidistant_Cylindrical_Ellipsoidal"}) {
+                ProjectionDef def = WktParser.parse(wkt1(projection,
+                        wkt1Parameter("False_Easting", 0), wkt1Parameter("False_Northing", 0),
+                        wkt1Parameter("Central_Meridian", 0),
+                        wkt1Parameter("Standard_Parallel_1", 30)));
+
+                assertEquals(Math.toRadians(30), def.getLatTs(), 1e-15, projection);
+                assertNull(def.getLat0(), projection);
+                assertNull(def.getLat1(), projection);
+            }
+        }
+
+        @Test
+        void wkt1KeepsAnExplicitLatitudeOfOriginBesideTheStandardParallel() {
+            ProjectionDef def = WktParser.parse(wkt1("Equirectangular",
+                    wkt1Parameter("standard_parallel_1", 30),
+                    wkt1Parameter("latitude_of_origin", 10),
+                    wkt1Parameter("central_meridian", 15)));
+
+            assertEquals(Math.toRadians(30), def.getLatTs(), 1e-15);
+            assertEquals(Math.toRadians(10), def.getLat0(), 1e-15);
+        }
+
+        @Test
+        void wkt2StandardParallelIsNotTheLatitudeOfOrigin() {
+            for (String method : new String[]{
+                    "Equidistant Cylindrical", "Equidistant Cylindrical (Spherical)"}) {
+                ProjectionDef def = WktParser.parse(wkt2(method,
+                        wkt2Angle("Latitude of 1st standard parallel", 30),
+                        wkt2Angle("Longitude of natural origin", 0)));
+
+                assertEquals(Math.toRadians(30), def.getLatTs(), 1e-15, method);
+                assertNull(def.getLat0(), method);
+                assertNull(def.getLat1(), method);
+            }
+        }
+
+        @Test
+        void projJsonStandardParallelIsNotTheLatitudeOfOrigin() {
+            ProjectionDef def = parseProjJson(
+                    projJson("Equidistant Cylindrical", "Latitude of 1st standard parallel", 30));
+
+            assertEquals(Math.toRadians(30), def.getLatTs(), 1e-15);
+            assertNull(def.getLat0());
+        }
+
+        @Test
+        void aLatitudeOfOriginAloneIsNotAStandardParallel() {
+            ProjectionDef fromJson = parseProjJson(
+                    projJson("Equidistant Cylindrical", "Latitude of natural origin", 10));
+            ProjectionDef fromWkt1 = WktParser.parse(wkt1("Equirectangular",
+                    wkt1Parameter("latitude_of_origin", 10),
+                    wkt1Parameter("central_meridian", 0)));
+
+            assertEquals(Math.toRadians(10), fromJson.getLat0(), 1e-15);
+            assertNull(fromJson.getLatTs());
+            assertEquals(Math.toRadians(10), fromWkt1.getLat0(), 1e-15);
+            assertNull(fromWkt1.getLatTs());
+        }
+
+        @Test
+        void theEquatorProjectsToTheOriginOnASphere() {
+            // cs2cs: +proj=eqc +lat_ts=30 +R=6371000 maps (0, 0) to (0, 0)
+            String esri = wkt1("Equidistant_Cylindrical",
+                    wkt1Parameter("False_Easting", 0), wkt1Parameter("False_Northing", 0),
+                    wkt1Parameter("Central_Meridian", 0),
+                    wkt1Parameter("Standard_Parallel_1", 30));
+            String iso = wkt2("Equidistant Cylindrical",
+                    wkt2Angle("Latitude of 1st standard parallel", 30),
+                    wkt2Angle("Longitude of natural origin", 0));
+            Proj reference = new Proj("+proj=eqc +lat_ts=30 +R=6371000 +units=m +no_defs");
+            Point somewhere = new Point(Math.toRadians(10), Math.toRadians(20));
+            Point expected = reference.forward(new Point(somewhere.x, somewhere.y));
+
+            for (String definition : new String[]{esri, iso}) {
+                Proj proj = new Proj(definition);
+                Point origin = proj.forward(new Point(0, 0));
+                Point projected = proj.forward(new Point(somewhere.x, somewhere.y));
+
+                assertEquals(0.0, origin.x, 1e-9, definition);
+                assertEquals(0.0, origin.y, 1e-9, definition);
+                assertEquals(expected.x, projected.x, 1e-6, definition);
+                assertEquals(expected.y, projected.y, 1e-6, definition);
+            }
+        }
+
+        @Test
+        void everyExportOfALoneStandardParallelKeepsTheOriginOnTheEquator() {
+            Proj parsed = new Proj(wkt1("Equidistant_Cylindrical",
+                    wkt1Parameter("False_Easting", 0), wkt1Parameter("False_Northing", 0),
+                    wkt1Parameter("Central_Meridian", 0),
+                    wkt1Parameter("Standard_Parallel_1", 30)));
+            Proj reference = new Proj("+proj=eqc +lat_ts=30 +R=6371000 +units=m +no_defs");
+            Point expected = reference.forward(
+                    new Point(Math.toRadians(10), Math.toRadians(20)));
+
+            for (String exported : new String[]{
+                    CRSSerializer.toProjString(parsed), CRSSerializer.toWkt1(parsed),
+                    CRSSerializer.toWkt2(parsed), CRSSerializer.toProjJson(parsed)}) {
+                Point actual = new Proj(exported).forward(
+                        new Point(Math.toRadians(10), Math.toRadians(20)));
+
+                assertEquals(expected.x, actual.x, 1e-6, exported);
+                assertEquals(expected.y, actual.y, 1e-6, exported);
+            }
+        }
+
+        @Test
+        void otherProjectionsStillTakeTheirOriginFromALoneStandardParallel() {
+            ProjectionDef def = WktParser.parse(wkt1("Lambert_Conformal_Conic",
+                    wkt1Parameter("Central_Meridian", 0),
+                    wkt1Parameter("Standard_Parallel_1", 45),
+                    wkt1Parameter("Scale_Factor", 1)));
+
+            assertEquals(Math.toRadians(45), def.getLat0(), 1e-15);
+            assertEquals(Math.toRadians(45), def.getLat1(), 1e-15);
         }
     }
 }

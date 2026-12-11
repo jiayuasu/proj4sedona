@@ -1213,6 +1213,14 @@ public final class ProjJsonTransformer {
      * This mirrors the post-processing in transformPROJJSON.js
      */
     private static void applyCalculatedProperties(ProjectionDef def) {
+        // The standard parallel of Equidistant Cylindrical is its latitude of true
+        // scale and its latitude of origin is a separate parameter, so neither stands
+        // in for the other (wkt-parser 6a5ceff): a lone standard parallel leaves the
+        // origin on the equator, and a lone latitude of origin leaves lat_ts at 0.
+        if (WktUtils.isEquidistantCylindrical(def.getProjName())) {
+            return;
+        }
+
         // lat0 from lat1 if only lat1 is set (for some projections)
         if (def.getLat0() == null && def.getLat1() != null) {
             def.setLat0(def.getLat1());
