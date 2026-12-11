@@ -92,10 +92,19 @@ public class EqualEarth implements Projection {
                 break;
             }
         }
+        // Clamp latitudes beyond the poles, and longitudes beyond +-180 degrees from lon_0,
+        // so they keep their hemisphere (proj4js e8750a4). The parametric latitude of the
+        // poles is asin(M).
+        if (Math.abs(paramLat) > Math.PI / 3) {
+            paramLat = ProjMath.sign(paramLat) * Math.PI / 3;
+        }
         paramLatSq = paramLat * paramLat;
         paramLatPow6 = paramLatSq * paramLatSq * paramLatSq;
         double lon = M * px * (A1 + 3 * A2 * paramLatSq + paramLatPow6 * (7 * A3 + 9 * A4 * paramLatSq))
             / Math.cos(paramLat);
+        if (!Boolean.TRUE.equals(over) && Math.abs(lon) > Math.PI) {
+            lon = ProjMath.sign(lon) * Math.PI;
+        }
         // asinz (clamped) guards against the Newton result drifting sin(paramLat)/M
         // slightly outside [-1, 1] near the latitude limit, which would give NaN.
         double lat = ProjMath.asinz(Math.sin(paramLat) / M);

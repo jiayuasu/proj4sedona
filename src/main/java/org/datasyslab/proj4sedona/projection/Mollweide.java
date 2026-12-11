@@ -71,9 +71,13 @@ public class Mollweide implements Projection {
         }
         double theta = Math.asin(arg);
 
-        double lon = ProjMath.adjustLon(long0 + x / (0.900316316158 * a * Math.cos(theta)), over);
-        if (lon < -Math.PI) lon = -Math.PI;
-        if (lon > Math.PI) lon = Math.PI;
+        double deltaLon = x / (0.900316316158 * a * Math.cos(theta));
+        // Clamp longitudes beyond +-180 degrees from lon_0 before adjustLon, so they keep
+        // their hemisphere (proj4js e8750a4)
+        if (!Boolean.TRUE.equals(over) && Math.abs(deltaLon) > Math.PI) {
+            deltaLon = ProjMath.sign(deltaLon) * Math.PI;
+        }
+        double lon = ProjMath.adjustLon(long0 + deltaLon, over);
 
         arg = (2 * theta + Math.sin(2 * theta)) / Math.PI;
         if (Math.abs(arg) > 1) {

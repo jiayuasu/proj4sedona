@@ -67,18 +67,32 @@ public class Sinusoidal implements Projection {
         double y = p.y - y0;
         double lat = y / a;
 
+        // Clamp latitudes beyond the poles, and longitudes beyond +-180 degrees from lon_0,
+        // so they keep their hemisphere (proj4js e8750a4)
+        boolean clampLon = !Boolean.TRUE.equals(over);
         if (sphere) {
+            if (Math.abs(lat) > Values.HALF_PI) {
+                lat = ProjMath.sign(lat) * Values.HALF_PI;
+            }
             lon = lon / Math.cos(lat);
+            if (clampLon && Math.abs(lon) > Math.PI) {
+                lon = ProjMath.sign(lon) * Math.PI;
+            }
             lon = ProjMath.adjustLon(lon + long0, over);
-            lat = ProjMath.adjustLat(lat);
         } else {
             lat = ProjMath.pjInvMlfn(y / a, es, en);
+            if (Math.abs(lat) > Values.HALF_PI) {
+                lat = ProjMath.sign(lat) * Values.HALF_PI;
+            }
             double s = Math.abs(lat);
             if (s < Values.HALF_PI) {
                 s = Math.sin(lat);
-                double temp = long0 + x * Math.sqrt(1 - es * s * s) / (a * Math.cos(lat));
-                lon = ProjMath.adjustLon(temp, over);
-            } else if (s - Values.EPSLN < Values.HALF_PI) {
+                double temp = x * Math.sqrt(1 - es * s * s) / (a * Math.cos(lat));
+                if (clampLon && Math.abs(temp) > Math.PI) {
+                    temp = ProjMath.sign(temp) * Math.PI;
+                }
+                lon = ProjMath.adjustLon(long0 + temp, over);
+            } else {
                 lon = long0;
             }
         }

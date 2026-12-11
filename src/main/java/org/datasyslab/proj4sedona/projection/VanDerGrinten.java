@@ -88,6 +88,14 @@ public class VanDerGrinten implements Projection {
         }
 
         double xys = xx * xx + yy * yy;
+        // Move coordinates outside the projection's circle onto it, so they keep their
+        // hemisphere (proj4js e8750a4)
+        if (xys > 1) {
+            con = Math.sqrt(xys);
+            xx /= con;
+            yy /= con;
+            xys = 1;
+        }
         double c1 = -Math.abs(yy) * (1 + xys);
         double c2 = c1 - 2 * yy * yy + xx * xx;
         double c3 = -2 * c1 + 1 + 2 * yy * yy + xys * xys;

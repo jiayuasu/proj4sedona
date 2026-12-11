@@ -164,6 +164,8 @@ double[] result = Proj4.proj4(
 
 ## Pseudocylindrical Projections
 
+These projections show the whole world inside a bounded outline. The inverse clamps a coordinate outside that outline to the edge it lies beyond: a point past the pole returns latitude ±90, and a point more than 180 degrees from `+lon_0` returns the antimeridian on its own side, so it stays in its hemisphere. With `+over`, longitudes are not clamped.
+
 ### Sinusoidal
 
 Equal-area pseudocylindrical projection with straight parallels.
