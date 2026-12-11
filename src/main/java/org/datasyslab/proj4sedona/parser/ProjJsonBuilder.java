@@ -25,6 +25,33 @@ public final class ProjJsonBuilder {
     private static final Pattern AXIS_NAME_WITH_ABBREVIATION =
         Pattern.compile("^(.*?)\\s*\\(([^()]*)\\)$");
 
+    /**
+     * The alternative WKT2 keywords and their preferred form (ISO 19162:2015 and 2019).
+     * Mirrors wkt-parser's {@code preferredKeywords}.
+     */
+    private static final Map<String, String> PREFERRED_KEYWORDS = preferredKeywords();
+
+    private static Map<String, String> preferredKeywords() {
+        Map<String, String> preferred = new HashMap<>();
+        preferred.put("GEODETICCRS", "GEODCRS");
+        preferred.put("GEOGRAPHICCRS", "GEOGCRS");
+        preferred.put("PROJECTEDCRS", "PROJCRS");
+        preferred.put("GEODETICDATUM", "DATUM");
+        preferred.put("TRF", "DATUM");
+        preferred.put("SPHEROID", "ELLIPSOID");
+        preferred.put("PRIMEMERIDIAN", "PRIMEM");
+        preferred.put("PROJECTION", "METHOD");
+        preferred.put("VERTICALCRS", "VERTCRS");
+        preferred.put("VERTICALDATUM", "VDATUM");
+        preferred.put("VRF", "VDATUM");
+        preferred.put("ENGINEERINGCRS", "ENGCRS");
+        preferred.put("ENGINEERINGDATUM", "EDATUM");
+        preferred.put("PARAMETRICDATUM", "PDATUM");
+        preferred.put("TIMEDATUM", "TDATUM");
+        preferred.put("TEMPORALQUANTITY", "TIMEUNIT");
+        return preferred;
+    }
+
     private ProjJsonBuilder() {
         // Utility class
     }
@@ -32,14 +59,39 @@ public final class ProjJsonBuilder {
     /**
      * Build a PROJJSON-like Map from a parsed WKT2 AST.
      * 
-     * @param root The root WKT node (List structure from WktTokenizer)
+     * @param root The root WKT node (List structure from WktTokenizer); it is not
+     *             modified
      * @return Map representing the PROJJSON structure
      */
     public static Map<String, Object> build(List<Object> root) {
         if (root == null || root.isEmpty()) {
             return new HashMap<>();
         }
-        return convert(root, new HashMap<>());
+        return convert(normalizeKeywords(root), new HashMap<>());
+    }
+
+    /**
+     * A copy of a WKT2 node with every keyword in its upper case, preferred form. WKT2
+     * keywords are case insensitive (ISO 19162, 6.5; wkt-parser 6d0e49c) and several
+     * have an alternative spelling (wkt-parser 087d1e3). Only the keyword that opens a
+     * node changes. Quoted text and enumerated values such as {@code Cartesian} or
+     * {@code geocentricX} keep their spelling.
+     */
+    @SuppressWarnings("unchecked")
+    private static List<Object> normalizeKeywords(List<Object> node) {
+        List<Object> normalized = new ArrayList<>(node.size());
+        for (int i = 0; i < node.size(); i++) {
+            Object child = node.get(i);
+            if (child instanceof List) {
+                normalized.add(normalizeKeywords((List<Object>) child));
+            } else if (i == 0 && child instanceof String) {
+                String keyword = ((String) child).toUpperCase(Locale.ROOT);
+                normalized.add(PREFERRED_KEYWORDS.getOrDefault(keyword, keyword));
+            } else {
+                normalized.add(child);
+            }
+        }
+        return normalized;
     }
 
     /**
@@ -91,6 +143,10 @@ public final class ProjJsonBuilder {
 
             case "PARAMETER":
                 convertParameter(node, result);
+                break;
+
+            case "COMPOUNDCRS":
+                convertCompoundCrs(node, result);
                 break;
 
             case "BOUNDCRS":
@@ -490,18 +546,22 @@ public final class ProjJsonBuilder {
             if (parameter.containsKey("unit") || parameter.get("name") == null) {
                 continue;
             }
-            String name =
-                parameter.get("name").toString().toLowerCase(Locale.ROOT);
-            if (isAngularConversionParameter(name) && angularUnit != null) {
-                parameter.put("unit", angularUnit);
-            } else if (isLinearConversionParameter(name) && linearUnit != null) {
-                parameter.put("unit", linearUnit);
-            } else if (name.contains("scale factor")) {
+            // The WKT1 spellings separate words with underscores (scale_factor)
+            String name = parameter.get("name").toString()
+                .toLowerCase(Locale.ROOT).replace('_', ' ');
+            // A scale is decided first: it is named for the place it applies to
+            // ("Scale factor on pseudo standard parallel"), and that place must not
+            // make it an angle or a length.
+            if (isScaleConversionParameter(name)) {
                 Map<String, Object> scaleUnit = new HashMap<>();
                 scaleUnit.put("type", "ScaleUnit");
                 scaleUnit.put("name", "unity");
                 scaleUnit.put("conversion_factor", 1.0);
                 parameter.put("unit", scaleUnit);
+            } else if (isAngularConversionParameter(name) && angularUnit != null) {
+                parameter.put("unit", angularUnit);
+            } else if (isLinearConversionParameter(name) && linearUnit != null) {
+                parameter.put("unit", linearUnit);
             }
         }
     }
@@ -519,18 +579,66 @@ public final class ProjJsonBuilder {
         return ((Map<String, Object>) coordinateSystem).get("unit");
     }
 
+    /*
+     * The three predicates below classify a lower-case parameter name with spaces for
+     * underscores. WktParserBackportsTest checks them against every conversion
+     * parameter name of the EPSG dataset and the kind of unit its values have there.
+     */
+
+    private static boolean isScaleConversionParameter(String name) {
+        // "Ellipsoid scaling factor" (EPSG:1038) is the one scale not called a factor
+        return name.contains("scale factor") || name.contains("scaling factor");
+    }
+
     private static boolean isAngularConversionParameter(String name) {
+        // "meridian" and "parallel" cover the WKT1-style central_meridian and
+        // standard_parallel_1/2, which name neither a latitude nor a longitude, and
+        // "zone width" (EPSG:8831) is a difference of longitude
         return name.contains("latitude")
             || name.contains("longitude")
+            || name.contains("meridian")
+            || name.contains("parallel")
+            || name.contains("zone width")
             || name.contains("azimuth")
             || name.contains("angle")
             || name.contains("co-latitude");
     }
 
     private static boolean isLinearConversionParameter(String name) {
+        // "geocentric" covers the X, Y and Z of a topocentric origin (EPSG:8837-8839)
         return name.contains("easting")
             || name.contains("northing")
+            || name.contains("geocentric")
             || name.contains("height");
+    }
+
+    /**
+     * Convert COMPOUNDCRS node: its components are the child nodes whose keyword
+     * names a CRS (wkt-parser 15d3733).
+     */
+    @SuppressWarnings("unchecked")
+    private static void convertCompoundCrs(List<Object> node, Map<String, Object> result) {
+        result.put("type", "CompoundCRS");
+        if (node.size() > 1) {
+            result.put("name", node.get(1));
+        }
+
+        List<Map<String, Object>> components = new ArrayList<>();
+        for (int i = 2; i < node.size(); i++) {
+            Object child = node.get(i);
+            if (child instanceof List) {
+                List<Object> childList = (List<Object>) child;
+                if (!childList.isEmpty() && childList.get(0).toString().endsWith("CRS")) {
+                    components.add(convert(childList, new HashMap<>()));
+                }
+            }
+        }
+        result.put("components", components);
+
+        Map<String, Object> id = getId(node);
+        if (id != null) {
+            result.put("id", id);
+        }
     }
 
     /**
@@ -611,15 +719,25 @@ public final class ProjJsonBuilder {
             }
         }
 
-        // Adjust Scale difference parameter if present (for 7-param transforms)
+        // An abridged transformation writes its scale difference as a scale factor
+        // (1.000000219) with no unit, as PROJ does. Convert it to parts per million and
+        // say so. A scale difference given in a unit of its own, parts per million for
+        // example, is already a difference and is left for the transformer to convert
+        // (wkt-parser 12974ed). A unit of unity changes nothing about the factor: PROJ
+        // reads 1.000000219 in unity as the same 0.219 ppm.
         if (parameters.size() == 7) {
             Map<String, Object> scaleDiff = parameters.get(6);
-            if ("Scale difference".equals(scaleDiff.get("name"))
-                    || hasEpsgId(scaleDiff, 8611)) {
+            if (("Scale difference".equals(scaleDiff.get("name"))
+                    || hasEpsgId(scaleDiff, 8611)) && isScaleFactor(scaleDiff)) {
                 Object valueObj = scaleDiff.get("value");
                 if (valueObj instanceof Number) {
                     double value = ((Number) valueObj).doubleValue();
                     scaleDiff.put("value", Math.round((value - 1) * 1e12) / 1e6);
+                    Map<String, Object> partsPerMillion = new HashMap<>();
+                    partsPerMillion.put("type", "ScaleUnit");
+                    partsPerMillion.put("name", "parts per million");
+                    partsPerMillion.put("conversion_factor", 1e-6);
+                    scaleDiff.put("unit", partsPerMillion);
                 }
             }
         }
@@ -630,6 +748,17 @@ public final class ProjJsonBuilder {
         if (id != null) {
             result.put("id", id);
         }
+    }
+
+    /** Whether a scale parameter has no unit, or the unit unity. */
+    @SuppressWarnings("unchecked")
+    private static boolean isScaleFactor(Map<String, Object> scaleParameter) {
+        Object unit = scaleParameter.get("unit");
+        if (!(unit instanceof Map)) {
+            return unit == null;
+        }
+        Double factor = parseDouble(((Map<String, Object>) unit).get("conversion_factor"));
+        return factor == null || factor == 1.0;
     }
 
     @SuppressWarnings("unchecked")

@@ -223,16 +223,16 @@ class CRSSerializerBoundCrsTest {
             IllegalArgumentException.class,
             () -> WktParser.parse(arbitraryTargetWkt));
 
-        Map<String, Object> coordinateFrame =
+        Map<String, Object> otherMethod =
             CRSSerializer.toProjJsonMap(new Proj(SEVEN_PARAMETER).getParams());
-        Map<String, Object> frameMethod =
-            map(map(coordinateFrame, "transformation"), "method");
-        frameMethod.put(
-            "name", "Coordinate Frame rotation (geog2D domain)");
-        map(frameMethod, "id").put("code", 9607);
+        Map<String, Object> molodenskyBadekas =
+            map(map(otherMethod, "transformation"), "method");
+        molodenskyBadekas.put(
+            "name", "Molodensky-Badekas (PV geog2D domain)");
+        map(molodenskyBadekas, "id").put("code", 1063);
         assertThrows(
             IllegalArgumentException.class,
-            () -> WktParser.parse(coordinateFrame));
+            () -> WktParser.parse(otherMethod));
 
         Map<String, Object> wrongArity =
             CRSSerializer.toProjJsonMap(new Proj(THREE_PARAMETER).getParams());
@@ -266,9 +266,9 @@ class CRSSerializerBoundCrsTest {
         wrongUnitParameters.get(0).put(
             "unit",
             Map.of(
-                "type", "LinearUnit",
-                "name", "foot",
-                "conversion_factor", 0.3048));
+                "type", "AngularUnit",
+                "name", "degree",
+                "conversion_factor", 0.0174532925199433));
         assertThrows(
             IllegalArgumentException.class,
             () -> WktParser.parse(wrongUnit));
@@ -284,6 +284,54 @@ class CRSSerializerBoundCrsTest {
         assertThrows(
             IllegalArgumentException.class,
             () -> WktParser.parse(wrongOrder));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void importedCoordinateFrameRotationIsHeldInThePositionVectorConvention() {
+        // The same operation with the rotation signs reversed, as PROJ reads it
+        Proj original = new Proj(SEVEN_PARAMETER);
+        Map<String, Object> coordinateFrame =
+            CRSSerializer.toProjJsonMap(original.getParams());
+        Map<String, Object> frameMethod =
+            map(map(coordinateFrame, "transformation"), "method");
+        frameMethod.put(
+            "name", "Coordinate Frame rotation (geog2D domain)");
+        map(frameMethod, "id").put("code", 9607);
+        List<Map<String, Object>> parameters =
+            (List<Map<String, Object>>) map(
+                coordinateFrame, "transformation").get("parameters");
+        for (int i = 3; i < 6; i++) {
+            parameters.get(i).put(
+                "value", -number(parameters.get(i).get("value")));
+        }
+
+        assertArrayEquals(
+            new double[]{446.448, -125.157, 542.06, 0.1502, 0.247, 0.8421, -20.4894},
+            WktParser.parse(coordinateFrame).getDatumParams(),
+            0.0);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void importedParameterUnitsAreConverted() {
+        Map<String, Object> feet =
+            CRSSerializer.toProjJsonMap(new Proj(THREE_PARAMETER).getParams());
+        List<Map<String, Object>> parameters =
+            (List<Map<String, Object>>) map(
+                feet, "transformation").get("parameters");
+        parameters.get(0).put("value", 674.374 / 0.3048);
+        parameters.get(0).put(
+            "unit",
+            Map.of(
+                "type", "LinearUnit",
+                "name", "foot",
+                "conversion_factor", 0.3048));
+
+        assertArrayEquals(
+            new double[]{674.374, 15.056, 405.346},
+            WktParser.parse(feet).getDatumParams(),
+            1e-9);
     }
 
     @Test

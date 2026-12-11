@@ -743,9 +743,12 @@ public final class CRSSerializer {
             }
         }
 
-        // Geostationary satellite height
+        // Geostationary satellite height: a linear parameter, so in the PROJCS UNIT
+        // like the false origin below, which is how PROJ writes it and how the WKT1
+        // parser reads it back
         if ("geos".equals(proj) && params.h != null) {
-            sb.append(",PARAMETER[\"satellite_height\",").append(params.h).append("]");
+            sb.append(",PARAMETER[\"satellite_height\",")
+              .append(params.h / linearUnitToMeter(params)).append("]");
         }
 
         // Scale factor

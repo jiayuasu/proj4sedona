@@ -6,8 +6,13 @@ import org.datasyslab.proj4sedona.core.CoordinateAxis;
 import org.datasyslab.proj4sedona.core.ProjectionDef;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Transforms PROJJSON-like Map structures into ProjectionDef objects.
@@ -17,6 +22,20 @@ import java.util.Map;
  * or direct PROJJSON input) into the ProjectionDef format used by proj4sedona.
  */
 public final class ProjJsonTransformer {
+
+    /**
+     * The units of datum_params, as factors to metres, radians and unity: metres for
+     * the translations, arc-seconds for the rotations, parts per million for the scale.
+     */
+    private static final double[] TOWGS84_UNIT_FACTORS = {
+        1.0, 1.0, 1.0, Values.SEC_TO_RAD, Values.SEC_TO_RAD, Values.SEC_TO_RAD, 1e-6
+    };
+
+    /** EPSG Coordinate Frame rotation: geog2D, geocentric and geog3D domains. */
+    private static final Set<Integer> COORDINATE_FRAME_METHOD_CODES =
+        new HashSet<>(Arrays.asList(9607, 1032, 1038));
+
+    private static final String COORDINATE_FRAME_METHOD_NAME = "coordinate frame rotation";
 
     private static final String[] TOWGS84_PARAMETER_NAMES = {
         "X-axis translation",
@@ -42,6 +61,20 @@ public final class ProjJsonTransformer {
     public static ProjectionDef transform(Map<String, Object> projjson) {
         if (projjson == null) {
             return new ProjectionDef();
+        }
+
+        // Only the horizontal CRS of a compound CRS can be used (ISO 19111:2019, 9.3.2;
+        // wkt-parser 15d3733): the definition is that of the first horizontal component
+        if ("CompoundCRS".equals(projjson.get("type"))) {
+            Map<String, Object> horizontal = horizontalComponent(projjson.get("components"));
+            if (horizontal == null) {
+                // wkt-parser returns an empty definition here, which cannot be used
+                throw new IllegalArgumentException(
+                    "CompoundCRS has no horizontal component CRS");
+            }
+            ProjectionDef horizontalDef = transform(horizontal);
+            horizontalDef.setHorizontalOfCompound(true);
+            return horizontalDef;
         }
 
         ProjectionDef def = new ProjectionDef();
@@ -99,6 +132,38 @@ public final class ProjJsonTransformer {
         WktUtils.applyProjectionDefaults(def);
 
         return def;
+    }
+
+    /** The first component of a CompoundCRS that is a horizontal CRS, or null. */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> horizontalComponent(Object components) {
+        if (components instanceof List) {
+            for (Object component : (List<?>) components) {
+                if (component instanceof Map && isHorizontalCrs((Map<String, Object>) component)) {
+                    return (Map<String, Object>) component;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Whether a CRS is horizontal: geographic, projected, a geodetic CRS that is not
+     * geocentric, or a BoundCRS around one of these.
+     */
+    @SuppressWarnings("unchecked")
+    private static boolean isHorizontalCrs(Map<String, Object> crs) {
+        Object type = crs.get("type");
+        if ("BoundCRS".equals(type)) {
+            Object source = crs.get("source_crs");
+            return source instanceof Map && isHorizontalCrs((Map<String, Object>) source);
+        }
+        if ("GeodeticCRS".equals(type)) {
+            Object coordinateSystem = crs.get("coordinate_system");
+            return !(coordinateSystem instanceof Map) || !"Cartesian".equals(
+                ((Map<String, Object>) coordinateSystem).get("subtype"));
+        }
+        return "GeographicCRS".equals(type) || "ProjectedCRS".equals(type);
     }
 
     /**
@@ -721,9 +786,35 @@ public final class ProjJsonTransformer {
         Object params = conversion.get("parameters");
         if (params instanceof List) {
             List<Map<String, Object>> paramList = (List<Map<String, Object>>) params;
+            Map<String, Double> wkt1Style = new HashMap<>();
             for (Map<String, Object> param : paramList) {
-                processParameter(param, def);
+                processParameter(param, def, wkt1Style);
             }
+            applyWkt1StyleParameters(wkt1Style, def);
+        }
+    }
+
+    /**
+     * WKT2 PARAMETER names are not limited to the EPSG names: PROJ also accepts the
+     * WKT1/ESRI spellings. Apply the ones set aside by {@link #setParameterByName}, each
+     * only where no EPSG-named parameter of the conversion set the value, whatever the
+     * order the two were written in (wkt-parser bc9032e).
+     */
+    private static void applyWkt1StyleParameters(Map<String, Double> wkt1Style, ProjectionDef def) {
+        if (def.getLong0() == null && wkt1Style.containsKey("central_meridian")) {
+            def.setLong0(wkt1Style.get("central_meridian"));
+        }
+        if (def.getLat0() == null && wkt1Style.containsKey("latitude_of_origin")) {
+            def.setLat0(wkt1Style.get("latitude_of_origin"));
+        }
+        if (def.getLat0() == null && wkt1Style.containsKey("latitude_of_center")) {
+            def.setLat0(wkt1Style.get("latitude_of_center"));
+        }
+        if (def.getLongc() == null && wkt1Style.containsKey("longitude_of_center")) {
+            def.setLongc(wkt1Style.get("longitude_of_center"));
+        }
+        if (!def.isK0Specified() && wkt1Style.containsKey("scale_factor")) {
+            def.setK0(wkt1Style.get("scale_factor"));
         }
     }
 
@@ -731,7 +822,8 @@ public final class ProjJsonTransformer {
      * Process a single parameter.
      */
     @SuppressWarnings("unchecked")
-    private static void processParameter(Map<String, Object> param, ProjectionDef def) {
+    private static void processParameter(Map<String, Object> param, ProjectionDef def,
+                                         Map<String, Double> wkt1Style) {
         Object nameObj = param.get("name");
         if (nameObj == null) {
             return;
@@ -757,13 +849,16 @@ public final class ProjJsonTransformer {
         }
 
         // Store the parameter using normalized name
-        setParameterByName(def, paramName, value);
+        setParameterByName(def, paramName, value, wkt1Style);
     }
 
     /**
-     * Set a parameter on the ProjectionDef by normalized name.
+     * Set a parameter on the ProjectionDef by normalized name. A WKT1-style name that
+     * has an EPSG-named equivalent is set aside in {@code wkt1Style} instead, for
+     * {@link #applyWkt1StyleParameters}.
      */
-    private static void setParameterByName(ProjectionDef def, String name, double value) {
+    private static void setParameterByName(ProjectionDef def, String name, double value,
+                                           Map<String, Double> wkt1Style) {
         // Store raw value for later normalization
         switch (name) {
             case "latitude_of_false_origin":
@@ -784,9 +879,11 @@ public final class ProjJsonTransformer {
                 break;
             case "latitude_of_1st_standard_parallel":
             case "latitude_of_pseudo_standard_parallel":
+            case "standard_parallel_1":
                 def.setLat1(value);
                 break;
             case "latitude_of_2nd_standard_parallel":
+            case "standard_parallel_2":
                 def.setLat2(value);
                 break;
             case "easting_at_false_origin":
@@ -813,8 +910,18 @@ public final class ProjJsonTransformer {
             case "angle_from_rectified_to_skew_grid":
                 def.setRectifiedGridAngle(value);
                 break;
+            case "projection_plane_origin_height":
             case "satellite_height":
+            case "viewpoint_height":
+                // Every height maps to the single h, in metres (wkt-parser b157549)
                 def.setH(value);
+                break;
+            case "central_meridian":
+            case "latitude_of_origin":
+            case "latitude_of_center":
+            case "longitude_of_center":
+            case "scale_factor":
+                wkt1Style.put(name, value);
                 break;
             default:
                 // Unknown parameters are ignored
@@ -842,7 +949,8 @@ public final class ProjJsonTransformer {
             return;
         }
 
-        // For non-NTv2 transformations, extract datum_params
+        // For non-NTv2 transformations, extract datum_params: translations in metres,
+        // rotations in arc-seconds in the Position Vector convention, scale in ppm
         Object params = transformation.get("parameters");
         if (params instanceof List) {
             List<Map<String, Object>> paramList = (List<Map<String, Object>>) params;
@@ -850,9 +958,61 @@ public final class ProjJsonTransformer {
             for (int i = 0; i < paramList.size(); i++) {
                 Object value = paramList.get(i).get("value");
                 datumParams[i] = value != null ? toDouble(value) : 0.0;
+                if (i < TOWGS84_UNIT_FACTORS.length) {
+                    datumParams[i] = toTowgs84Unit(
+                        datumParams[i], paramList.get(i).get("unit"), i);
+                }
+            }
+            // Coordinate Frame rotations have the opposite sign of the Position Vector
+            // rotations datum_params uses (IOGP Guidance Note 7-2, 4.2.3; wkt-parser
+            // 12974ed). A zero stays a positive zero so that it serializes as 0.
+            if (datumParams.length == 7
+                    && isCoordinateFrameRotation(transformation.get("method"))) {
+                for (int i = 3; i < 6; i++) {
+                    datumParams[i] = datumParams[i] == 0.0 ? 0.0 : -datumParams[i];
+                }
             }
             def.setDatumParams(datumParams);
         }
+    }
+
+    /**
+     * Whether a BoundCRS transformation method is a Coordinate Frame rotation: EPSG
+     * 9607 (geog2D domain), 1038 (geog3D domain) or 1032 (geocentric domain), or, with
+     * no EPSG identifier, a method named so.
+     */
+    @SuppressWarnings("unchecked")
+    private static boolean isCoordinateFrameRotation(Object methodValue) {
+        if (!(methodValue instanceof Map)) {
+            return false;
+        }
+        Map<String, Object> method = (Map<String, Object>) methodValue;
+        Object idValue = method.get("id");
+        if (idValue instanceof Map) {
+            Map<String, Object> id = (Map<String, Object>) idValue;
+            Object authority = id.get("authority");
+            Double code = parseOptionalDouble(id.get("code"));
+            return authority != null && "EPSG".equalsIgnoreCase(authority.toString())
+                && code != null && COORDINATE_FRAME_METHOD_CODES.contains(code.intValue());
+        }
+        Object name = method.get("name");
+        return name != null && name.toString().toLowerCase(Locale.ROOT)
+            .startsWith(COORDINATE_FRAME_METHOD_NAME);
+    }
+
+    /**
+     * Convert a transformation parameter from its unit to the unit datum_params uses
+     * at its position. Without a unit, or with that very unit, the value is kept as
+     * written.
+     */
+    private static double toTowgs84Unit(double value, Object unitValue, int parameterIndex) {
+        Double factor = towgs84UnitFactor(unitValue, parameterIndex);
+        double expected = TOWGS84_UNIT_FACTORS[parameterIndex];
+        if (factor == null
+                || Math.abs(factor - expected) <= Math.max(1e-15, Math.abs(expected) * 1e-12)) {
+            return value;
+        }
+        return value * factor / expected;
     }
 
     @SuppressWarnings("unchecked")
@@ -869,7 +1029,10 @@ public final class ProjJsonTransformer {
      * ProjectionDef can represent only PROJ's legacy three/seven-parameter
      * transformation to WGS 84. Reject other BoundCRS operations before flattening
      * them into datumParams, otherwise a later export would silently replace the
-     * original target or rotation convention.
+     * original target or operation. A Coordinate Frame rotation is that same
+     * seven-parameter operation with the rotation signs reversed, so it is accepted
+     * and held, like every datumParams, in the Position Vector convention, which is
+     * also the convention of the export.
      */
     @SuppressWarnings("unchecked")
     private static void validateSupportedTowgs84BoundCrs(
@@ -889,22 +1052,33 @@ public final class ProjJsonTransformer {
                 "transformation must contain exactly three or seven parameters");
         }
 
-        int methodCode;
-        String methodName;
-        if (geocentric) {
-            methodCode = parameters.size() == 7 ? 1033 : 1031;
-            methodName = parameters.size() == 7
-                ? "Position Vector transformation (geocentric domain)"
-                : "Geocentric translations (geocentric domain)";
+        // The method and, after it, the Coordinate Frame rotation that describes the
+        // same seven-parameter operation with the opposite rotation signs
+        // (processTransformation negates them). Other methods stay rejected.
+        int[] methodCodes;
+        String[] methodNames;
+        if (parameters.size() == 3) {
+            methodCodes = new int[]{geocentric ? 1031 : 9603};
+            methodNames = new String[]{geocentric
+                ? "Geocentric translations (geocentric domain)"
+                : "Geocentric translations (geog2D domain)"};
+        } else if (geocentric) {
+            methodCodes = new int[]{1033, 1032};
+            methodNames = new String[]{
+                "Position Vector transformation (geocentric domain)",
+                "Coordinate Frame rotation (geocentric domain)",
+                "Coordinate Frame rotation"};
         } else {
-            methodCode = parameters.size() == 7 ? 9606 : 9603;
-            methodName = parameters.size() == 7
-                ? "Position Vector transformation (geog2D domain)"
-                : "Geocentric translations (geog2D domain)";
+            methodCodes = new int[]{9606, 9607, 1038};
+            methodNames = new String[]{
+                "Position Vector transformation (geog2D domain)",
+                "Coordinate Frame rotation (geog2D domain)",
+                "Coordinate Frame rotation (geog3D domain)",
+                "Coordinate Frame rotation"};
         }
 
         validateBoundCrsTarget(boundCrs.get("target_crs"), geocentric);
-        validateBoundCrsMethod(transformation.get("method"), methodCode, methodName);
+        validateBoundCrsMethod(transformation.get("method"), methodCodes, methodNames);
         validateTowgs84Parameters(parameters);
     }
 
@@ -1009,9 +1183,13 @@ public final class ProjJsonTransformer {
                 - 298.257223563) < 1e-9;
     }
 
+    /**
+     * Require one of the given methods: by its EPSG code when the method has an
+     * identifier, which is authoritative over its label, and by its name otherwise.
+     */
     @SuppressWarnings("unchecked")
     private static void validateBoundCrsMethod(
-            Object methodValue, int expectedCode, String expectedName) {
+            Object methodValue, int[] acceptedCodes, String[] acceptedNames) {
         if (!(methodValue instanceof Map)) {
             throw unsupportedBoundCrs("transformation method is required");
         }
@@ -1022,10 +1200,30 @@ public final class ProjJsonTransformer {
             throw unsupportedBoundCrs("transformation method is required");
         }
         if (idValue != null) {
-            requireEpsgCode(idValue, expectedCode, "transformation method");
-        } else if (!expectedName.equalsIgnoreCase(name.toString())) {
+            if (!(idValue instanceof Map)) {
+                throw unsupportedBoundCrs("transformation method identifier is malformed");
+            }
+            Map<String, Object> id = (Map<String, Object>) idValue;
+            Object authority = id.get("authority");
+            Object code = id.get("code");
+            if (authority != null && code != null
+                    && "EPSG".equalsIgnoreCase(authority.toString())) {
+                int actual = parseInteger(code, "transformation method identifier");
+                for (int accepted : acceptedCodes) {
+                    if (accepted == actual) {
+                        return;
+                    }
+                }
+            }
+            StringBuilder codes = new StringBuilder();
+            for (int accepted : acceptedCodes) {
+                codes.append(codes.length() == 0 ? "EPSG:" : " or EPSG:").append(accepted);
+            }
+            throw unsupportedBoundCrs("transformation method must use " + codes);
+        }
+        if (!equalsAnyIgnoreCase(name.toString(), acceptedNames)) {
             throw unsupportedBoundCrs(
-                "transformation method must be " + expectedName);
+                "transformation method must be " + String.join(" or ", acceptedNames));
         }
     }
 
@@ -1056,59 +1254,88 @@ public final class ProjJsonTransformer {
         }
     }
 
-    @SuppressWarnings("unchecked")
+    /**
+     * Reject a transformation parameter unit that cannot be converted to the unit
+     * datum_params uses at its position.
+     */
     private static void validateTowgs84Unit(Object unitValue, int parameterIndex) {
+        towgs84UnitFactor(unitValue, parameterIndex);
+    }
+
+    /**
+     * The conversion factor of a transformation parameter's unit to metres, radians or
+     * unity, or null when the parameter has no unit and its value is taken to be in
+     * the unit datum_params uses: metres for the translations, arc-seconds for the
+     * rotations and parts per million for the scale difference.
+     *
+     * <p>A unit is given as an object with a conversion factor, or by a name: one of
+     * PROJJSON's bare unit names (metre, degree, unity) or the name of the unit
+     * datum_params uses. A unit of another kind than the parameter's, or one that is
+     * only named and not known, is rejected, where wkt-parser 12974ed takes the value
+     * as written.</p>
+     */
+    @SuppressWarnings("unchecked")
+    private static Double towgs84UnitFactor(Object unitValue, int parameterIndex) {
         if (unitValue == null) {
-            // WKT2 ABRIDGEDTRANSFORMATION may omit explicit parameter units.
-            return;
+            // WKT2 ABRIDGEDTRANSFORMATION parameters carry no unit.
+            return null;
         }
 
         String expectedType;
-        double expectedFactor;
-        String[] acceptedNames;
         if (parameterIndex < 3) {
             expectedType = "LinearUnit";
-            expectedFactor = 1.0;
-            acceptedNames = new String[]{"metre", "meter", "m"};
         } else if (parameterIndex < 6) {
             expectedType = "AngularUnit";
-            expectedFactor = Values.SEC_TO_RAD;
-            acceptedNames = new String[]{"arc-second", "arcsecond", "arc second"};
         } else {
             expectedType = "ScaleUnit";
-            expectedFactor = 1e-6;
-            acceptedNames = new String[]{"parts per million", "ppm"};
         }
 
+        Object name;
         if (unitValue instanceof String) {
-            if (!equalsAnyIgnoreCase(unitValue.toString(), acceptedNames)) {
-                throw unsupportedBoundCrs("transformation parameter unit is not supported");
+            name = unitValue;
+        } else if (unitValue instanceof Map) {
+            Map<String, Object> unit = (Map<String, Object>) unitValue;
+            Object type = unit.get("type");
+            if (type != null && !expectedType.equalsIgnoreCase(type.toString())) {
+                throw unsupportedBoundCrs("transformation parameter unit type is not supported");
             }
-            return;
-        }
-        if (!(unitValue instanceof Map)) {
+            Object factor = unit.get("conversion_factor");
+            if (factor != null) {
+                double actualFactor =
+                    parseFiniteDouble(factor, "transformation unit conversion factor");
+                if (actualFactor <= 0) {
+                    throw unsupportedBoundCrs(
+                        "transformation unit conversion factor is not positive");
+                }
+                return actualFactor;
+            }
+            name = unit.get("name");
+        } else {
             throw unsupportedBoundCrs("transformation parameter unit is malformed");
         }
 
-        Map<String, Object> unit = (Map<String, Object>) unitValue;
-        Object type = unit.get("type");
-        if (type != null && !expectedType.equalsIgnoreCase(type.toString())) {
-            throw unsupportedBoundCrs("transformation parameter unit type is not supported");
-        }
-        Object factor = unit.get("conversion_factor");
-        Object name = unit.get("name");
-        if (factor == null && (name == null
-                || !equalsAnyIgnoreCase(name.toString(), acceptedNames))) {
+        Double factor = name == null
+            ? null : namedTowgs84UnitFactor(name.toString(), parameterIndex);
+        if (factor == null) {
             throw unsupportedBoundCrs("transformation parameter unit is not supported");
         }
-        if (factor != null) {
-            double actualFactor =
-                parseFiniteDouble(factor, "transformation unit conversion factor");
-            double tolerance = Math.max(1e-15, Math.abs(expectedFactor) * 1e-12);
-            if (Math.abs(actualFactor - expectedFactor) > tolerance) {
-                throw unsupportedBoundCrs("transformation parameter unit is not supported");
-            }
+        return factor;
+    }
+
+    private static Double namedTowgs84UnitFactor(String name, int parameterIndex) {
+        if (parameterIndex < 3) {
+            return equalsAnyIgnoreCase(name, new String[]{"metre", "meter", "m"}) ? 1.0 : null;
         }
+        if (parameterIndex < 6) {
+            if (equalsAnyIgnoreCase(name, new String[]{"arc-second", "arcsecond", "arc second"})) {
+                return Values.SEC_TO_RAD;
+            }
+            return "degree".equalsIgnoreCase(name) ? Values.D2R : null;
+        }
+        if (equalsAnyIgnoreCase(name, new String[]{"parts per million", "ppm"})) {
+            return 1e-6;
+        }
+        return "unity".equalsIgnoreCase(name) ? 1.0 : null;
     }
 
     private static boolean equalsAnyIgnoreCase(String value, String[] candidates) {
@@ -1176,6 +1403,14 @@ public final class ProjJsonTransformer {
      * This mirrors the post-processing in transformPROJJSON.js
      */
     private static void applyCalculatedProperties(ProjectionDef def) {
+        // The standard parallel of Equidistant Cylindrical is its latitude of true
+        // scale and its latitude of origin is a separate parameter, so neither stands
+        // in for the other (wkt-parser 6a5ceff): a lone standard parallel leaves the
+        // origin on the equator, and a lone latitude of origin leaves lat_ts at 0.
+        if (WktUtils.isEquidistantCylindrical(def.getProjName())) {
+            return;
+        }
+
         // lat0 from lat1 if only lat1 is set (for some projections)
         if (def.getLat0() == null && def.getLat1() != null) {
             def.setLat0(def.getLat1());

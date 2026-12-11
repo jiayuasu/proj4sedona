@@ -17,6 +17,7 @@ public class ProjectionDef {
     private String title;
     private String projName;       // proj: merc, longlat, utm, lcc, etc.
     private String srsCode;        // Original definition string
+    private boolean horizontalOfCompound; // The horizontal CRS of a compound CRS
 
     // Ellipsoid parameters
     private String ellps;          // Ellipsoid name: WGS84, GRS80, etc.
@@ -106,6 +107,17 @@ public class ProjectionDef {
     public void setProjName(String projName) { this.projName = projName; }
 
     public String getSrsCode() { return srsCode; }
+
+    /**
+     * Whether this definition was read from a compound CRS and is its horizontal CRS, the
+     * vertical CRS having been dropped. A code such a document is registered or looked up
+     * under names the compound, so it is the lookup key only and never the identity of
+     * this definition: {@link #getSrsCode()} stays that of the horizontal CRS.
+     */
+    public boolean isHorizontalOfCompound() { return horizontalOfCompound; }
+    public void setHorizontalOfCompound(boolean horizontalOfCompound) {
+        this.horizontalOfCompound = horizontalOfCompound;
+    }
     public void setSrsCode(String srsCode) { this.srsCode = srsCode; }
 
     public String getEllps() { return ellps; }
