@@ -20,7 +20,8 @@ import org.datasyslab.proj4sedona.core.Point;
 public class EquidistantCylindrical implements Projection {
 
     private static final String[] NAMES = {
-        "Equidistant_Cylindrical", "Plate_Carree", "eqc", "Equirectangular"
+        "Equidistant_Cylindrical", "Plate_Carree", "eqc", "Equirectangular",
+        "Equidistant_Cylindrical_Spherical", "Equidistant_Cylindrical_Ellipsoidal"
     };
 
     private double a, es, lat0, latTs, long0, x0, y0, rc, ml0;

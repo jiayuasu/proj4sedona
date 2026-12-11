@@ -4,11 +4,13 @@ import org.datasyslab.proj4sedona.Proj4;
 import org.datasyslab.proj4sedona.constants.Values;
 import org.datasyslab.proj4sedona.core.Point;
 import org.datasyslab.proj4sedona.core.Proj;
+import org.datasyslab.proj4sedona.parser.CRSSerializer;
 import org.datasyslab.proj4sedona.transform.Converter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Tests for Equidistant Cylindrical (eqc).
@@ -40,6 +42,21 @@ class EquidistantCylindricalTest {
             + "ARAMETER[\"standard_parallel_1\",0],PARAMETER[\"central_meridian\",0],PARAMETER[\"false_e"
             + "asting\",0],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AX"
             + "IS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"4087\"]]";
+
+    // ESRI:54001
+    private static final String WORLD_PLATE_CARREE_ESRI =
+        "PROJCS[\"World_Plate_Carree\",GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1"
+            + "984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199"
+            + "433]],PROJECTION[\"Plate_Carree\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Nor"
+            + "thing\",0.0],PARAMETER[\"Central_Meridian\",0.0],UNIT[\"Meter\",1.0]]";
+
+    // ESRI:103881
+    private static final String MOON_EQUIDISTANT_CYLINDRICAL_ESRI =
+        "PROJCS[\"Moon_2000_Equidistant_Cylindrical\",GEOGCS[\"GCS_Moon_2000\",DATUM[\"D_Moon_2000"
+            + "\",SPHEROID[\"Moon_2000_IAU_IAG\",1737400.0,0.0]],PRIMEM[\"Reference_Meridian\",0.0],UNIT"
+            + "[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical_Ellipsoidal\"],PAR"
+            + "AMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Merid"
+            + "ian\",0.0],PARAMETER[\"Standard_Parallel_1\",0.0],UNIT[\"Meter\",1.0]]";
 
     @BeforeEach
     void setUp() {
@@ -118,5 +135,40 @@ class EquidistantCylindricalTest {
     void wkt1EquirectangularOnAnEllipsoidUsesTheEllipsoidalFormulas() {
         assertForwardAndInverse(WGS84, WORLD_EQUIDISTANT_CYLINDRICAL_WKT1,
             0, 60, 0, 6654072.819491, WKT_XY_TOLERANCE, WKT_LL_TOLERANCE);
+    }
+
+    @Test
+    void esriPlateCarreeIsEquidistantCylindrical() {
+        assertForwardAndInverse(WGS84, WORLD_PLATE_CARREE_ESRI,
+            50, 30, 5565974.539664, 3320113.39794, WKT_XY_TOLERANCE, WKT_LL_TOLERANCE);
+    }
+
+    @Test
+    void esriEquidistantCylindricalEllipsoidalIsEquidistantCylindrical() {
+        // The Moon is a sphere here, so the ellipsoidal method reduces to the spherical one
+        assertForwardAndInverse(WGS84, MOON_EQUIDISTANT_CYLINDRICAL_ESRI,
+            50, 30, 1516167.521207, 909700.512724, WKT_XY_TOLERANCE, WKT_LL_TOLERANCE);
+    }
+
+    @Test
+    void everyProj4jsNameIsRegistered() {
+        for (String name : new String[] {
+                "Equirectangular", "Equidistant_Cylindrical", "Equidistant_Cylindrical_Spherical",
+                "Equidistant_Cylindrical_Ellipsoidal", "Plate_Carree", "eqc",
+                // the EPSG method names, as WKT2 and PROJJSON spell them
+                "Equidistant Cylindrical", "Equidistant Cylindrical (Spherical)"}) {
+            assertTrue(ProjectionRegistry.get(name) instanceof EquidistantCylindrical, name);
+        }
+    }
+
+    @Test
+    void esriNamesExportAsEquidistantCylindrical() {
+        for (String wkt : new String[] {
+                WORLD_PLATE_CARREE_ESRI, MOON_EQUIDISTANT_CYLINDRICAL_ESRI}) {
+            Proj projection = new Proj(wkt);
+            assertTrue(CRSSerializer.toProjString(projection).contains("+proj=eqc"), wkt);
+            assertTrue(CRSSerializer.toWkt2(projection)
+                .contains("METHOD[\"Equidistant Cylindrical\"]"), wkt);
+        }
     }
 }
