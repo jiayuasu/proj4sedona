@@ -848,4 +848,101 @@ class WktParserBackportsTest {
             assertEquals(Math.toRadians(45), def.getLat1(), 1e-15);
         }
     }
+
+    /** wkt-parser f079693, b157549: every height parameter maps to one h in metres. */
+    @Nested
+    class HeightParameters {
+
+        private static final String DEGREE = "ANGLEUNIT[\"degree\",0.0174532925199433]";
+
+        private String wkt1(String projection, String heightParameter, double height,
+                            String unit) {
+            return "PROJCS[\"Local\",GEOGCS[\"GCS_MAGNA\",DATUM[\"D_MAGNA\","
+                    + "SPHEROID[\"GRS_1980\",6378137.0,298.257222101]],"
+                    + "PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]],"
+                    + "PROJECTION[\"" + projection + "\"],"
+                    + "PARAMETER[\"False_Easting\",0],PARAMETER[\"False_Northing\",0],"
+                    + "PARAMETER[\"Central_Meridian\",-74.1465916666667],"
+                    + "PARAMETER[\"" + heightParameter + "\"," + height + "]," + unit + "]";
+        }
+
+        private String wkt2(String method, String heightParameter, double height,
+                            String lengthUnit) {
+            return "PROJCRS[\"Local\",BASEGEOGCRS[\"WGS 84\","
+                    + "DATUM[\"World Geodetic System 1984\","
+                    + "ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]]],"
+                    + "PRIMEM[\"Greenwich\",0," + DEGREE + "]],"
+                    + "CONVERSION[\"Local\",METHOD[\"" + method + "\"],"
+                    + "PARAMETER[\"Latitude of natural origin\",4.68," + DEGREE + "],"
+                    + "PARAMETER[\"Longitude of natural origin\",-74.15," + DEGREE + "],"
+                    + "PARAMETER[\"" + heightParameter + "\"," + height + "," + lengthUnit + "]],"
+                    + "CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1]],"
+                    + "AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1]]]";
+        }
+
+        @Test
+        void wkt1HeightIsReadInTheProjectedUnit() {
+            // projinfo reads this Height as +h_0=2550
+            ProjectionDef feet = WktParser.parse(wkt1("IGAC_Plano_Cartesiano", "Height",
+                    8366.141732283464, "UNIT[\"Foot\",0.3048]"));
+            ProjectionDef metres = WktParser.parse(wkt1("IGAC_Plano_Cartesiano", "Height",
+                    2550, "UNIT[\"Meter\",1.0]"));
+
+            assertEquals(2550.0, feet.getH(), 1e-9);
+            assertEquals(2550.0, metres.getH(), 0.0);
+        }
+
+        @Test
+        void wkt1SatelliteHeightIsReadInTheProjectedUnit() {
+            // projinfo reads this satellite_height as +h=35785831
+            ProjectionDef feet = WktParser.parse(wkt1("Geostationary_Satellite",
+                    "satellite_height", 117407582.02099738, "UNIT[\"foot\",0.3048]"));
+            ProjectionDef metres = WktParser.parse(wkt1("Geostationary_Satellite",
+                    "satellite_height", 35785831, "UNIT[\"metre\",1]"));
+
+            assertEquals(35785831.0, feet.getH(), 1e-6);
+            assertEquals(35785831.0, metres.getH(), 0.0);
+        }
+
+        @Test
+        void wkt1ExportWritesTheSatelliteHeightInTheProjectedUnit() {
+            // projinfo -o WKT1:GDAL writes PARAMETER["satellite_height",117407582.020997]
+            Proj feet = new Proj(
+                    "+proj=geos +lon_0=0 +h=35785831 +ellps=WGS84 +units=ft +no_defs");
+
+            String wkt1 = CRSSerializer.toWkt1(feet);
+            ProjectionDef reparsed = WktParser.parse(wkt1);
+
+            assertTrue(wkt1.contains("PARAMETER[\"satellite_height\",1.1740758202099"), wkt1);
+            assertEquals(35785831.0, reparsed.getH(), 1e-6);
+        }
+
+        @Test
+        void wkt2ProjectionPlaneOriginHeightMapsToH() {
+            ProjectionDef metres = WktParser.parse(wkt2("Colombia Urban",
+                    "Projection plane origin height", 2550, "LENGTHUNIT[\"metre\",1]"));
+            ProjectionDef feet = WktParser.parse(wkt2("Colombia Urban",
+                    "Projection plane origin height", 8366.141732283464,
+                    "LENGTHUNIT[\"foot\",0.3048]"));
+
+            assertEquals(2550.0, metres.getH(), 0.0);
+            assertEquals(2550.0, feet.getH(), 1e-9);
+        }
+
+        @Test
+        void wkt2ViewpointHeightMapsToH() {
+            ProjectionDef def = WktParser.parse(wkt2("Vertical Perspective",
+                    "Viewpoint height", 35785831, "LENGTHUNIT[\"metre\",1]"));
+
+            assertEquals(35785831.0, def.getH(), 0.0);
+        }
+
+        @Test
+        void wkt2SatelliteHeightStillMapsToH() {
+            ProjectionDef def = WktParser.parse(wkt2("Geostationary Satellite (Sweep Y)",
+                    "Satellite Height", 35785.831, "LENGTHUNIT[\"kilometre\",1000]"));
+
+            assertEquals(35785831.0, def.getH(), 1e-6);
+        }
+    }
 }

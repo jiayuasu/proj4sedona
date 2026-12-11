@@ -846,7 +846,10 @@ public final class ProjJsonTransformer {
             case "angle_from_rectified_to_skew_grid":
                 def.setRectifiedGridAngle(value);
                 break;
+            case "projection_plane_origin_height":
             case "satellite_height":
+            case "viewpoint_height":
+                // Every height maps to the single h, in metres (wkt-parser b157549)
                 def.setH(value);
                 break;
             case "central_meridian":

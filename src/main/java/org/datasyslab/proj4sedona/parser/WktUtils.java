@@ -452,8 +452,12 @@ public final class WktUtils {
             {"lat2", "standard_parallel_2", toRadians},
             {"azimuth", "Azimuth", null},
             {"alpha", "azimuth", toRadians},
-            {"h", "satellite_height", null},
-            {"h", "Satellite_Height", null},
+            // A height is a linear parameter, in the unit of the projected CRS like the
+            // false origin (wkt-parser b157549 for Height; PROJ reads satellite_height
+            // the same way). Every one maps to the single h, in metres.
+            {"h", "Height", (Function<Double, Double>) v -> v * toMeter},
+            {"h", "satellite_height", (Function<Double, Double>) v -> v * toMeter},
+            {"h", "Satellite_Height", (Function<Double, Double>) v -> v * toMeter},
             {"srsCode", "name", null}
         };
 
