@@ -200,13 +200,16 @@ class GridDatumHelmertFallbackTest {
     }
 
     @Test
-    @DisplayName("NAD27 on its authalic sphere has no fallback, before and after export")
-    void authalicSphereHasNoFallback() {
-        // +R_A keeps Clarke 1866's axes but sets es to 0; PROJ treats it as an unknown datum
-        // and applies no shift, where a Helmert on the sphere would move the point 17.5 km
+    @DisplayName("NAD27 with +R_A keeps its ellipsoid and its fallback, before and after export")
+    void authalicSphereKeepsTheFallback() {
+        // +R_A only changes the figure the projection works on. The datum is still NAD27 on
+        // Clarke 1866 (PROJ reads it the same way and shifts it), so the Helmert applies
+        // on the ellipsoid exactly as without +R_A.
         Proj authalic = new Proj("+proj=longlat +datum=NAD27 +R_A +no_defs");
-        assertPoint(-98.0, 27.0, Proj4.transform(authalic, new Proj(WGS84), new Point(-98, 27)));
-        assertPoint(-98.0, 27.0, transform(authalic.toProjString(), WGS84, -98, 27));
+        assertPoint(-98.00030416754218, 27.000326243662016,
+            Proj4.transform(authalic, new Proj(WGS84), new Point(-98, 27)));
+        assertPoint(-98.00030416754218, 27.000326243662016,
+            transform(authalic.toProjString(), WGS84, -98, 27));
     }
 
     @Test

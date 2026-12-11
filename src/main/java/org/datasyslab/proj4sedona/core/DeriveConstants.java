@@ -36,11 +36,21 @@ public final class DeriveConstants {
         public final double es;   // Eccentricity squared
         public final double e;    // Eccentricity
         public final double ep2;  // Second eccentricity squared
+        /**
+         * The semi-major axis these values belong to: the input axis, or the radius of the
+         * authalic sphere under {@code +R_A}. NaN when the result was built without one.
+         */
+        public final double a;
 
         public EccentricityResult(double es, double e, double ep2) {
+            this(es, e, ep2, Double.NaN);
+        }
+
+        public EccentricityResult(double es, double e, double ep2, double a) {
             this.es = es;
             this.e = e;
             this.ep2 = ep2;
+            this.a = a;
         }
     }
 
@@ -123,7 +133,9 @@ public final class DeriveConstants {
      * @param a Semi-major axis
      * @param b Semi-minor axis
      * @param rf Inverse flattening (unused but kept for API compatibility)
-     * @param useAuthalicRadius Whether to use authalic radius (R_A flag)
+     * @param useAuthalicRadius Whether to use authalic radius (R_A flag): the result then
+     *                          describes the sphere of the same surface area, with its
+     *                          radius in {@link EccentricityResult#a}
      * @return EccentricityResult with calculated values
      */
     public static EccentricityResult eccentricity(double a, double b, double rf, Boolean useAuthalicRadius) {
@@ -133,20 +145,17 @@ public final class DeriveConstants {
         double e = 0;
 
         if (useAuthalicRadius != null && useAuthalicRadius) {
-            // Authalic sphere: adjust a and set es to 0
-            double aNew = a * (1 - es * (Values.SIXTH + es * (Values.RA4 + es * Values.RA6)));
-            double a2New = aNew * aNew;
-            es = 0;
-            // Recalculate ep2 with adjusted values
-            double ep2 = (a2New - b2) / b2;
-            return new EccentricityResult(es, e, ep2);
+            // Authalic sphere: both axes become its radius, so es and ep2 are 0
+            double authalicRadius =
+                a * (1 - es * (Values.SIXTH + es * (Values.RA4 + es * Values.RA6)));
+            return new EccentricityResult(0, 0, 0, authalicRadius);
         } else {
             e = Math.sqrt(es);
         }
 
         double ep2 = (a2 - b2) / b2;  // Second eccentricity squared
 
-        return new EccentricityResult(es, e, ep2);
+        return new EccentricityResult(es, e, ep2, a);
     }
 
     /**

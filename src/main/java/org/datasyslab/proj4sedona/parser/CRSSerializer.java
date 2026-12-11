@@ -414,7 +414,8 @@ public final class CRSSerializer {
         }
 
         // Ellipsoid parameters
-        appendEllipsoidParams(sb, params);
+        ProjectionParams ellipsoid = ellipsoidForProjString(params);
+        appendEllipsoidParams(sb, ellipsoid);
 
         // Datum. Mirrors PROJ's CRS export: +datum= accepts only the fixed pj_datums
         // short codes (in their exact canonical case — "WGS84" and "NAD83" are
@@ -428,7 +429,7 @@ public final class CRSSerializer {
         // PROJ's arc-second/ppm representation, and +nadgrids= for grid shifts (both
         // are emitted when both are present, so the re-parsed datum state is
         // identical — the grid stays authoritative, as in proj4js).
-        String projDatumToken = resolveProjDatumToken(params);
+        String projDatumToken = resolveProjDatumToken(ellipsoid);
         if (projDatumToken != null) {
             sb.append(" +datum=").append(projDatumToken);
         } else if (params.datum != null) {
@@ -501,6 +502,28 @@ public final class CRSSerializer {
         sb.append(" +no_defs");
 
         return sb.toString();
+    }
+
+    /**
+     * The parameters whose ellipsoid and datum a PROJ string names. Under {@code +R_A} the
+     * projection parameters hold the authalic sphere, and the ellipsoid it was derived from
+     * stays on the datum. The export reads the axes from there: writing the sphere next to
+     * {@code +R_A} would lose the datum's ellipsoid, and with it the datum, on re-import.
+     */
+    private static ProjectionParams ellipsoidForProjString(ProjectionParams params) {
+        DatumParams datum = params.datum;
+        if (!Boolean.TRUE.equals(params.rA) || datum == null
+                || !(datum.getA() > 0) || !(datum.getB() > 0)) {
+            return params;
+        }
+        ProjectionParams ellipsoid = new ProjectionParams();
+        ellipsoid.a = datum.getA();
+        ellipsoid.b = datum.getB();
+        ellipsoid.rf = params.rf;
+        ellipsoid.ellps = params.ellps;
+        ellipsoid.datum = datum;
+        ellipsoid.datumCode = params.datumCode;
+        return ellipsoid;
     }
 
     private static void appendEllipsoidParams(StringBuilder sb, ProjectionParams params) {

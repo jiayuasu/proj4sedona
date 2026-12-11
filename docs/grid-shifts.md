@@ -145,9 +145,10 @@ can shift the point, including when no grid is loaded. It follows the datum, not
 spelling: `+datum=NAD27 +nadgrids=@conus,@alaska,@ntv2_0.gsb,@ntv1_can.dat` restates the
 registry datum and has the fallback too, so the datum keeps it through PROJ string, WKT
 and PROJJSON exports. Any other grid list, the same list on `+ellps=clrk66` without the
-datum, or NAD27 on another ellipsoid (`+datum=NAD27 +a=...`) or on its authalic sphere
-(`+datum=NAD27 +R_A`) has none; PROJ treats the last two as unknown datums. See
-[Datum Transformations](datum-transformations.md#grid-based-datum-shift).
+datum, or NAD27 on another ellipsoid (`+datum=NAD27 +a=...`) has none; PROJ treats the
+last as an unknown datum. `+R_A` does not change the datum: `+datum=NAD27 +R_A` projects
+on the authalic sphere but is still NAD27 on Clarke 1866, with its grids and its
+fallback. See [Datum Transformations](datum-transformations.md#grid-based-datum-shift).
 
 ### Parsing nadgrids
 
