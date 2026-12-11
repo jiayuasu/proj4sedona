@@ -312,9 +312,15 @@ on a non-WGS84 ellipsoid when they are not recoverable from a canonical named da
 the ellipsoid conversion still changes coordinates in that case.
 Geographic and projected sources target EPSG:4326 with EPSG methods 9603 and 9606;
 geocentric PROJJSON targets EPSG:4978 with methods 1031 and 1033. Helmert BoundCRS
-import is limited to those target/method combinations so an arbitrary target or
-coordinate-frame rotation cannot be silently rewritten as `+towgs84`. WKT1 preserves
-the same operation with `TOWGS84`.
+import is limited to those targets and to the methods that describe a `+towgs84`
+operation, so an arbitrary target or another kind of operation cannot be silently
+rewritten as `+towgs84`. Besides the exported methods, import accepts a Coordinate
+Frame rotation (EPSG methods 9607, 1038 and 1032): it is the same seven-parameter
+operation with the rotation signs reversed, so the rotations are negated on import
+and the CRS exports with the Position Vector method. Transformation parameters given
+in other units, such as microradians or parts per billion, are converted to the
+metres, arc-seconds and parts per million of `+towgs84`. WKT1 preserves the same
+operation with `TOWGS84`.
 
 Canonical named grid-shift datums such as NAD27 are exportable in WKT1, WKT2, and
 PROJJSON. As in PROJ's standard exports, the document describes the datum and

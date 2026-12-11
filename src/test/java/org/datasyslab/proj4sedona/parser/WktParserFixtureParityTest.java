@@ -24,7 +24,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -65,16 +64,11 @@ class WktParserFixtureParityTest {
 
     /**
      * Fixtures this port does not match yet, by zero-based position in the file, with
-     * the upstream change that is still to be ported. {@link #pendingFixturesStillDiffer}
-     * keeps the list honest.
+     * the upstream change that is still to be ported. Empty while the port is level
+     * with {@link #UPSTREAM_TAG}; after the pin advances, list what is ported later
+     * here. {@link #pendingFixturesStillDiffer} keeps the list honest.
      */
-    private static final Map<Integer, String> PENDING = pending();
-
-    private static Map<Integer, String> pending() {
-        Map<Integer, String> pending = new TreeMap<>();
-        pending.put(63, "12974ed: Coordinate Frame rotation in a BoundCRS");
-        return Collections.unmodifiableMap(pending);
-    }
+    private static final Map<Integer, String> PENDING = Collections.emptyMap();
 
     /**
      * Properties on which this port deliberately differs from wkt-parser, as

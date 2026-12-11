@@ -9,6 +9,7 @@ import org.datasyslab.proj4sedona.defs.Defs;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -1120,6 +1121,281 @@ class WktParserBackportsTest {
                     Proj4.proj4(wkt1, lonLat), 0.0);
             assertArrayEquals(Proj4.proj4(WKT2_HORIZONTAL, utmLonLat),
                     Proj4.proj4(wkt2, utmLonLat), 0.0);
+        }
+    }
+
+    /**
+     * wkt-parser 12974ed: Coordinate Frame rotation signs and transformation parameter
+     * units in a BoundCRS. The expected values are those PROJ derives (projinfo -o PROJ).
+     */
+    @Nested
+    class BoundCrsRotationConventionAndUnits {
+
+        private static final String SEVEN_PARAMETER =
+                "+proj=longlat +a=6378135 +rf=298.26 +towgs84=1,2,4.5,0.1,0.2,0.554,0.219 +no_defs";
+        private static final String GEOCENTRIC =
+                "+proj=geocent +a=6378135 +rf=298.26 +towgs84=1,2,4.5,0.1,0.2,0.554,0.219 "
+                + "+units=m +no_defs";
+        private final double[] positionVector = {1, 2, 4.5, 0.1, 0.2, 0.554, 0.219};
+        private final double[] coordinateFrame = {1, 2, 4.5, -0.1, -0.2, -0.554, 0.219};
+
+        private Map<String, Object> bound(String definition) {
+            return CRSSerializer.toProjJsonMap(new Proj(definition).getParams());
+        }
+
+        @SuppressWarnings("unchecked")
+        private Map<String, Object> method(Map<String, Object> bound) {
+            return (Map<String, Object>)
+                    ((Map<String, Object>) bound.get("transformation")).get("method");
+        }
+
+        @SuppressWarnings("unchecked")
+        private List<Map<String, Object>> parameters(Map<String, Object> bound) {
+            return (List<Map<String, Object>>)
+                    ((Map<String, Object>) bound.get("transformation")).get("parameters");
+        }
+
+        private Map<String, Object> withMethod(String definition, String name, Integer code) {
+            Map<String, Object> bound = bound(definition);
+            Map<String, Object> method = method(bound);
+            method.put("name", name);
+            if (code == null) {
+                method.remove("id");
+            } else {
+                Map<String, Object> id = new HashMap<>();
+                id.put("authority", "EPSG");
+                id.put("code", code);
+                method.put("id", id);
+            }
+            return bound;
+        }
+
+        private Map<String, Object> unit(String type, String name, double factor) {
+            Map<String, Object> unit = new HashMap<>();
+            unit.put("type", type);
+            unit.put("name", name);
+            unit.put("conversion_factor", factor);
+            return unit;
+        }
+
+        @Test
+        void coordinateFrameRotationsAreNegatedToThePositionVectorConvention() {
+            ProjectionDef def = WktParser.parse(withMethod(SEVEN_PARAMETER,
+                    "Coordinate Frame rotation (geog2D domain)", 9607));
+
+            assertArrayEquals(coordinateFrame, def.getDatumParams(), 0.0);
+        }
+
+        @Test
+        void coordinateFrameIsRecognisedByNameWithoutAnIdentifier() {
+            ProjectionDef def = WktParser.parse(withMethod(SEVEN_PARAMETER,
+                    "Coordinate Frame rotation (geog2D domain)", null));
+
+            assertArrayEquals(coordinateFrame, def.getDatumParams(), 0.0);
+        }
+
+        @Test
+        void theGeographic3dAndGeocentricCoordinateFrameMethodsAreRecognised() {
+            ProjectionDef geographic3d = WktParser.parse(withMethod(SEVEN_PARAMETER,
+                    "Coordinate Frame rotation (geog3D domain)", 1038));
+            ProjectionDef geocentric = WktParser.parse(withMethod(GEOCENTRIC,
+                    "Coordinate Frame rotation (geocentric domain)", 1032));
+
+            assertArrayEquals(coordinateFrame, geographic3d.getDatumParams(), 0.0);
+            assertArrayEquals(coordinateFrame, geocentric.getDatumParams(), 0.0);
+        }
+
+        @Test
+        void positionVectorRotationsKeepTheirSign() {
+            ProjectionDef def = WktParser.parse(bound(SEVEN_PARAMETER));
+
+            assertArrayEquals(positionVector, def.getDatumParams(), 0.0);
+        }
+
+        @Test
+        void aZeroRotationStaysPositiveZero() {
+            Map<String, Object> bound = withMethod(
+                    "+proj=longlat +a=6378135 +rf=298.26 +towgs84=0,0,4.5,0,0,0.554,0.219 +no_defs",
+                    "Coordinate Frame rotation (geog2D domain)", 9607);
+
+            double[] datumParams = WktParser.parse(bound).getDatumParams();
+
+            assertEquals(0L, Double.doubleToLongBits(datumParams[3]));
+            assertEquals(0L, Double.doubleToLongBits(datumParams[4]));
+            assertEquals(-0.554, datumParams[5], 0.0);
+        }
+
+        @Test
+        void aCoordinateFrameMethodOfTheWrongDomainIsRejected() {
+            assertThrows(IllegalArgumentException.class, () -> WktParser.parse(withMethod(
+                    GEOCENTRIC, "Coordinate Frame rotation (geog2D domain)", 9607)));
+            assertThrows(IllegalArgumentException.class, () -> WktParser.parse(withMethod(
+                    SEVEN_PARAMETER, "Coordinate Frame rotation (geocentric domain)", 1032)));
+        }
+
+        @Test
+        void aCoordinateFrameMethodNeedsSevenParameters() {
+            assertThrows(IllegalArgumentException.class, () -> WktParser.parse(withMethod(
+                    "+proj=longlat +a=6378135 +rf=298.26 +towgs84=1,2,4.5 +no_defs",
+                    "Coordinate Frame rotation (geog2D domain)", 9607)));
+        }
+
+        @Test
+        void otherTransformationMethodsAreStillRejected() {
+            assertThrows(IllegalArgumentException.class, () -> WktParser.parse(withMethod(
+                    SEVEN_PARAMETER, "Molodensky-Badekas (PV geog2D domain)", 1063)));
+            assertThrows(IllegalArgumentException.class, () -> WktParser.parse(withMethod(
+                    SEVEN_PARAMETER, "Molodensky-Badekas (CF geog2D domain)", 9636)));
+            assertThrows(IllegalArgumentException.class, () -> WktParser.parse(withMethod(
+                    SEVEN_PARAMETER, "Time-dependent Coordinate Frame rotation (geog2D)", 1057)));
+            assertThrows(IllegalArgumentException.class, () -> WktParser.parse(withMethod(
+                    SEVEN_PARAMETER, "Coordinate Frame rotation with a twist", null)));
+        }
+
+        @Test
+        void parametersAreConvertedFromTheirUnits() {
+            Map<String, Object> bound = bound(SEVEN_PARAMETER);
+            List<Map<String, Object>> parameters = parameters(bound);
+            parameters.get(0).put("value", 3.280839895);
+            parameters.get(0).put("unit", unit("LinearUnit", "foot", 0.3048));
+            parameters.get(5).put("value", 2.686);
+            parameters.get(5).put("unit", unit("AngularUnit", "microradian", 1e-6));
+            parameters.get(6).put("value", 219);
+            parameters.get(6).put("unit", unit("ScaleUnit", "parts per billion", 1e-9));
+
+            double[] datumParams = WktParser.parse(bound).getDatumParams();
+
+            // projinfo: +towgs84=1,2,4.5,0.1,0.2,0.554027269579701,0.219
+            assertEquals(1.0, datumParams[0], 1e-9);
+            assertEquals(2.0, datumParams[1], 0.0);
+            assertEquals(0.554027269579701, datumParams[5], 1e-12);
+            assertEquals(0.219, datumParams[6], 1e-12);
+        }
+
+        @Test
+        void theBareUnitNamesOfProjJsonAreConvertedToo() {
+            Map<String, Object> bound = bound(SEVEN_PARAMETER);
+            List<Map<String, Object>> parameters = parameters(bound);
+            parameters.get(2).put("unit", "metre");
+            parameters.get(5).put("value", 0.000153889);
+            parameters.get(5).put("unit", "degree");
+            parameters.get(6).put("value", 2.19e-7);
+            parameters.get(6).put("unit", "unity");
+
+            double[] datumParams = WktParser.parse(bound).getDatumParams();
+
+            // projinfo: +towgs84=1,2,4.5,0.1,0.2,0.5540004,0.219
+            assertEquals(4.5, datumParams[2], 0.0);
+            assertEquals(0.5540004, datumParams[5], 1e-12);
+            assertEquals(0.219, datumParams[6], 1e-12);
+        }
+
+        @Test
+        void theUsualUnitsLeaveTheValuesExactlyAsWritten() {
+            double[] datumParams = WktParser.parse(bound(
+                    "+proj=longlat +ellps=airy +towgs84=446.448,-125.157,542.06,"
+                    + "0.1502,0.247,0.8421,-20.4894 +no_defs")).getDatumParams();
+
+            assertArrayEquals(
+                    new double[]{446.448, -125.157, 542.06, 0.1502, 0.247, 0.8421, -20.4894},
+                    datumParams, 0.0);
+        }
+
+        @Test
+        void aUnitOfTheWrongKindIsRejected() {
+            Map<String, Object> bound = bound(SEVEN_PARAMETER);
+            parameters(bound).get(0).put(
+                    "unit", unit("AngularUnit", "degree", 0.0174532925199433));
+
+            assertThrows(IllegalArgumentException.class, () -> WktParser.parse(bound));
+        }
+
+        private String wkt2(String method, String rotationZ, String scale) {
+            String degree = "ANGLEUNIT[\"degree\",0.0174532925199433]";
+            String axes = "CS[ellipsoidal,2],AXIS[\"geodetic latitude (Lat)\",north,ORDER[1],"
+                    + degree + "],AXIS[\"geodetic longitude (Lon)\",east,ORDER[2]," + degree
+                    + "]";
+            return "BOUNDCRS[SOURCECRS[GEOGCRS[\"WGS 72\","
+                    + "DATUM[\"World Geodetic System 1972\",ELLIPSOID[\"WGS 72\",6378135,298.26,"
+                    + "LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0," + degree + "],"
+                    + axes + "]],TARGETCRS[GEOGCRS[\"WGS 84\","
+                    + "DATUM[\"World Geodetic System 1984\","
+                    + "ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]]],"
+                    + "PRIMEM[\"Greenwich\",0," + degree + "]," + axes + "]],"
+                    + "ABRIDGEDTRANSFORMATION[\"WGS 72 to WGS 84 (1)\"," + method + ","
+                    + "PARAMETER[\"X-axis translation\",0,ID[\"EPSG\",8605]],"
+                    + "PARAMETER[\"Y-axis translation\",0,ID[\"EPSG\",8606]],"
+                    + "PARAMETER[\"Z-axis translation\",4.5,ID[\"EPSG\",8607]],"
+                    + "PARAMETER[\"X-axis rotation\",0,ID[\"EPSG\",8608]],"
+                    + "PARAMETER[\"Y-axis rotation\",0,ID[\"EPSG\",8609]],"
+                    + "PARAMETER[\"Z-axis rotation\"," + rotationZ + ",ID[\"EPSG\",8610]],"
+                    + "PARAMETER[\"Scale difference\"," + scale + ",ID[\"EPSG\",8611]]]]";
+        }
+
+        private static final String COORDINATE_FRAME =
+                "METHOD[\"Coordinate Frame rotation (geog2D domain)\",ID[\"EPSG\",9607]]";
+
+        @Test
+        void wkt2CoordinateFrameRotationsAreNegated() {
+            // projinfo: +towgs84=0,0,4.5,0,0,0.554,0.218999999912484
+            double[] datumParams = WktParser.parse(
+                    wkt2(COORDINATE_FRAME, "-0.554", "1.000000219")).getDatumParams();
+
+            assertArrayEquals(new double[]{0, 0, 4.5, 0, 0, 0.554, 0.219}, datumParams, 1e-9);
+        }
+
+        @Test
+        void wkt2ScaleDifferenceWithoutAUnitIsAScaleFactor() {
+            double[] datumParams = WktParser.parse(wkt2(COORDINATE_FRAME, "-0.554",
+                    "1.000000219")).getDatumParams();
+
+            assertEquals(0.219, datumParams[6], 1e-9);
+        }
+
+        @Test
+        void wkt2ScaleDifferenceInUnityIsAScaleFactorToo() {
+            // projinfo reads 1.000000219 with SCALEUNIT["unity",1] as 0.219 ppm
+            double[] datumParams = WktParser.parse(wkt2(COORDINATE_FRAME, "-0.554",
+                    "1.000000219,SCALEUNIT[\"unity\",1]")).getDatumParams();
+
+            assertEquals(0.219, datumParams[6], 1e-9);
+        }
+
+        @Test
+        void wkt2ScaleDifferenceInPartsPerMillionIsADifference() {
+            double[] datumParams = WktParser.parse(wkt2(COORDINATE_FRAME,
+                    "-0.554,ANGLEUNIT[\"arc-second\",4.84813681109536E-06]",
+                    "0.219,SCALEUNIT[\"parts per million\",1e-06]")).getDatumParams();
+
+            assertArrayEquals(new double[]{0, 0, 4.5, 0, 0, 0.554, 0.219}, datumParams, 0.0);
+        }
+
+        @Test
+        void aCoordinateFrameCrsExportsInThePositionVectorConvention() {
+            Proj parsed = new Proj(wkt2(COORDINATE_FRAME, "-0.554", "1.000000219"));
+            Proj reference = new Proj(
+                    "+proj=longlat +a=6378135 +rf=298.26 +towgs84=0,0,4.5,0,0,0.554,0.219 "
+                    + "+no_defs");
+            Proj wgs84 = new Proj("WGS84");
+            Point expected = Proj4.transform(reference, wgs84, new Point(10, 50));
+
+            String exportedWkt2 = CRSSerializer.toWkt2(parsed);
+            String exportedProjJson = CRSSerializer.toProjJson(parsed);
+            double[] towgs84 = {0, 0, 4.5, 0, 0, 0.554, 0.219};
+            assertTrue(exportedWkt2.contains(
+                    "METHOD[\"Position Vector transformation (geog2D domain)\""), exportedWkt2);
+            assertArrayEquals(towgs84,
+                    WktParser.parse(exportedWkt2).getDatumParams(), 1e-9, exportedWkt2);
+            assertArrayEquals(towgs84,
+                    parseProjJson(exportedProjJson).getDatumParams(), 1e-9, exportedProjJson);
+            for (String exported : new String[]{
+                    exportedWkt2, exportedProjJson,
+                    CRSSerializer.toProjString(parsed), CRSSerializer.toWkt1(parsed)}) {
+                Point actual = Proj4.transform(new Proj(exported), wgs84, new Point(10, 50));
+
+                assertEquals(expected.x, actual.x, 1e-12, exported);
+                assertEquals(expected.y, actual.y, 1e-12, exported);
+            }
         }
     }
 }

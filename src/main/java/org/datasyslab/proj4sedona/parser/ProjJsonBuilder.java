@@ -694,15 +694,25 @@ public final class ProjJsonBuilder {
             }
         }
 
-        // Adjust Scale difference parameter if present (for 7-param transforms)
+        // An abridged transformation writes its scale difference as a scale factor
+        // (1.000000219) with no unit, as PROJ does. Convert it to parts per million and
+        // say so. A scale difference given in a unit of its own, parts per million for
+        // example, is already a difference and is left for the transformer to convert
+        // (wkt-parser 12974ed). A unit of unity changes nothing about the factor: PROJ
+        // reads 1.000000219 in unity as the same 0.219 ppm.
         if (parameters.size() == 7) {
             Map<String, Object> scaleDiff = parameters.get(6);
-            if ("Scale difference".equals(scaleDiff.get("name"))
-                    || hasEpsgId(scaleDiff, 8611)) {
+            if (("Scale difference".equals(scaleDiff.get("name"))
+                    || hasEpsgId(scaleDiff, 8611)) && isScaleFactor(scaleDiff)) {
                 Object valueObj = scaleDiff.get("value");
                 if (valueObj instanceof Number) {
                     double value = ((Number) valueObj).doubleValue();
                     scaleDiff.put("value", Math.round((value - 1) * 1e12) / 1e6);
+                    Map<String, Object> partsPerMillion = new HashMap<>();
+                    partsPerMillion.put("type", "ScaleUnit");
+                    partsPerMillion.put("name", "parts per million");
+                    partsPerMillion.put("conversion_factor", 1e-6);
+                    scaleDiff.put("unit", partsPerMillion);
                 }
             }
         }
@@ -713,6 +723,17 @@ public final class ProjJsonBuilder {
         if (id != null) {
             result.put("id", id);
         }
+    }
+
+    /** Whether a scale parameter has no unit, or the unit unity. */
+    @SuppressWarnings("unchecked")
+    private static boolean isScaleFactor(Map<String, Object> scaleParameter) {
+        Object unit = scaleParameter.get("unit");
+        if (!(unit instanceof Map)) {
+            return unit == null;
+        }
+        Double factor = parseDouble(((Map<String, Object>) unit).get("conversion_factor"));
+        return factor == null || factor == 1.0;
     }
 
     @SuppressWarnings("unchecked")
