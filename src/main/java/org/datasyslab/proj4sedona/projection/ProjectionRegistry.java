@@ -282,7 +282,7 @@ public final class ProjectionRegistry {
         add(List.of("aea"), AlbersEqualArea::new);
         add(List.of("eqdc"), EquidistantConic::new);
         add(List.of("poly"), Polyconic::new);
-        add(List.of("krovak"), Krovak::new);
+        add(List.of("krovak", "mod_krovak"), Krovak::new);
         add(List.of("bonne"), Bonne::new);
 
         // Azimuthal projections

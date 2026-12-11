@@ -3,6 +3,8 @@ package org.datasyslab.proj4sedona.projection;
 import org.datasyslab.proj4sedona.common.ProjMath;
 import org.datasyslab.proj4sedona.core.Point;
 
+import java.util.Locale;
+
 /**
  * Krovak (oblique conformal conic) projection.
  * Mirrors: lib/projections/krovak.js
@@ -19,6 +21,14 @@ import org.datasyslab.proj4sedona.core.Point;
  * <p>The false easting and northing follow EPSG methods 9819 and 1041: they are added to
  * the westing and the southing, before the north-orientated sign flip, as PROJ and proj4js
  * do. The inverse is the exact inverse of the forward.</p>
+ *
+ * <p>{@code +proj=mod_krovak}, or the method names Krovak Modified and Krovak Modified
+ * (North Orientated) (EPSG methods 1042 and 1043, used by the S-JTSK/05 grids EPSG:5515
+ * and EPSG:5516), select the modified Krovak projection: the southing and westing are
+ * corrected by a polynomial of the fourth degree that brings S-JTSK onto ETRS89, a few
+ * centimetres over Czechia. As in PROJ and EPSG guidance note 7-2, the inverse evaluates
+ * the polynomial at the corrected coordinates instead of solving for the uncorrected
+ * ones, so it returns the forward's input to a few micrometres there.</p>
  *
  * <p>{@link #init(ProjectionParams)} writes the effective public projection parameters
  * back for serialization. Explicit nonzero latitude of centre, longitude of origin, and
@@ -38,10 +48,27 @@ public class Krovak implements Projection {
 
     private static final String[] NAMES = {
         "Krovak", "Krovak Modified", "Krovak (North Orientated)",
-        "Krovak Modified (North Orientated)", "krovak"
+        "Krovak Modified (North Orientated)", "krovak", "mod_krovak"
     };
 
+    // The correction of the modified Krovak projection (S-JTSK/05): the origin of the
+    // reduced coordinates and the coefficients of EPSG guidance note 7-2, as in PROJ's
+    // krovak.cpp
+    private static final double REDUCTION_SOUTHING = 1089000;
+    private static final double REDUCTION_WESTING = 654000;
+    private static final double C1 = 2.946529277E-02;
+    private static final double C2 = 2.515965696E-02;
+    private static final double C3 = 1.193845912E-07;
+    private static final double C4 = -4.668270147E-07;
+    private static final double C5 = 9.233980362E-12;
+    private static final double C6 = 1.523735715E-12;
+    private static final double C7 = 1.696780024E-18;
+    private static final double C8 = 4.408314235E-18;
+    private static final double C9 = -8.331083518E-24;
+    private static final double C10 = -3.689471323E-24;
+
     private double a, e, e2, lat0, long0, k0, x0, y0;
+    private boolean modified;
     private double s45, s0, alfa, k, n0, n, ro0, ad;
     // proj4js never sets the czech flag. Its false branch is the north-orientated
     // easting/northing form; a CRS with traditional southing/westing axes is handled by
@@ -51,6 +78,44 @@ public class Krovak implements Projection {
 
     @Override
     public String[] getNames() { return NAMES; }
+
+    /**
+     * Whether the parameters describe the modified Krovak projection of S-JTSK/05: by the
+     * PROJ name {@code mod_krovak}, or by a method name that starts with Krovak Modified.
+     */
+    public static boolean isModified(ProjectionParams params) {
+        if (params.projName == null) {
+            return false;
+        }
+        String name = ProjectionRegistry.getNormalizedProjName(params.projName)
+            .toLowerCase(Locale.ROOT);
+        return "mod_krovak".equals(name) || name.startsWith("krovak_modified");
+    }
+
+    /**
+     * The correction to the southing of the modified projection, in metres.
+     *
+     * @param xr southing less its reduction, without the false northing
+     * @param yr westing less its reduction, without the false easting
+     */
+    private static double southingCorrection(double xr, double yr) {
+        double xr2 = xr * xr;
+        double yr2 = yr * yr;
+        return C1 + C3 * xr - C4 * yr - 2 * C6 * xr * yr + C5 * (xr2 - yr2)
+            + C7 * xr * (xr2 - 3 * yr2) - C8 * yr * (3 * xr2 - yr2)
+            + 4 * C9 * xr * yr * (xr2 - yr2)
+            + C10 * (xr2 * xr2 + yr2 * yr2 - 6 * xr2 * yr2);
+    }
+
+    /** The correction to the westing of the modified projection, in metres. */
+    private static double westingCorrection(double xr, double yr) {
+        double xr2 = xr * xr;
+        double yr2 = yr * yr;
+        return C2 + C3 * yr + C4 * xr + 2 * C5 * xr * yr + C6 * (xr2 - yr2)
+            + C8 * xr * (xr2 - 3 * yr2) + C7 * yr * (3 * xr2 - yr2)
+            - 4 * C10 * xr * yr * (xr2 - yr2)
+            + C9 * (xr2 * xr2 + yr2 * yr2 - 6 * xr2 * yr2);
+    }
 
     @Override
     public void init(ProjectionParams params) {
@@ -83,6 +148,7 @@ public class Krovak implements Projection {
         this.x0 = params.x0;
         this.y0 = params.y0;
         this.over = params.over;
+        this.modified = isModified(params);
 
         this.s45 = 0.785398163397448; // 45 degrees
         double fi0 = this.lat0;
@@ -117,9 +183,18 @@ public class Krovak implements Projection {
         double eps = n * d;
         double ro = ro0 * Math.pow(Math.tan(s0 / 2 + s45), n) / Math.pow(Math.tan(s / 2 + s45), n);
 
+        double southing = ro * Math.cos(eps);
+        double westing = ro * Math.sin(eps);
+        if (modified) {
+            double xr = southing - REDUCTION_SOUTHING;
+            double yr = westing - REDUCTION_WESTING;
+            southing -= southingCorrection(xr, yr);
+            westing -= westingCorrection(xr, yr);
+        }
+
         // Southing and westing, each with its false origin
-        double y = ro * Math.cos(eps) + y0;
-        double x = ro * Math.sin(eps) + x0;
+        double y = southing + y0;
+        double x = westing + x0;
 
         if (!czech) {
             y *= -1;
@@ -139,6 +214,12 @@ public class Krovak implements Projection {
         }
         px -= y0;
         py -= x0;
+        if (modified) {
+            double xr = px - REDUCTION_SOUTHING;
+            double yr = py - REDUCTION_WESTING;
+            px += southingCorrection(xr, yr);
+            py += westingCorrection(xr, yr);
+        }
 
         double ro = Math.sqrt(px * px + py * py);
         double eps = Math.atan2(py, px);

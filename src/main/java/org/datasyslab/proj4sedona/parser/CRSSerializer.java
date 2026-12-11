@@ -136,6 +136,8 @@ public final class CRSSerializer {
         WKT_TO_PROJ_METHOD.put("krovak (north orientated)", "krovak");
         WKT_TO_PROJ_METHOD.put("krovak modified", "krovak");
         WKT_TO_PROJ_METHOD.put("krovak modified (north orientated)", "krovak");
+        // One projection here, as in the registry: Krovak.isModified tells the two apart
+        WKT_TO_PROJ_METHOD.put("mod_krovak", "krovak");
         WKT_TO_PROJ_METHOD.put("geostationary satellite (sweep x)", "geos");
         WKT_TO_PROJ_METHOD.put("geostationary satellite", "geos");  // ESRI WKT1 name
         WKT_TO_PROJ_METHOD.put("american polyconic", "poly");
@@ -256,6 +258,9 @@ public final class CRSSerializer {
         if (params.projName != null) {
             String emit = (normProj != null && ProjectionRegistry.isValidProjCode(normProj))
                 ? normProj : params.projName;
+            if (isModifiedKrovak(normProj, params)) {
+                emit = "mod_krovak";
+            }
             sb.append("+proj=").append(emit);
         }
 
@@ -2700,6 +2705,7 @@ public final class CRSSerializer {
                     || booleanValue(params.rA) != booleanValue(refParams.rA)
                     || CassiniSoldner.isHyperbolic(params) != CassiniSoldner.isHyperbolic(refParams)
                     || AzimuthalEquidistant.isGuam(params) != AzimuthalEquidistant.isGuam(refParams)
+                    || Krovak.isModified(params) != Krovak.isModified(refParams)
                     || ("labrd".equals(normalizedInput) && Math.abs(
                         Laborde.resolveAzimuth(params) - Laborde.resolveAzimuth(refParams)) > 1e-9)
                     || booleanValue(params.approx) != booleanValue(refParams.approx)
@@ -3232,6 +3238,10 @@ public final class CRSSerializer {
      * @param proj pre-normalized projection short name (from normalizeProjName)
      */
     private static String getWktMethodName(String proj, ProjectionParams params) {
+        if (isModifiedKrovak(proj, params)) {
+            return isKrovakNorthOrientated(params)
+                ? "Krovak Modified (North Orientated)" : "Krovak Modified";
+        }
         if ("krovak".equals(proj)) {
             return isKrovakNorthOrientated(params)
                 ? "Krovak (North Orientated)" : "Krovak";
@@ -3485,6 +3495,12 @@ public final class CRSSerializer {
             // Cassini_Soldner would silently drop the hyperbolic term
             throw unsupportedStandardParameter(
                 "Hyperbolic Cassini-Soldner has no WKT1 representation");
+        }
+        if (format == StandardFormat.WKT1 && isModifiedKrovak(proj, params)) {
+            // WKT1 has only Krovak (PROJ refuses the export as well); writing it would
+            // silently drop the S-JTSK/05 correction
+            throw unsupportedStandardParameter(
+                "Modified Krovak has no WKT1 representation");
         }
         if (format == StandardFormat.WKT1 && isGuamProjection(proj, params)) {
             // Neither has the Guam projection (PROJ refuses the export as well); writing
@@ -3807,6 +3823,11 @@ public final class CRSSerializer {
     /** Azimuthal Equidistant in its Guam form (EPSG method 9831). */
     private static boolean isGuamProjection(String proj, ProjectionParams params) {
         return "aeqd".equals(proj) && AzimuthalEquidistant.isGuam(params);
+    }
+
+    /** Krovak with the S-JTSK/05 correction (EPSG methods 1042 and 1043). */
+    private static boolean isModifiedKrovak(String proj, ProjectionParams params) {
+        return "krovak".equals(proj) && Krovak.isModified(params);
     }
 
     /** The canonical PROJ axis forms distinguish the two EPSG Krovak methods. */

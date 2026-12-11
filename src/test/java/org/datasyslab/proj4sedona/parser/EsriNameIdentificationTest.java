@@ -88,6 +88,19 @@ class EsriNameIdentificationTest {
             + "PARAMETER[\"Latitude_Of_Center\",-19.0]," + METER + "]";
     }
 
+    /** Krovak with invented parameters, under the method name given. */
+    private static String krovak(String name, String gcs, String method) {
+        return "PROJCS[\"" + name + "\"," + gcs
+            + ",PROJECTION[\"" + method + "\"],PARAMETER[\"False_Easting\",1000.0],"
+            + "PARAMETER[\"False_Northing\",2000.0],PARAMETER[\"Pseudo_Standard_Parallel_1\",78.5],"
+            + "PARAMETER[\"Scale_Factor\",0.9998],PARAMETER[\"Azimuth\",30.28813975277778],"
+            + "PARAMETER[\"Longitude_Of_Center\",24.7],PARAMETER[\"Latitude_Of_Center\",49.4],"
+            + METER + "]";
+    }
+
+    private static final String S_JTSK_GCS = gcs("GCS_S_JTSK", "D_S_JTSK",
+        "SPHEROID[\"Bessel_1841\",6377397.155,299.1528128]");
+
     private static final String TANANARIVE_GCS = gcs("GCS_Tananarive_1925", "D_Tananarive_1925",
         "SPHEROID[\"International_1924\",6378388.0,297.0]");
 
@@ -198,6 +211,17 @@ class EsriNameIdentificationTest {
             + parameter("Azimuth at projection centre", 19, "degree") + "," + parameter("Scale factor at projection centre", 0.9996, "unity") + ","
             + parameter("False easting", 300000, "metre") + "," + parameter("False northing", 700000, "metre"),
             "metre", "north", "east"));
+        String sJtsk = geographic("S-JTSK", 4156, datum("System of the Unified Trigonometrical Cadastral Network",
+            ellipsoid("Bessel 1841", 6377397.155, "inverse_flattening", 299.1528128)));
+        // Invented origin, scale and false origin; bound to WGS 84 by the shift the datum
+        // registry has for S-JTSK, as the catalog serves this CRS.
+        CATALOG.put("5514", bound(projected("S-JTSK / Krovak East North", 5514, sJtsk, "Krovak (North Orientated)",
+            parameter("Latitude of projection centre", 49.4, "degree") + "," + parameter("Longitude of origin", 24.7, "degree") + ","
+            + parameter("Co-latitude of cone axis", 30.2881397527778, "degree") + ","
+            + parameter("Latitude of pseudo standard parallel", 78.5, "degree") + ","
+            + parameter("Scale factor on pseudo standard parallel", 0.9998, "unity") + ","
+            + parameter("False easting", 1000, "metre") + "," + parameter("False northing", 2000, "metre"),
+            "metre", "east", "north"), 589, 76, 480, 0, 0, 0, 0));
         // EPSG lists NZTM north-first.
         CATALOG.put("2193", transverseMercator("NZGD2000 / New Zealand Transverse Mercator 2000", 2193, nzgd2000, -1, 172.5, 0.9993, 1550000, 9500000, "north", "east"));
     }
@@ -294,6 +318,13 @@ class EsriNameIdentificationTest {
     void labordeNameNeedsTheAzimuthOfItsDefinition() {
         assertEquals("EPSG:8441", identify(laborde("Tananarive_1925_Laborde_Grid", TANANARIVE_GCS, 19.0)));
         assertNull(identify(laborde("Tananarive_1925_Laborde_Grid", TANANARIVE_GCS, 20.0)));
+    }
+
+    @Test
+    @DisplayName("A Krovak name is not trusted for the modified Krovak projection")
+    void krovakNameDoesNotVouchForTheModifiedProjection() {
+        assertEquals("EPSG:5514", identify(krovak("S-JTSK_Krovak_East_North", S_JTSK_GCS, "Krovak")));
+        assertNull(identify(krovak("S-JTSK_Krovak_East_North", S_JTSK_GCS, "Krovak Modified (North Orientated)")));
     }
 
     @Test

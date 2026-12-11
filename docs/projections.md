@@ -342,8 +342,10 @@ Oblique conformal conic used by the Czech and Slovak national grids (EPSG:5514 /
 
 `+x_0` and `+y_0` follow EPSG methods 9819 and 1041, as PROJ does: the false easting is added to the westing and the false northing to the southing, before the north-orientated sign flip. `+x_0=100` therefore moves the north-orientated easting by -100.
 
-- PROJ name: `krovak`
-- Aliases: `Krovak`, `Krovak Modified`, `Krovak (North Orientated)`, `Krovak Modified (North Orientated)`
+`+proj=mod_krovak`, or the method names `Krovak Modified` and `Krovak Modified (North Orientated)` (EPSG methods 1042 and 1043), select the modified Krovak projection of S-JTSK/05 (EPSG:5515, EPSG:5516 and their Ferro counterparts EPSG:5224 and EPSG:5225). It corrects the southing and westing by a polynomial that amounts to a few centimetres over Czechia, applied before the false origin. It is exported as `+proj=mod_krovak` in a PROJ string and as one of the two methods in WKT2 and PROJJSON; WKT1 has only `Krovak`, so the WKT1 exporter rejects it.
+
+- PROJ name: `krovak`, `mod_krovak`
+- Aliases: `Krovak`, `Krovak (North Orientated)`, `Krovak Modified`, `Krovak Modified (North Orientated)`
 
 ```java
 double[] result = Proj4.proj4(
