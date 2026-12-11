@@ -254,16 +254,17 @@ class ConstantsTest {
         // Test that all static ellipsoids are properly initialized
         Ellipsoid[] ellipsoids = {
             Ellipsoid.MERIT, Ellipsoid.SGS85, Ellipsoid.GRS80, Ellipsoid.IAU76,
-            Ellipsoid.AIRY, Ellipsoid.APL4, Ellipsoid.NWL9D, Ellipsoid.MOD_AIRY,
-            Ellipsoid.ANDRAE, Ellipsoid.AUST_SA, Ellipsoid.GRS67, Ellipsoid.BESSEL,
+            Ellipsoid.AIRY, Ellipsoid.APL4_9, Ellipsoid.NWL9D, Ellipsoid.MOD_AIRY,
+            Ellipsoid.ANDRAE, Ellipsoid.DANISH, Ellipsoid.AUST_SA, Ellipsoid.GRS67, Ellipsoid.GSK2011,
+            Ellipsoid.BESSEL,
             Ellipsoid.BESS_NAM, Ellipsoid.CLRK66, Ellipsoid.CLRK80, Ellipsoid.CLRK80IGN,
             Ellipsoid.CLRK58, Ellipsoid.CPM, Ellipsoid.DELMBR, Ellipsoid.ENGELIS,
             Ellipsoid.EVRST30, Ellipsoid.EVRST48, Ellipsoid.EVRST56, Ellipsoid.EVRST69,
             Ellipsoid.EVRSTSS, Ellipsoid.FSCHR60, Ellipsoid.FSCHR60M, Ellipsoid.FSCHR68,
             Ellipsoid.HELMERT, Ellipsoid.HOUGH, Ellipsoid.INTL, Ellipsoid.KAULA,
             Ellipsoid.LERCH, Ellipsoid.MPRTS, Ellipsoid.NEW_INTL, Ellipsoid.PLESSIS,
-            Ellipsoid.KRASS, Ellipsoid.SEASIA, Ellipsoid.WALBECK, Ellipsoid.WGS60,
-            Ellipsoid.WGS66, Ellipsoid.WGS7, Ellipsoid.WGS84, Ellipsoid.SPHERE
+            Ellipsoid.PZ90, Ellipsoid.KRASS, Ellipsoid.SEASIA, Ellipsoid.WALBECK, Ellipsoid.WGS60,
+            Ellipsoid.WGS66, Ellipsoid.WGS72, Ellipsoid.WGS84, Ellipsoid.SPHERE
         };
 
         for (Ellipsoid e : ellipsoids) {

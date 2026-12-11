@@ -22,8 +22,8 @@ Proj fromJson = new Proj("{\"type\": \"ProjectedCRS\", ...}");
 | Format | How it is detected |
 |--------|-------------------|
 | PROJ string | Starts with `+` |
-| WKT1 | Contains `[` and starts with `PROJCS`, `GEOGCS`, `GEOCCS`, or `LOCAL_CS` |
-| WKT2 | Contains `[` and starts with `PROJCRS`, `GEOGCRS`, `GEODCRS`, `BOUNDCRS`, or `VERTCRS` |
+| WKT1 | Contains `[`, or is a node written with parentheses, and starts with `PROJCS`, `GEOGCS`, `GEOCCS`, `LOCAL_CS`, or `COMPD_CS` |
+| WKT2 | Contains `[`, or is a node written with parentheses, and starts with `PROJCRS`, `GEOGCRS`, `GEODCRS`, `BOUNDCRS`, `COMPOUNDCRS`, or `VERTCRS`, or with the alternative `PROJECTEDCRS`, `GEOGRAPHICCRS`, or `GEODETICCRS` |
 | PROJJSON | Starts with `{` |
 | Authority code | Matches pattern `AUTHORITY:CODE` (e.g., `EPSG:4326`, `ESRI:102001`, `IAU_2015:49900`) |
 | Shorthand alias | Matches a pre-registered name like `WGS84` or `GOOGLE` |
@@ -121,6 +121,43 @@ String wkt2 = "GEOGCRS[\"WGS 84\"," +
 
 Proj wgs84 = new Proj(wkt2);
 ```
+
+### Accepted WKT Syntax
+
+Both WKT versions are read leniently where the standards allow more than one spelling:
+
+- Nodes may be delimited with parentheses instead of brackets, as in
+  `GEOGCS("WGS 84", DATUM(...), ...)`. A name that is registered with `Defs` is
+  looked up first, so a registered name such as `NAD83(HARN)` is never parsed as WKT.
+- Numbers may use an exponent in either case (`2.19e-07` or `2.19E-07`).
+- WKT2 keywords are case insensitive: `projcrs[...]` and `Geogcrs[...]` are read like
+  `PROJCRS[...]` and `GEOGCRS[...]`.
+- WKT2's alternative keywords are read like their preferred forms: `PROJECTEDCRS`,
+  `GEOGRAPHICCRS`, `GEODETICCRS`, `GEODETICDATUM` and `TRF` (for `DATUM`), `SPHEROID`,
+  `PRIMEMERIDIAN`, and `PROJECTION` (for `METHOD`).
+
+### Compound CRSs
+
+A compound CRS combines a horizontal CRS with a vertical one. Only the horizontal CRS
+can be used for the coordinate transformations this library performs, so a compound
+CRS is read as its horizontal component and the vertical component is ignored. This
+applies to WKT1 `COMPD_CS`, WKT2 `COMPOUNDCRS` and PROJJSON `CompoundCRS`:
+
+```java
+Proj compound = new Proj("COMPD_CS[\"NAD83 / Texas North Central + NAVD88 height\"," +
+    "PROJCS[\"NAD83 / Texas North Central\", ...]," +
+    "VERT_CS[\"NAVD88 height\", ...]]");
+// Equivalent to new Proj("PROJCS[\"NAD83 / Texas North Central\", ...]")
+```
+
+The resulting `Proj` carries the name and authority code of the horizontal CRS, and it
+exports as that CRS. No vertical transformation between height systems is applied.
+
+The same holds when a compound CRS is registered with `Defs.set` or returned by a
+`CRSProvider` under its own code. That code is the lookup key only: after
+`new Proj("EPSG:9707")` (WGS 84 + EGM96 height) the `Proj` is WGS 84, and it identifies
+and exports as EPSG:4326, not as the compound whose heights it no longer has.
+`ProjectionDef.isHorizontalOfCompound()` tells that a vertical CRS was dropped.
 
 ### Detecting WKT Version
 
@@ -281,9 +318,15 @@ on a non-WGS84 ellipsoid when they are not recoverable from a canonical named da
 the ellipsoid conversion still changes coordinates in that case.
 Geographic and projected sources target EPSG:4326 with EPSG methods 9603 and 9606;
 geocentric PROJJSON targets EPSG:4978 with methods 1031 and 1033. Helmert BoundCRS
-import is limited to those target/method combinations so an arbitrary target or
-coordinate-frame rotation cannot be silently rewritten as `+towgs84`. WKT1 preserves
-the same operation with `TOWGS84`.
+import is limited to those targets and to the methods that describe a `+towgs84`
+operation, so an arbitrary target or another kind of operation cannot be silently
+rewritten as `+towgs84`. Besides the exported methods, import accepts a Coordinate
+Frame rotation (EPSG methods 9607, 1038 and 1032): it is the same seven-parameter
+operation with the rotation signs reversed, so the rotations are negated on import
+and the CRS exports with the Position Vector method. Transformation parameters given
+in other units, such as microradians or parts per billion, are converted to the
+metres, arc-seconds and parts per million of `+towgs84`. WKT1 preserves the same
+operation with `TOWGS84`.
 
 Canonical named grid-shift datums such as NAD27 are exportable in WKT1, WKT2, and
 PROJJSON. As in PROJ's standard exports, the document describes the datum and

@@ -44,7 +44,7 @@ public final class Ellipsoid {
     /** Registry of all known ellipsoids, keyed by lowercase code (insertion-ordered) */
     private static final Map<String, Ellipsoid> ELLIPSOIDS = new LinkedHashMap<>();
 
-    // All ellipsoids from proj4js Ellipsoid.js
+    // All ellipsoids from proj4js Ellipsoid.js, in its order
     public static final Ellipsoid MERIT = register("MERIT", 6378137, 298.257, "MERIT 1983");
     public static final Ellipsoid SGS85 = register("SGS85", 6378136, 298.257, "Soviet Geodetic System 85");
     /** GRS 1980 - used by NAD83, nearly identical to WGS84 */
@@ -52,13 +52,24 @@ public final class Ellipsoid {
     public static final Ellipsoid IAU76 = register("IAU76", 6378140, 298.257, "IAU 1976");
     /** Airy 1830 - used by OSGB36 (Great Britain) */
     public static final Ellipsoid AIRY = registerWithB("airy", 6377563.396, 6356256.91, "Airy 1830");
-    public static final Ellipsoid APL4 = register("APL4", 6378137, 298.25, "Appl. Physics. 1965");
+    public static final Ellipsoid APL4_9 = register("APL4.9", 6378137, 298.25, "Appl. Physics. 1965");
+    /**
+     * proj4js's name for {@link #APL4_9} until 2316bde; PROJ has only ever called it
+     * {@code APL4.9}. {@code Ellipsoid.get("APL4")} still resolves, as a legacy alias.
+     *
+     * @deprecated use {@link #APL4_9}
+     */
+    @Deprecated
+    public static final Ellipsoid APL4 = APL4_9;
     public static final Ellipsoid NWL9D = register("NWL9D", 6378145, 298.25, "Naval Weapons Lab., 1965");
     /** Modified Airy - used by Ireland 1965 */
     public static final Ellipsoid MOD_AIRY = registerWithB("mod_airy", 6377340.189, 6356034.446, "Modified Airy");
     public static final Ellipsoid ANDRAE = register("andrae", 6377104.43, 300, "Andrae 1876 (Den., Iclnd.)");
+    /** Andrae 1876 as used in Denmark and Iceland: PROJ's {@code danish}, not {@code andrae} */
+    public static final Ellipsoid DANISH = register("danish", 6377019.2563, 300, "Andrae 1876 (Denmark, Iceland)");
     public static final Ellipsoid AUST_SA = register("aust_SA", 6378160, 298.25, "Australian Natl & S. Amer. 1969");
     public static final Ellipsoid GRS67 = register("GRS67", 6378160, 298.247167427, "GRS 67(IUGG 1967)");
+    public static final Ellipsoid GSK2011 = register("GSK2011", 6378136.5, 298.2564151, "GSK-2011");
     /** Bessel 1841 - used extensively in Central Europe and Japan */
     public static final Ellipsoid BESSEL = register("bessel", 6377397.155, 299.1528128, "Bessel 1841");
     public static final Ellipsoid BESS_NAM = register("bess_nam", 6377483.865, 299.1528128, "Bessel 1841 (Namibia)");
@@ -92,13 +103,22 @@ public final class Ellipsoid {
      * flattening; this matches PROJ and current proj4js (a83fc2e).
      */
     public static final Ellipsoid PLESSIS = registerWithB("plessis", 6376523, 6355863, "Plessis 1817 (France)");
+    public static final Ellipsoid PZ90 = register("PZ90", 6378136, 298.25784, "PZ-90");
     /** Krassovsky 1942 - used in Russia and Eastern Europe */
     public static final Ellipsoid KRASS = register("krass", 6378245, 298.3, "Krassovsky, 1942");
     public static final Ellipsoid SEASIA = registerWithB("SEasia", 6378155, 6356773.3205, "Southeast Asia");
     public static final Ellipsoid WALBECK = registerWithB("walbeck", 6376896, 6355834.8467, "Walbeck");
     public static final Ellipsoid WGS60 = register("WGS60", 6378165, 298.3, "WGS 60");
     public static final Ellipsoid WGS66 = register("WGS66", 6378145, 298.25, "WGS 66");
-    public static final Ellipsoid WGS7 = register("WGS7", 6378135, 298.26, "WGS 72");
+    public static final Ellipsoid WGS72 = register("WGS72", 6378135, 298.26, "WGS 72");
+    /**
+     * proj4js's name for {@link #WGS72} until 2316bde; PROJ has only ever called it
+     * {@code WGS72}. {@code Ellipsoid.get("WGS7")} still resolves, as a legacy alias.
+     *
+     * @deprecated use {@link #WGS72}
+     */
+    @Deprecated
+    public static final Ellipsoid WGS7 = WGS72;
     /** WGS84 - the GPS reference ellipsoid, current global standard */
     public static final Ellipsoid WGS84 = register("WGS84", 6378137, 298.257223563, "WGS 84");
     /** Perfect sphere - used for some projections and approximate calculations */
@@ -108,6 +128,11 @@ public final class Ellipsoid {
         // Legacy compatibility alias: interpret "clark80" as Clarke 1880 mod.
         // Current proj4js does not define it (and falls back to WGS84); PROJ rejects it.
         ELLIPSOIDS.put("clark80", CLRK80);
+        // Legacy compatibility aliases: proj4js named WGS72 and APL4.9 "WGS7" and "APL4"
+        // until 2316bde. Current proj4js does not define them (and falls back to WGS84);
+        // PROJ rejects them. The canonical codes, and so the exports, are PROJ's.
+        ELLIPSOIDS.put("wgs7", WGS72);
+        ELLIPSOIDS.put("apl4", APL4_9);
     }
 
     private final String code;

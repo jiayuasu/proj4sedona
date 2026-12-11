@@ -102,7 +102,7 @@ Proj custom = new Proj("+proj=longlat +a=6378137 +rf=298.257223563 +towgs84=0,0,
 
 ## Built-In Datums
 
-Proj4Sedona mirrors proj4js's complete generated registry: 461 canonical datum
+Proj4Sedona mirrors proj4js's complete generated registry: 493 canonical datum
 definitions, including EPSG, ESRI, and IGNF authority keys. PROJJSON definitions
 that identify their base geographic CRS by authority therefore receive the same
 `towgs84` transformation as proj4js. For example, an RT90 base CRS identified as

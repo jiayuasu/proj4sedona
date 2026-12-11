@@ -11,7 +11,7 @@ jobs:
     name: Verify generated datum registry
     runs-on: ubuntu-latest
     env:
-      PROJ4JS_DATUM_COMMIT: 7b94f6be407e25ea4b8b5ae80f0fece279a79ea4
+      PROJ4JS_DATUM_COMMIT: eeb627cadc7220f7e98591c730d9ee9dd803ea15
 
     steps:
     - name: Checkout code

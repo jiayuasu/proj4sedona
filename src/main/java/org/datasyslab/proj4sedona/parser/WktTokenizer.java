@@ -11,6 +11,8 @@ import java.util.regex.Pattern;
  * 
  * Parses WKT strings like:
  *   PROJCS["name", GEOGCS["WGS 84", ...], PROJECTION["Mercator"], ...]
+ * or, with parentheses as delimiters:
+ *   PROJCS("name", GEOGCS("WGS 84", ...), PROJECTION("Mercator"), ...)
  * 
  * Into nested List structures:
  *   ["PROJCS", "name", ["GEOGCS", "WGS 84", ...], ["PROJECTION", "Mercator"], ...]
@@ -29,8 +31,12 @@ public class WktTokenizer {
     private static final Pattern WHITESPACE = Pattern.compile("\\s");
     private static final Pattern LATIN = Pattern.compile("[A-Za-z]");
     private static final Pattern KEYWORD_CHAR = Pattern.compile("[A-Za-z84_]");
-    private static final Pattern END_THINGS = Pattern.compile("[,\\]]");
-    private static final Pattern DIGITS = Pattern.compile("[\\d.E\\-+]");
+    // A node is delimited by brackets or, as WKT also allows, by parentheses
+    // (wkt-parser 1d9f9b8). Like wkt-parser, the two forms are not required to match.
+    private static final Pattern END_THINGS = Pattern.compile("[,\\])]");
+    // A number starts with a digit, sign or point (a letter starts a keyword), and its
+    // exponent may be written with either case (wkt-parser aa8819e)
+    private static final Pattern DIGITS = Pattern.compile("[\\d.Ee\\-+]");
 
     // Parser state
     private String text;
@@ -154,7 +160,7 @@ public class WktTokenizer {
             word += c;
             return;
         }
-        if (c == '[') {
+        if (c == '[' || c == '(') {
             List<Object> newObjects = new ArrayList<>();
             newObjects.add(word);
             level++;
@@ -227,7 +233,7 @@ public class WktTokenizer {
     }
 
     /**
-     * Handle end of item (comma or closing bracket).
+     * Handle end of item (comma, closing bracket or closing parenthesis).
      */
     private void afterItem(char c) {
         if (c == ',') {
@@ -238,7 +244,7 @@ public class WktTokenizer {
             state = NEUTRAL;
             return;
         }
-        if (c == ']') {
+        if (c == ']' || c == ')') {
             level--;
             if (word != null) {
                 currentObject.add(word);

@@ -1,0 +1,2394 @@
+[{
+  "code": "PROJCS[\"NZGD49 / New Zealand Map Grid\",GEOGCS[\"NZGD49\",DATUM[\"New_Zealand_Geodetic_Datum_1949\",SPHEROID[\"International 1924\",6378388,297,AUTHORITY[\"EPSG\",\"7022\"]],TOWGS84[59.47,-5.04,187.44,0.47,-0.1,1.024,-4.5993],AUTHORITY[\"EPSG\",\"6272\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.01745329251994328,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4272\"]],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],PROJECTION[\"New_Zealand_Map_Grid\"],PARAMETER[\"latitude_of_origin\",-41],PARAMETER[\"central_meridian\",173],PARAMETER[\"false_easting\",2510000],PARAMETER[\"false_northing\",6023150],AUTHORITY[\"EPSG\",\"27200\"],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH]]",
+  "value": {
+    "type": "PROJCS",
+    "name": "NZGD49 / New Zealand Map Grid",
+    "GEOGCS": {
+      "type": "GEOGCS",
+      "name": "NZGD49",
+      "DATUM": {
+        "name": "New_Zealand_Geodetic_Datum_1949",
+        "SPHEROID": {
+          "name": "International 1924",
+          "a": 6378388,
+          "rf": 297,
+          "AUTHORITY": {
+            "EPSG": "7022"
+          }
+        },
+        "TOWGS84": [
+          59.47, -5.04,
+          187.44,
+          0.47, -0.1,
+          1.024, -4.5993
+        ],
+        "AUTHORITY": {
+          "EPSG": "6272"
+        }
+      },
+      "PRIMEM": {
+        "name": "greenwich",
+        "convert": 0,
+        "AUTHORITY": {
+          "EPSG": "8901"
+        }
+      },
+      "UNIT": {
+        "name": "degree",
+        "convert": 0.01745329251994328,
+        "AUTHORITY": {
+          "EPSG": "9122"
+        }
+      },
+      "AUTHORITY": {
+        "EPSG": "4272"
+      },
+      "title": "EPSG:4272",
+      "projName": "longlat",
+      "units": "degree",
+      "to_meter": 111323.87156969598,
+      "datumCode": "new_zealand_geodetic_datum_1949",
+      "ellps": "intl",
+      "a": 6378388,
+      "rf": 297,
+      "datum_params": [
+        59.47,
+        -5.04,
+        187.44,
+        0.47,
+        -0.1,
+        1.024,
+        -4.5993
+      ],
+      "srsCode": "NZGD49"
+    },
+    "UNIT": {
+      "name": "metre",
+      "convert": 1,
+      "AUTHORITY": {
+        "EPSG": "9001"
+      }
+    },
+    "PROJECTION": "New_Zealand_Map_Grid",
+    "latitude_of_origin": -41,
+    "central_meridian": 173,
+    "false_easting": 2510000,
+    "false_northing": 6023150,
+    "AUTHORITY": {
+      "EPSG": "27200"
+    },
+    "AXIS": [
+      ["Easting", "EAST"],
+      ["Northing", "NORTH"]
+    ],
+    "title": "EPSG:27200",
+    "projName": "New_Zealand_Map_Grid",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "new_zealand_geodetic_datum_1949",
+    "datum_params": [
+        59.47, -5.04,
+      187.44,  0.47,
+        -0.1, 1.024,
+      -4.5993
+    ],
+    "ellps": "intl",
+    "a": 6378388,
+    "rf": 297,
+    "x0": 2510000,
+    "y0": 6023150,
+    "long0": 3.01941960595019,
+    "lat0": -0.7155849933176751,
+    "axis": "enu",
+    "srsCode": "NZGD49 / New Zealand Map Grid"
+  }
+}, {
+  "code": "projcrs[\"NAD83 / Massachusetts Mainland\",Basegeogcrs[\"NAD83\",datum[\"North American Datum 1983\",ellipsoid[\"GRS 1980\",6378137,298.257222101,lengthunit[\"metre\",1]]],primem[\"Greenwich\",0,angleunit[\"degree\",0.0174532925199433]],id[\"EPSG\",4269]],Conversion[\"SPCS83 Massachusetts Mainland zone (meter)\",method[\"Lambert Conic Conformal (2SP)\",id[\"EPSG\",9802]],parameter[\"Latitude of false origin\",41,angleunit[\"degree\",0.0174532925199433],id[\"EPSG\",8821]],parameter[\"Longitude of false origin\",-71.5,angleunit[\"degree\",0.0174532925199433],id[\"EPSG\",8822]],parameter[\"Latitude of 1st standard parallel\",42.6833333333333,angleunit[\"degree\",0.0174532925199433],id[\"EPSG\",8823]],parameter[\"Latitude of 2nd standard parallel\",41.7166666666667,angleunit[\"degree\",0.0174532925199433],id[\"EPSG\",8824]],parameter[\"Easting at false origin\",200000,lengthunit[\"metre\",1],id[\"EPSG\",8826]],parameter[\"Northing at false origin\",750000,lengthunit[\"metre\",1],id[\"EPSG\",8827]]],cs[Cartesian,2],axis[\"easting (X)\",east,order[1],lengthunit[\"metre\",1]],axis[\"northing (Y)\",north,order[2],lengthunit[\"metre\",1]],usage[scope[\"Engineering survey, topographic mapping.\"],area[\"United States (USA) - Massachusetts onshore - counties of Barnstable; Berkshire; Bristol; Essex; Franklin; Hampden; Hampshire; Middlesex; Norfolk; Plymouth; Suffolk; Worcester.\"],bbox[41.46,-73.5,42.89,-69.86]],id[\"EPSG\",26986]]",
+  "value": {
+    "projName": "Lambert Conic Conformal (2SP)",
+    "name": "NAD83 / Massachusetts Mainland",
+    "srsCode": "NAD83 / Massachusetts Mainland",
+    "datumCode": "EPSG_4269",
+    "ellps": "GRS 1980",
+    "a": 6378137,
+    "rf": 298.257222101,
+    "axis": "enu",
+    "title": "EPSG:26986",
+    "latitude_of_false_origin": 0.7155849933176752,
+    "longitude_of_false_origin": -1.247910415175946,
+    "latitude_of_1st_standard_parallel": 0.7449647023929126,
+    "latitude_of_2nd_standard_parallel": 0.7280931862903018,
+    "easting_at_false_origin": 200000,
+    "northing_at_false_origin": 750000,
+    "units": "meter",
+    "to_meter": 1,
+    "lat0": 0.7155849933176752,
+    "long0": -1.247910415175946,
+    "lat1": 0.7449647023929126,
+    "lat2": 0.7280931862903018,
+    "x0": 200000,
+    "y0": 750000
+  }
+}, {
+  "code": "PROJCRS[\"NAD83 / Massachusetts Mainland\",BASEGEOGCRS[\"NAD83\",DATUM[\"North American Datum 1983\",ELLIPSOID[\"GRS 1980\",6378137,298.257222101,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4269]],CONVERSION[\"SPCS83 Massachusetts Mainland zone (meter)\",METHOD[\"Lambert Conic Conformal (2SP)\",ID[\"EPSG\",9802]],PARAMETER[\"Latitude of false origin\",41,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8821]],PARAMETER[\"Longitude of false origin\",-71.5,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8822]],PARAMETER[\"Latitude of 1st standard parallel\",42.6833333333333,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8823]],PARAMETER[\"Latitude of 2nd standard parallel\",41.7166666666667,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8824]],PARAMETER[\"Easting at false origin\",200000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8826]],PARAMETER[\"Northing at false origin\",750000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8827]]],CS[Cartesian,2],AXIS[\"easting (X)\",east,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"northing (Y)\",north,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Engineering survey, topographic mapping.\"],AREA[\"United States (USA) - Massachusetts onshore - counties of Barnstable; Berkshire; Bristol; Essex; Franklin; Hampden; Hampshire; Middlesex; Norfolk; Plymouth; Suffolk; Worcester.\"],BBOX[41.46,-73.5,42.89,-69.86]],ID[\"EPSG\",26986]]",
+  "value": {
+    "projName": "Lambert Conic Conformal (2SP)",
+    "name": "NAD83 / Massachusetts Mainland",
+    "srsCode": "NAD83 / Massachusetts Mainland",
+    "datumCode": "EPSG_4269",
+    "ellps": "GRS 1980",
+    "a": 6378137,
+    "rf": 298.257222101,
+    "axis": "enu",
+    "title": "EPSG:26986",
+    "latitude_of_false_origin": 0.7155849933176752,
+    "longitude_of_false_origin": -1.247910415175946,
+    "latitude_of_1st_standard_parallel": 0.7449647023929126,
+    "latitude_of_2nd_standard_parallel": 0.7280931862903018,
+    "easting_at_false_origin": 200000,
+    "northing_at_false_origin": 750000,
+    "units": "meter",
+    "to_meter": 1,
+    "lat0": 0.7155849933176752,
+    "long0": -1.247910415175946,
+    "lat1": 0.7449647023929126,
+    "lat2": 0.7280931862903018,
+    "x0": 200000,
+    "y0": 750000
+  }
+  }, {
+    "code": "PROJCRS[\"NAD83 / Massachusetts Mainland\",BASEGEOGCRS[\"NAD83\",DATUM[\"North American Datum 1983\",ELLIPSOID[\"GRS 1980\",6378137,298.257222101,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4269]],CONVERSION[\"SPCS83 Massachusetts Mainland zone (meter)\",METHOD[\"Lambert Conic Conformal (2SP)\",ID[\"EPSG\",9802]],PARAMETER[\"Latitude of false origin\",41,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8821]],PARAMETER[\"Longitude of false origin\",-71.5,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8822]],PARAMETER[\"Latitude of 1st standard parallel\",42.6833333333333,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8823]],PARAMETER[\"Latitude of 2nd standard parallel\",41.7166666666667,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8824]],PARAMETER[\"Easting at false origin\",200000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8826]],PARAMETER[\"Northing at false origin\",750000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8827]]],CS[Cartesian,2],AXIS[\"easting (X)\",east,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"northing (Y)\",north,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Engineering survey, topographic mapping.\"],AREA[\"United States (USA) - Massachusetts onshore - counties of Barnstable; Berkshire; Bristol; Essex; Franklin; Hampden; Hampshire; Middlesex; Norfolk; Plymouth; Suffolk; Worcester.\"],BBOX[41.46,-73.5,42.89,-69.86]],ID[\"EPSG\",26986]]",
+    "value": {
+      "projName": "Lambert Conic Conformal (2SP)",
+      "name": "NAD83 / Massachusetts Mainland",
+      "srsCode": "NAD83 / Massachusetts Mainland",
+      "datumCode": "EPSG_4269",
+      "ellps": "GRS 1980",
+      "a": 6378137,
+      "rf": 298.257222101,
+      "axis": "enu",
+      "title": "EPSG:26986",
+      "latitude_of_false_origin": 0.7155849933176752,
+      "longitude_of_false_origin": -1.247910415175946,
+      "latitude_of_1st_standard_parallel": 0.7449647023929126,
+      "latitude_of_2nd_standard_parallel": 0.7280931862903018,
+      "easting_at_false_origin": 200000,
+      "northing_at_false_origin": 750000,
+      "units": "meter",
+      "to_meter": 1,
+      "lat0": 0.7155849933176752,
+      "long0": -1.247910415175946,
+      "lat1": 0.7449647023929126,
+      "lat2": 0.7280931862903018,
+      "x0": 200000,
+      "y0": 750000
+    }
+  }, {
+    "code": {"$schema":"https://proj.org/schemas/v0.7/projjson.schema.json","type":"ProjectedCRS","name":"NAD83 / Massachusetts Mainland","base_crs":{"type":"GeographicCRS","name":"NAD83","datum":{"type":"GeodeticReferenceFrame","name":"North American Datum 1983","ellipsoid":{"name":"GRS 1980","semi_major_axis":6378137,"inverse_flattening":298.257222101}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Geodetic latitude","abbreviation":"Lat","direction":"north","unit":"degree"},{"name":"Geodetic longitude","abbreviation":"Lon","direction":"east","unit":"degree"}]},"id":{"authority":"EPSG","code":4269}},"conversion":{"name":"SPCS83 Massachusetts Mainland zone (meter)","method":{"name":"Lambert Conic Conformal (2SP)","id":{"authority":"EPSG","code":9802}},"parameters":[{"name":"Latitude of false origin","value":41,"unit":"degree","id":{"authority":"EPSG","code":8821}},{"name":"Longitude of false origin","value":-71.5,"unit":"degree","id":{"authority":"EPSG","code":8822}},{"name":"Latitude of 1st standard parallel","value":42.6833333333333,"unit":"degree","id":{"authority":"EPSG","code":8823}},{"name":"Latitude of 2nd standard parallel","value":41.7166666666667,"unit":"degree","id":{"authority":"EPSG","code":8824}},{"name":"Easting at false origin","value":200000,"unit":"metre","id":{"authority":"EPSG","code":8826}},{"name":"Northing at false origin","value":750000,"unit":"metre","id":{"authority":"EPSG","code":8827}}]},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Easting","abbreviation":"X","direction":"east","unit":"metre"},{"name":"Northing","abbreviation":"Y","direction":"north","unit":"metre"}]},"scope":"Engineering survey, topographic mapping.","area":"United States (USA) - Massachusetts onshore - counties of Barnstable; Berkshire; Bristol; Essex; Franklin; Hampden; Hampshire; Middlesex; Norfolk; Plymouth; Suffolk; Worcester.","bbox":{"south_latitude":41.46,"west_longitude":-73.5,"north_latitude":42.89,"east_longitude":-69.86},"id":{"authority":"EPSG","code":26986}},
+    "value": {
+      "projName": "Lambert Conic Conformal (2SP)",
+      "name": "NAD83 / Massachusetts Mainland",
+      "srsCode": "NAD83 / Massachusetts Mainland",
+      "datumCode": "EPSG_4269",
+      "ellps": "GRS 1980",
+      "a": 6378137,
+      "rf": 298.257222101,
+      "axis": "enu",
+      "units": "meter",
+      "title": "EPSG:26986",
+      "latitude_of_false_origin": 0.715584993317675,
+      "longitude_of_false_origin": -1.2479104151759457,
+      "latitude_of_1st_standard_parallel": 0.7449647023929125,
+      "latitude_of_2nd_standard_parallel": 0.7280931862903017,
+      "easting_at_false_origin": 200000,
+      "northing_at_false_origin": 750000,
+      "to_meter": 1,
+      "lat0": 0.715584993317675,
+      "long0": -1.2479104151759457,
+      "lat1": 0.7449647023929125,
+      "lat2": 0.7280931862903017,
+      "x0": 200000,
+      "y0": 750000
+    }
+  }, {
+  "code": "PROJCS[\"NAD83 / Massachusetts Mainland\",GEOGCS[\"NAD83\",DATUM[\"North_American_Datum_1983\",SPHEROID[\"GRS 1980\",6378137,298.257222101,AUTHORITY[\"EPSG\",\"7019\"]],AUTHORITY[\"EPSG\",\"6269\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.01745329251994328,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4269\"]],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],PROJECTION[\"Lambert_Conformal_Conic_2SP\"],PARAMETER[\"standard_parallel_1\",42.68333333333333],PARAMETER[\"standard_parallel_2\",41.71666666666667],PARAMETER[\"latitude_of_origin\",41],PARAMETER[\"central_meridian\",-71.5],PARAMETER[\"false_easting\",200000],PARAMETER[\"false_northing\",750000],AUTHORITY[\"EPSG\",\"26986\"],AXIS[\"X\",EAST],AXIS[\"Y\",NORTH]]",
+  "value": {
+    "type": "PROJCS",
+    "name": "NAD83 / Massachusetts Mainland",
+    "GEOGCS": {
+      "type": "GEOGCS",
+      "name": "NAD83",
+      "DATUM": {
+        "name": "North_American_Datum_1983",
+        "SPHEROID": {
+          "name": "GRS 1980",
+          "a": 6378137,
+          "rf": 298.257222101,
+          "AUTHORITY": {
+            "EPSG": "7019"
+          }
+        },
+        "AUTHORITY": {
+          "EPSG": "6269"
+        }
+      },
+      "PRIMEM": {
+        "name": "greenwich",
+        "convert": 0,
+        "AUTHORITY": {
+          "EPSG": "8901"
+        }
+      },
+      "UNIT": {
+        "name": "degree",
+        "convert": 0.01745329251994328,
+        "AUTHORITY": {
+          "EPSG": "9122"
+        }
+      },
+      "AUTHORITY": {
+        "EPSG": "4269"
+      },
+      "title": "EPSG:4269",
+      "projName": "longlat",
+      "units": "degree",
+      "to_meter": 111319.49079327348,
+      "datumCode": "north_american_datum_1983",
+      "ellps": "GRS 1980",
+      "a": 6378137,
+      "rf": 298.257222101,
+      "srsCode": "NAD83"
+    },
+    "UNIT": {
+      "name": "metre",
+      "convert": 1,
+      "AUTHORITY": {
+        "EPSG": "9001"
+      }
+    },
+    "PROJECTION": "Lambert_Conformal_Conic_2SP",
+    "standard_parallel_1": 42.68333333333333,
+    "standard_parallel_2": 41.71666666666667,
+    "latitude_of_origin": 41,
+    "central_meridian": -71.5,
+    "false_easting": 200000,
+    "false_northing": 750000,
+    "AUTHORITY": {
+      "EPSG": "26986"
+    },
+    "AXIS": [
+      ["X", "EAST"],
+      ["Y", "NORTH"]
+    ],
+    "title": "EPSG:26986",
+    "projName": "Lambert_Conformal_Conic_2SP",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "north_american_datum_1983",
+    "ellps": "GRS 1980",
+    "a": 6378137,
+    "rf": 298.257222101,
+    "x0": 200000,
+    "y0": 750000,
+    "long0": -1.2479104151759457,
+    "lat0": 0.7155849933176751,
+    "lat1": 0.7449647023929129,
+    "lat2": 0.7280931862903012,
+    "axis": "enu",
+    "srsCode": "NAD83 / Massachusetts Mainland"
+  }
+}, {
+  "code": "PROJCRS[\"ETRS89-extended / LAEA Europe\",BASEGEOGCRS[\"ETRS89\",ENSEMBLE[\"European Terrestrial Reference System 1989 ensemble\",MEMBER[\"European Terrestrial Reference Frame 1989\"],MEMBER[\"European Terrestrial Reference Frame 1990\"],MEMBER[\"European Terrestrial Reference Frame 1991\"],MEMBER[\"European Terrestrial Reference Frame 1992\"],MEMBER[\"European Terrestrial Reference Frame 1993\"],MEMBER[\"European Terrestrial Reference Frame 1994\"],MEMBER[\"European Terrestrial Reference Frame 1996\"],MEMBER[\"European Terrestrial Reference Frame 1997\"],MEMBER[\"European Terrestrial Reference Frame 2000\"],MEMBER[\"European Terrestrial Reference Frame 2005\"],MEMBER[\"European Terrestrial Reference Frame 2014\"],MEMBER[\"European Terrestrial Reference Frame 2020\"],ELLIPSOID[\"GRS 1980\",6378137,298.257222101,LENGTHUNIT[\"metre\",1]],ENSEMBLEACCURACY[0.1]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4258]],CONVERSION[\"Europe Equal Area 2001\",METHOD[\"Lambert Azimuthal Equal Area\",ID[\"EPSG\",9820]],PARAMETER[\"Latitude of natural origin\",52,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",10,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"False easting\",4321000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",3210000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"northing (Y)\",north,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"easting (X)\",east,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Statistical analysis.\"],AREA[\"Europe - European Union (EU) countries and candidates. Europe - onshore and offshore: Albania; Andorra; Austria; Belgium; Bosnia and Herzegovina; Bulgaria; Croatia; Cyprus; Czechia; Denmark; Estonia; Faroe Islands; Finland; France; Germany; Gibraltar; Greece; Hungary; Iceland; Ireland; Italy; Kosovo; Latvia; Liechtenstein; Lithuania; Luxembourg; Malta; Monaco; Montenegro; Netherlands; North Macedonia; Norway including Svalbard and Jan Mayen; Poland; Portugal including Madeira and Azores; Romania; San Marino; Serbia; Slovakia; Slovenia; Spain including Canary Islands; Sweden; Switzerland; Türkiye (Turkey); United Kingdom (UK) including Channel Islands and Isle of Man; Vatican City State.\"],BBOX[24.6,-35.58,84.73,44.83]],ID[\"EPSG\",3035]]",
+  "value": {
+    "projName": "Lambert Azimuthal Equal Area",
+    "axis": "neu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "EPSG_4258",
+    "ellps": "GRS 1980",
+    "a": 6378137,
+    "rf": 298.257222101,
+    "x0": 4321000,
+    "y0": 3210000,
+    "long0": 0.17453292519943298,
+    "lat0": 0.9075712110370515,
+    "srsCode": "ETRS89-extended / LAEA Europe",
+    "name": "ETRS89-extended / LAEA Europe",
+    "title": "EPSG:3035"
+  }
+}, {
+  "code": "PROJCRS[\"ETRS89-extended / LAEA Europe\",BASEGEOGCRS[\"ETRS89\",ENSEMBLE[\"European Terrestrial Reference System 1989 ensemble\", MEMBER[\"European Terrestrial Reference Frame 1989\", ID[\"EPSG\",1178]], MEMBER[\"European Terrestrial Reference Frame 1990\", ID[\"EPSG\",1179]], MEMBER[\"European Terrestrial Reference Frame 1991\", ID[\"EPSG\",1180]], MEMBER[\"European Terrestrial Reference Frame 1992\", ID[\"EPSG\",1181]], MEMBER[\"European Terrestrial Reference Frame 1993\", ID[\"EPSG\",1182]], MEMBER[\"European Terrestrial Reference Frame 1994\", ID[\"EPSG\",1183]], MEMBER[\"European Terrestrial Reference Frame 1996\", ID[\"EPSG\",1184]], MEMBER[\"European Terrestrial Reference Frame 1997\", ID[\"EPSG\",1185]], MEMBER[\"European Terrestrial Reference Frame 2000\", ID[\"EPSG\",1186]], MEMBER[\"European Terrestrial Reference Frame 2005\", ID[\"EPSG\",1204]], MEMBER[\"European Terrestrial Reference Frame 2014\", ID[\"EPSG\",1206]], MEMBER[\"European Terrestrial Reference Frame 2020\", ID[\"EPSG\",1382]], ELLIPSOID[\"GRS 1980\",6378137,298.257222101,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]],ID[\"EPSG\",7019]], ENSEMBLEACCURACY[0.1],ID[\"EPSG\",6258]],ID[\"EPSG\",4258]],CONVERSION[\"Europe Equal Area 2001\",METHOD[\"Lambert Azimuthal Equal Area\",ID[\"EPSG\",9820]],PARAMETER[\"Latitude of natural origin\",52,ANGLEUNIT[\"degree\",0.0174532925199433,ID[\"EPSG\",9102]],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",10,ANGLEUNIT[\"degree\",0.0174532925199433,ID[\"EPSG\",9102]],ID[\"EPSG\",8802]],PARAMETER[\"False easting\",4321000,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",3210000,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]],ID[\"EPSG\",8807]],ID[\"EPSG\",19986]],CS[Cartesian,2,ID[\"EPSG\",4532]],AXIS[\"Northing (Y)\",north],AXIS[\"Easting (X)\",east],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]],ID[\"EPSG\",3035]]",
+  "value": {
+    "projName": "Lambert Azimuthal Equal Area",
+    "axis": "neu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "EPSG_4258",
+    "ellps": "GRS 1980",
+    "a": 6378137,
+    "rf": 298.257222101,
+    "x0": 4321000,
+    "y0": 3210000,
+    "long0": 0.17453292519943298,
+    "lat0": 0.9075712110370515,
+    "srsCode": "ETRS89-extended / LAEA Europe",
+    "name": "ETRS89-extended / LAEA Europe",
+    "title": "EPSG:3035"
+  }
+}, {
+  "code": {"$schema":"https://proj.org/schemas/v0.7/projjson.schema.json","type":"ProjectedCRS","name":"ETRS89-extended / LAEA Europe","base_crs":{"type":"GeographicCRS","name":"ETRS89","datum_ensemble":{"name":"European Terrestrial Reference System 1989 ensemble","members":[{"name":"European Terrestrial Reference Frame 1989","id":{"authority":"EPSG","code":1178}},{"name":"European Terrestrial Reference Frame 1990","id":{"authority":"EPSG","code":1179}},{"name":"European Terrestrial Reference Frame 1991","id":{"authority":"EPSG","code":1180}},{"name":"European Terrestrial Reference Frame 1992","id":{"authority":"EPSG","code":1181}},{"name":"European Terrestrial Reference Frame 1993","id":{"authority":"EPSG","code":1182}},{"name":"European Terrestrial Reference Frame 1994","id":{"authority":"EPSG","code":1183}},{"name":"European Terrestrial Reference Frame 1996","id":{"authority":"EPSG","code":1184}},{"name":"European Terrestrial Reference Frame 1997","id":{"authority":"EPSG","code":1185}},{"name":"European Terrestrial Reference Frame 2000","id":{"authority":"EPSG","code":1186}},{"name":"European Terrestrial Reference Frame 2005","id":{"authority":"EPSG","code":1204}},{"name":"European Terrestrial Reference Frame 2014","id":{"authority":"EPSG","code":1206}},{"name":"European Terrestrial Reference Frame 2020","id":{"authority":"EPSG","code":1382}}],"ellipsoid":{"name":"GRS 1980","semi_major_axis":6378137,"inverse_flattening":298.257222101},"accuracy":"0.1","id":{"authority":"EPSG","code":6258}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Geodetic latitude","abbreviation":"Lat","direction":"north","unit":"degree"},{"name":"Geodetic longitude","abbreviation":"Lon","direction":"east","unit":"degree"}]},"id":{"authority":"EPSG","code":4258}},"conversion":{"name":"Europe Equal Area 2001","method":{"name":"Lambert Azimuthal Equal Area","id":{"authority":"EPSG","code":9820}},"parameters":[{"name":"Latitude of natural origin","value":52,"unit":"degree","id":{"authority":"EPSG","code":8801}},{"name":"Longitude of natural origin","value":10,"unit":"degree","id":{"authority":"EPSG","code":8802}},{"name":"False easting","value":4321000,"unit":"metre","id":{"authority":"EPSG","code":8806}},{"name":"False northing","value":3210000,"unit":"metre","id":{"authority":"EPSG","code":8807}}]},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Northing","abbreviation":"Y","direction":"north","unit":"metre"},{"name":"Easting","abbreviation":"X","direction":"east","unit":"metre"}]},"scope":"Statistical analysis.","area":"Europe - European Union (EU) countries and candidates. Europe - onshore and offshore: Albania; Andorra; Austria; Belgium; Bosnia and Herzegovina; Bulgaria; Croatia; Cyprus; Czechia; Denmark; Estonia; Faroe Islands; Finland; France; Germany; Gibraltar; Greece; Hungary; Iceland; Ireland; Italy; Kosovo; Latvia; Liechtenstein; Lithuania; Luxembourg; Malta; Monaco; Montenegro; Netherlands; North Macedonia; Norway including Svalbard and Jan Mayen; Poland; Portugal including Madeira and Azores; Romania; San Marino; Serbia; Slovakia; Slovenia; Spain including Canary Islands; Sweden; Switzerland; Türkiye (Turkey); United Kingdom (UK) including Channel Islands and Isle of Man; Vatican City State.","bbox":{"south_latitude":24.6,"west_longitude":-35.58,"north_latitude":84.73,"east_longitude":44.83},"id":{"authority":"EPSG","code":3035}},
+  "value": {
+    "projName": "Lambert Azimuthal Equal Area",
+    "axis": "neu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "EPSG_4258",
+    "ellps": "GRS 1980",
+    "a": 6378137,
+    "rf": 298.257222101,
+    "x0": 4321000,
+    "y0": 3210000,
+    "long0": 0.17453292519943295,
+    "lat0": 0.9075712110370514,
+    "srsCode": "ETRS89-extended / LAEA Europe",
+    "name": "ETRS89-extended / LAEA Europe",
+    "title": "EPSG:3035"
+  }
+}, {
+  "code": "PROJCS[\"ETRS89 / ETRS-LAEA\",GEOGCS[\"ETRS89\",DATUM[\"European_Terrestrial_Reference_System_1989\",SPHEROID[\"GRS 1980\",6378137,298.257222101,AUTHORITY[\"EPSG\",\"7019\"]],AUTHORITY[\"EPSG\",\"6258\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.01745329251994328,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4258\"]],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],PROJECTION[\"Lambert_Azimuthal_Equal_Area\"],PARAMETER[\"latitude_of_center\",52],PARAMETER[\"longitude_of_center\",10],PARAMETER[\"false_easting\",4321000],PARAMETER[\"false_northing\",3210000],AUTHORITY[\"EPSG\",\"3035\"],AXIS[\"X\",EAST],AXIS[\"Y\",NORTH]]",
+  "value": {
+    "type": "PROJCS",
+    "name": "ETRS89 / ETRS-LAEA",
+    "GEOGCS": {
+      "type": "GEOGCS",
+      "name": "ETRS89",
+      "DATUM": {
+        "name": "European_Terrestrial_Reference_System_1989",
+        "SPHEROID": {
+          "name": "GRS 1980",
+          "a": 6378137,
+          "rf": 298.257222101,
+          "AUTHORITY": {
+            "EPSG": "7019"
+          }
+        },
+        "AUTHORITY": {
+          "EPSG": "6258"
+        }
+      },
+      "PRIMEM": {
+        "name": "greenwich",
+        "convert": 0,
+        "AUTHORITY": {
+          "EPSG": "8901"
+        }
+      },
+      "UNIT": {
+        "name": "degree",
+        "convert": 0.01745329251994328,
+        "AUTHORITY": {
+          "EPSG": "9122"
+        }
+      },
+      "AUTHORITY": {
+        "EPSG": "4258"
+      },
+      "title": "EPSG:4258",
+      "projName": "longlat",
+      "units": "degree",
+      "to_meter": 111319.49079327348,
+      "datumCode": "european_terrestrial_reference_system_1989",
+      "ellps": "GRS 1980",
+      "a": 6378137,
+      "rf": 298.257222101,
+      "srsCode": "ETRS89"
+
+    },
+    "UNIT": {
+      "name": "metre",
+      "convert": 1,
+      "AUTHORITY": {
+        "EPSG": "9001"
+      }
+    },
+    "PROJECTION": "Lambert_Azimuthal_Equal_Area",
+    "latitude_of_center": 52,
+    "longitude_of_center": 10,
+    "false_easting": 4321000,
+    "false_northing": 3210000,
+    "AUTHORITY": {
+      "EPSG": "3035"
+    },
+    "AXIS": [
+      [
+        "X",
+        "EAST"
+      ],
+      [
+        "Y",
+        "NORTH"
+      ]
+    ],
+    "title": "EPSG:3035",
+    "projName": "Lambert_Azimuthal_Equal_Area",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "european_terrestrial_reference_system_1989",
+    "ellps": "GRS 1980",
+    "a": 6378137,
+    "rf": 298.257222101,
+    "lat0": 0.9075712110370514,
+    "longc": 0.17453292519943295,
+    "x0": 4321000,
+    "y0": 3210000,
+    "srsCode": "ETRS89 / ETRS-LAEA",
+    "long0": 0.17453292519943295
+  }
+}, {
+  "code": "GEOGCS[\"ETRS89\",DATUM[\"European Terrestrial Reference System 1989 ensemble\",SPHEROID[\"GRS 1980\",6378137,298.2572221,AUTHORITY[\"EPSG\",\"7019\"]],AUTHORITY[\"EPSG\",\"6258\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9102\"]],AXIS[\"Lat\",north],AXIS[\"Lon\",east],AUTHORITY[\"EPSG\",\"4258\"]]",
+  "value": {
+    "type": "GEOGCS",
+    "name": "ETRS89",
+    "DATUM": {
+      "name": "European Terrestrial Reference System 1989 ensemble",
+      "SPHEROID": {
+        "name": "GRS 1980",
+        "a": 6378137,
+        "rf": 298.2572221,
+        "AUTHORITY": {
+          "EPSG": "7019"
+        }
+      },
+      "AUTHORITY": {
+        "EPSG": "6258"
+      }
+    },
+    "PRIMEM": {
+      "name": "greenwich",
+      "convert": 0,
+      "AUTHORITY": {
+        "EPSG": "8901"
+      }
+    },
+    "UNIT": {
+      "name": "degree",
+      "convert": 0.0174532925199433,
+      "AUTHORITY": {
+        "EPSG": "9102"
+      }
+    },
+    "AXIS": [
+      [
+        "Lat",
+        "north"
+      ],
+      [
+        "Lon",
+        "east"
+      ]
+    ],
+    "AUTHORITY": {
+      "EPSG": "4258"
+    },
+    "title": "EPSG:4258",
+    "projName": "longlat",
+    "units": "degree",
+    "to_meter": 111319.4907932736,
+    "datumCode": "european terrestrial reference system 1989 ensemble",
+    "ellps": "GRS 1980",
+    "a": 6378137,
+    "rf": 298.2572221,
+    "axis": "neu",
+    "srsCode": "ETRS89"
+  }
+}, {
+  "strict": true,
+  "code":  "COMPD_CS[\"unknown\",PROJCS[\"NAD83 / Texas North Central\",GEOGCS[\"NAD83\",DATUM[\"North_American_Datum_1983\",SPHEROID[\"GRS 1980\",6378137,298.257222101004,AUTHORITY[\"EPSG\",\"7019\"]],AUTHORITY[\"EPSG\",\"6269\"]],PRIMEM[\"Greenwich\",0],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4269\"]],PROJECTION[\"Lambert_Conformal_Conic_2SP\"],PARAMETER[\"latitude_of_origin\",31.6666666666667],PARAMETER[\"central_meridian\",-98.5],PARAMETER[\"standard_parallel_1\",32.1333333333333],PARAMETER[\"standard_parallel_2\",33.9666666666667],PARAMETER[\"false_easting\",1968500],PARAMETER[\"false_northing\",6561666.66666667],UNIT[\"US survey foot\",0.304800609601219,AUTHORITY[\"EPSG\",\"9003\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"32138\"]],VERT_CS[\"NAVD88 height (ftUS)\",VERT_DATUM[\"North American Vertical Datum 1988\",2005,AUTHORITY[\"EPSG\",\"5103\"]],UNIT[\"US survey foot\",0.304800609601219,AUTHORITY[\"EPSG\",\"9003\"]],AXIS[\"Up\",UP],AUTHORITY[\"EPSG\",\"6360\"]]]",
+  "value": {
+    "type": "COMPD_CS",
+    "name": "unknown",
+    "PROJCS": {
+      "type": "PROJCS",
+      "name": "NAD83 / Texas North Central",
+      "GEOGCS": {
+        "type": "GEOGCS",
+        "name": "NAD83",
+        "DATUM": {
+          "name": "North_American_Datum_1983",
+          "SPHEROID": {
+            "name": "GRS 1980",
+            "a": 6378137,
+            "rf": 298.257222101004,
+            "AUTHORITY": {
+              "EPSG": "7019"
+            }
+          },
+          "AUTHORITY": {
+            "EPSG": "6269"
+          }
+        },
+        "PRIMEM": {
+          "name": "greenwich",
+          "convert": 0
+        },
+        "UNIT": {
+          "name": "degree",
+          "convert": 0.0174532925199433,
+          "AUTHORITY": {
+            "EPSG": "9122"
+          }
+        },
+        "AUTHORITY": {
+          "EPSG": "4269"
+        },
+        "title": "EPSG:4269",
+        "projName": "longlat",
+        "units": "degree",
+        "to_meter": 111319.4907932736,
+        "datumCode": "north_american_datum_1983",
+        "ellps": "GRS 1980",
+        "a": 6378137,
+        "rf": 298.257222101004,
+        "srsCode": "NAD83"
+      },
+      "PROJECTION": "Lambert_Conformal_Conic_2SP",
+      "latitude_of_origin": 31.6666666666667,
+      "central_meridian": -98.5,
+      "standard_parallel_1": 32.1333333333333,
+      "standard_parallel_2": 33.9666666666667,
+      "false_easting": 1968500,
+      "false_northing": 6561666.66666667,
+      "UNIT": {
+        "name": "us survey foot",
+        "convert": 0.304800609601219,
+        "AUTHORITY": {
+          "EPSG": "9003"
+        }
+      },
+      "AXIS": [
+        [
+          "Easting",
+          "EAST"
+        ],
+        [
+          "Northing",
+          "NORTH"
+        ]
+      ],
+      "AUTHORITY": {
+        "EPSG": "32138"
+      },
+      "title": "EPSG:32138",
+      "projName": "Lambert_Conformal_Conic_2SP",
+      "axis": "enu",
+      "units": "us survey foot",
+      "to_meter": 0.304800609601219,
+      "datumCode": "north_american_datum_1983",
+      "ellps": "GRS 1980",
+      "a": 6378137,
+      "rf": 298.257222101004,
+      "x0": 599999.9999999997,
+      "y0": 1999999.9999999998,
+      "long0": -1.7191493132144147,
+      "lat0": 0.5526875964648716,
+      "lat1": 0.5608324663075106,
+      "lat2": 0.5928301692607412,
+      "srsCode": "NAD83 / Texas North Central"
+    },
+    "VERT_CS": {
+      "name": "NAVD88 height (ftUS)",
+      "VERT_DATUM": {
+        "name": "north american vertical datum 1988",
+        "convert": 2005,
+        "AUTHORITY": {
+          "EPSG": "5103"
+        }
+      },
+      "UNIT": {
+        "name": "us survey foot",
+        "convert": 0.304800609601219,
+        "AUTHORITY": {
+          "EPSG": "9003"
+        }
+      },
+      "AXIS": [
+        [
+          "Up",
+          "UP"
+        ]
+      ],
+      "AUTHORITY": {
+        "EPSG": "6360"
+      }
+    },
+    "projName": "Lambert_Conformal_Conic_2SP",
+    "axis": "enu",
+    "units": "us survey foot",
+    "to_meter": 0.304800609601219,
+    "datumCode": "north_american_datum_1983",
+    "ellps": "GRS 1980",
+    "a": 6378137,
+    "rf": 298.257222101004,
+    "x0": 599999.9999999997,
+    "y0": 1999999.9999999998,
+    "long0": -1.7191493132144147,
+    "lat0": 0.5526875964648716,
+    "lat1": 0.5608324663075106,
+    "lat2": 0.5928301692607412
+  }
+}, {
+  "code": "GEOGCRS[\"NTF (Paris)\",DATUM[\"Nouvelle Triangulation Francaise (Paris)\",ELLIPSOID[\"Clarke 1880 (IGN)\",6378249.2,293.466021293627,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Paris\",2.5969213,ANGLEUNIT[\"grad\",0.0157079632679489]],CS[ellipsoidal,2],AXIS[\"geodetic latitude (Lat)\",north,ORDER[1],ANGLEUNIT[\"grad\",0.0157079632679489]],AXIS[\"geodetic longitude (Lon)\",east,ORDER[2],ANGLEUNIT[\"grad\",0.0157079632679489]],USAGE[SCOPE[\"Geodesy.\"],AREA[\"France - onshore - mainland and Corsica.\"],BBOX[41.31,-4.87,51.14,9.63]],ID[\"EPSG\",4807]]",
+  "value": {
+    "projName": "longlat",
+    "name": "NTF (Paris)",
+    "srsCode": "NTF (Paris)",
+    "ellps": "Clarke 1880 (IGN)",
+    "a": 6378249.2,
+    "rf": 293.466021293627,
+    "from_greenwich": 0.04079234439015411,
+    "axis": "neu",
+    "units": "grad",
+    "to_meter": 0.0157079632679489,
+    "title": "EPSG:4807",
+    "datumCode": "EPSG_4807"
+  }
+}, {
+  "code": {"$schema":"https://proj.org/schemas/v0.7/projjson.schema.json","type":"GeographicCRS","name":"NTF (Paris)","datum":{"type":"GeodeticReferenceFrame","name":"Nouvelle Triangulation Francaise (Paris)","ellipsoid":{"name":"Clarke 1880 (IGN)","semi_major_axis":6378249.2,"semi_minor_axis":6356515},"prime_meridian":{"name":"Paris","longitude":{"value":2.5969213,"unit":{"type":"AngularUnit","name":"grad","conversion_factor":0.0157079632679489}}}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Geodetic latitude","abbreviation":"Lat","direction":"north","unit":{"type":"AngularUnit","name":"grad","conversion_factor":0.0157079632679489}},{"name":"Geodetic longitude","abbreviation":"Lon","direction":"east","unit":{"type":"AngularUnit","name":"grad","conversion_factor":0.0157079632679489}}]},"scope":"Geodesy.","area":"France - onshore - mainland and Corsica.","bbox":{"south_latitude":41.31,"west_longitude":-4.87,"north_latitude":51.14,"east_longitude":9.63},"id":{"authority":"EPSG","code":4807}},
+  "value": {
+    "projName": "longlat",
+    "name": "NTF (Paris)",
+    "srsCode": "NTF (Paris)",
+    "ellps": "Clarke 1880 (IGN)",
+    "a": 6378249.2,
+    "rf": 293.4660212936269,
+    "from_greenwich": 0.04079234439015411,
+    "axis": "neu",
+    "units": "grad",
+    "to_meter": 0.0157079632679489,
+    "title": "EPSG:4807",
+    "datumCode": "EPSG_4807"
+  }
+}, {
+  "code": "PROJCRS[\"NTF (Paris) / Lambert zone II\",BASEGEOGCRS[\"NTF (Paris)\",DATUM[\"Nouvelle Triangulation Francaise (Paris)\",ELLIPSOID[\"Clarke 1880 (IGN)\",6378249.2,293.466021293627,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Paris\",2.5969213,ANGLEUNIT[\"grad\",0.0157079632679489]],ID[\"EPSG\",4807]],CONVERSION[\"Lambert zone II\",METHOD[\"Lambert Conic Conformal (1SP)\",ID[\"EPSG\",9801]],PARAMETER[\"Latitude of natural origin\",52,ANGLEUNIT[\"grad\",0.0157079632679489],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",0,ANGLEUNIT[\"grad\",0.0157079632679489],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",0.99987742,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",600000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",2200000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"easting (X)\",east,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"northing (Y)\",north,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Engineering survey, topographic mapping.\"],AREA[\"France mainland onshore between 50.5 grads and 53.5 grads North (45°27'N to 48°09'N). Also used over all onshore mainland France.\"],BBOX[42.33,-4.87,51.14,8.23]],ID[\"EPSG\",27572]]",
+  "value": {
+    "projName": "Lambert Conic Conformal (1SP)",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "EPSG_4807",
+    "ellps": "Clarke 1880 (IGN)",
+    "from_greenwich": 0.04079234439015411,
+    "a": 6378249.2,
+    "rf": 293.466021293627,
+    "k0": 0.99987742,
+    "x0": 600000,
+    "y0": 2200000,
+    "long0": 0,
+    "lat0": 0.8168140899333428,
+    "srsCode": "NTF (Paris) / Lambert zone II",
+    "name": "NTF (Paris) / Lambert zone II",
+    "title": "EPSG:27572"
+  }
+}, {
+  "code": "GEOGCRS[\"NTF (Paris)\",DATUM[\"Nouvelle Triangulation Francaise (Paris)\",ELLIPSOID[\"Clarke 1880 (IGN)\",6378249.2,293.466021293627,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Paris\",2.5969213,UNIT[\"grad\",0.0157079632679489]],CS[ellipsoidal,2],AXIS[\"geodetic latitude (Lat)\",north,ORDER[1],ANGLEUNIT[\"grad\",0.0157079632679489]],AXIS[\"geodetic longitude (Lon)\",east,ORDER[2],ANGLEUNIT[\"grad\",0.0157079632679489]]]",
+  "value": {
+    "projName": "longlat",
+    "name": "NTF (Paris)",
+    "srsCode": "NTF (Paris)",
+    "ellps": "Clarke 1880 (IGN)",
+    "a": 6378249.2,
+    "rf": 293.466021293627,
+    "from_greenwich": 0.04079234439015411,
+    "axis": "neu",
+    "units": "grad",
+    "to_meter": 0.0157079632679489
+  }
+}, {
+  "code": "GEOGCRS[\"NTF (Paris)\",DATUM[\"Nouvelle Triangulation Francaise (Paris)\",ELLIPSOID[\"Clarke 1880 (IGN)\",6378249.2,293.466021293627,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Paris\",2.5969213],CS[ellipsoidal,2],AXIS[\"geodetic latitude (Lat)\",north,ORDER[1],ANGLEUNIT[\"grad\",0.0157079632679489]],AXIS[\"geodetic longitude (Lon)\",east,ORDER[2],ANGLEUNIT[\"grad\",0.0157079632679489]],ANGLEUNIT[\"grad\",0.0157079632679489]]",
+  "value": {
+    "projName": "longlat",
+    "name": "NTF (Paris)",
+    "srsCode": "NTF (Paris)",
+    "ellps": "Clarke 1880 (IGN)",
+    "a": 6378249.2,
+    "rf": 293.466021293627,
+    "from_greenwich": 0.04079234439015411,
+    "axis": "neu",
+    "units": "grad",
+    "to_meter": 0.0157079632679489
+  }
+}, {
+  "code": "GEOGCRS[\"NTF (Paris)\",DATUM[\"Nouvelle Triangulation Francaise (Paris)\",ELLIPSOID[\"Clarke 1880 (IGN)\",6378249.2,293.466021293627,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Paris\",2.5969213,ANGLEUNIT[\"degree\",0.0157079632679489]],CS[ellipsoidal,2],AXIS[\"geodetic latitude (Lat)\",north,ORDER[1],ANGLEUNIT[\"grad\",0.0157079632679489]],AXIS[\"geodetic longitude (Lon)\",east,ORDER[2],ANGLEUNIT[\"grad\",0.0157079632679489]]]",
+  "value": {
+    "projName": "longlat",
+    "name": "NTF (Paris)",
+    "srsCode": "NTF (Paris)",
+    "ellps": "Clarke 1880 (IGN)",
+    "a": 6378249.2,
+    "rf": 293.466021293627,
+    "from_greenwich": 0.04079234439015411,
+    "axis": "neu",
+    "units": "grad",
+    "to_meter": 0.0157079632679489
+  }
+}, {
+  "code": "PROJCRS[\"WGS 84 / Antarctic Polar Stereographic\",BASEGEOGCRS[\"WGS 84\",ENSEMBLE[\"World Geodetic System 1984 ensemble\",MEMBER[\"World Geodetic System 1984 (Transit)\"],MEMBER[\"World Geodetic System 1984 (G730)\"],MEMBER[\"World Geodetic System 1984 (G873)\"],MEMBER[\"World Geodetic System 1984 (G1150)\"],MEMBER[\"World Geodetic System 1984 (G1674)\"],MEMBER[\"World Geodetic System 1984 (G1762)\"],MEMBER[\"World Geodetic System 1984 (G2139)\"],MEMBER[\"World Geodetic System 1984 (G2296)\"],ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]],ENSEMBLEACCURACY[2.0]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4326]],CONVERSION[\"Antarctic Polar Stereographic\",METHOD[\"Polar Stereographic (variant B)\",ID[\"EPSG\",9829]],PARAMETER[\"Latitude of standard parallel\",-71,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8832]],PARAMETER[\"Longitude of origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8833]],PARAMETER[\"False easting\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"(E)\",north,MERIDIAN[90,ANGLEUNIT[\"degree\",0.0174532925199433]],ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"(N)\",north,MERIDIAN[0,ANGLEUNIT[\"degree\",0.0174532925199433]],ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Antarctic Digital Database and small scale topographic mapping.\"],AREA[\"Antarctica.\"],BBOX[-90,-180,-60,180]],ID[\"EPSG\",3031]]",
+  "value": {
+    "projName": "Polar Stereographic (variant B)",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "EPSG_4326",
+    "ellps": "WGS 84",
+    "a": 6378137,
+    "rf": 298.257223563,
+    "x0": 0,
+    "y0": 0,
+    "long0": 0,
+    "lat0": -1.5707963267948966,
+    "lat_ts": -1.2391837689159741,
+    "srsCode": "WGS 84 / Antarctic Polar Stereographic",
+    "name": "WGS 84 / Antarctic Polar Stereographic",
+    "title": "EPSG:3031"
+  }
+}, {
+  "code": "PROJCS[\"WGS 84 / Antarctic Polar Stereographic\",GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.01745329251994328,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4326\"]],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],PROJECTION[\"Polar_Stereographic\"],PARAMETER[\"latitude_of_origin\",-71],PARAMETER[\"central_meridian\",0],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],AUTHORITY[\"EPSG\",\"3031\"],AXIS[\"Easting\",UNKNOWN],AXIS[\"Northing\",UNKNOWN]]",
+  "value": {
+    "type": "PROJCS",
+    "name": "WGS 84 / Antarctic Polar Stereographic",
+    "GEOGCS": {
+      "type": "GEOGCS",
+      "name": "WGS 84",
+      "DATUM": {
+        "name": "WGS_1984",
+        "SPHEROID": {
+          "name": "WGS 84",
+          "a": 6378137,
+          "rf": 298.257223563,
+          "AUTHORITY": {
+            "EPSG": "7030"
+          }
+        },
+        "AUTHORITY": {
+          "EPSG": "6326"
+        }
+      },
+      "PRIMEM": {
+        "name": "greenwich",
+        "convert": 0,
+        "AUTHORITY": {
+          "EPSG": "8901"
+        }
+      },
+      "UNIT": {
+        "name": "degree",
+        "convert": 0.01745329251994328,
+        "AUTHORITY": {
+          "EPSG": "9122"
+        }
+      },
+      "AUTHORITY": {
+        "EPSG": "4326"
+      },
+      "title": "EPSG:4326",
+      "projName": "longlat",
+      "units": "degree",
+      "to_meter": 111319.49079327348,
+      "datumCode": "wgs84",
+      "ellps": "WGS 84",
+      "a": 6378137,
+      "rf": 298.257223563,
+      "srsCode": "WGS 84"
+    },
+    "UNIT": {
+      "name": "metre",
+      "convert": 1,
+      "AUTHORITY": {
+        "EPSG": "9001"
+      }
+    },
+    "PROJECTION": "Polar_Stereographic",
+    "latitude_of_origin": -71,
+    "central_meridian": 0,
+    "scale_factor": 1,
+    "false_easting": 0,
+    "false_northing": 0,
+    "AUTHORITY": {
+      "EPSG": "3031"
+    },
+    "AXIS": [
+      [
+        "Easting",
+        "UNKNOWN"
+      ],
+      [
+        "Northing",
+        "UNKNOWN"
+      ]
+    ],
+    "title": "EPSG:3031",
+    "projName": "Polar_Stereographic",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "wgs84",
+    "ellps": "WGS 84",
+    "a": 6378137,
+    "rf": 298.257223563,
+    "k0": 1,
+    "x0": 0,
+    "y0": 0,
+    "long0": 0,
+    "lat0": -1.5707963267948966,
+    "srsCode": "WGS 84 / Antarctic Polar Stereographic",
+    "lat_ts": -1.239183768915974
+  }
+}, {
+  "code": "PROJCRS[\"CH1903 / LV03\",BASEGEOGCRS[\"CH1903\",DATUM[\"CH1903\",ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4149]],CONVERSION[\"Swiss Oblique Mercator 1903M\",METHOD[\"Hotine Oblique Mercator (variant B)\",ID[\"EPSG\",9815]],PARAMETER[\"Latitude of projection centre\",46.9524055555556,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8811]],PARAMETER[\"Longitude of projection centre\",7.43958333333333,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8812]],PARAMETER[\"Azimuth at projection centre\",90,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8813]],PARAMETER[\"Angle from Rectified to Skew Grid\",90,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8814]],PARAMETER[\"Scale factor at projection centre\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8815]],PARAMETER[\"Easting at projection centre\",600000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8816]],PARAMETER[\"Northing at projection centre\",200000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8817]]],CS[Cartesian,2],AXIS[\"easting (Y)\",east,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"northing (X)\",north,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Cadastre, engineering survey, topographic mapping (large and medium scale).\"],AREA[\"Liechtenstein; Switzerland.\"],BBOX[45.82,5.96,47.81,10.49]],ID[\"EPSG\",21781]]",
+  "value": {
+    "projName": "Hotine Oblique Mercator (variant B)",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "EPSG_4149",
+    "ellps": "Bessel 1841",
+    "a": 6377397.155,
+    "rf": 299.1528128,
+    "k0": 1,
+    "x0": 600000,
+    "y0": 200000,
+    "longc": 0.12984522414316144,
+    "long0": 0.12984522414316144,
+    "lat0": 0.8194740686761227,
+    "alpha": 1.570796326794897,
+    "rectified_grid_angle": 1.570796326794897,
+    "srsCode": "CH1903 / LV03",
+    "name": "CH1903 / LV03",
+    "title": "EPSG:21781"
+  }
+}, {
+  "code": "PROJCRS[\"CH1903 / LV03\",BASEGEOGCRS[\"CH1903\",DATUM[\"CH1903\",ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]],ID[\"EPSG\",7004]],ID[\"EPSG\",6149]],ID[\"EPSG\",4149]],CONVERSION[\"Swiss Oblique Mercator 1903M\",METHOD[\"Hotine Oblique Mercator (variant B)\",ID[\"EPSG\",9815]],PARAMETER[\"Latitude of projection centre\",46.9524055555558,ANGLEUNIT[\"degree\",0.0174532925199433,ID[\"EPSG\",9102]],ID[\"EPSG\",8811]],PARAMETER[\"Longitude of projection centre\",7.43958333333361,ANGLEUNIT[\"degree\",0.0174532925199433,ID[\"EPSG\",9102]],ID[\"EPSG\",8812]],PARAMETER[\"Azimuth at projection centre\",90,ANGLEUNIT[\"degree\",0.0174532925199433,ID[\"EPSG\",9102]],ID[\"EPSG\",8813]],PARAMETER[\"Angle from Rectified to Skew Grid\",90,ANGLEUNIT[\"degree\",0.0174532925199433,ID[\"EPSG\",9102]],ID[\"EPSG\",8814]],PARAMETER[\"Scale factor at projection centre\",1,SCALEUNIT[\"unity\",1,ID[\"EPSG\",9201]],ID[\"EPSG\",8815]],PARAMETER[\"Easting at projection centre\",600000,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]],ID[\"EPSG\",8816]],PARAMETER[\"Northing at projection centre\",200000,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]],ID[\"EPSG\",8817]],ID[\"EPSG\",19922]],CS[Cartesian,2,ID[\"EPSG\",4498]],AXIS[\"Easting (Y)\",east],AXIS[\"Northing (X)\",north],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]],ID[\"EPSG\",21781]]",
+  "value": {
+    "projName": "Hotine Oblique Mercator (variant B)",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "EPSG_4149",
+    "ellps": "Bessel 1841",
+    "a": 6377397.155,
+    "rf": 299.1528128,
+    "k0": 1,
+    "x0": 600000,
+    "y0": 200000,
+    "longc": 0.12984522414316635,
+    "long0": 0.12984522414316635,
+    "lat0": 0.8194740686761263,
+    "alpha": 1.570796326794897,
+    "rectified_grid_angle": 1.570796326794897,
+    "srsCode": "CH1903 / LV03",
+    "name": "CH1903 / LV03",
+    "title": "EPSG:21781"
+  }
+}, {
+  "code": {"$schema":"https://proj.org/schemas/v0.7/projjson.schema.json","type":"ProjectedCRS","name":"CH1903 / LV03","base_crs":{"type":"GeographicCRS","name":"CH1903","datum":{"type":"GeodeticReferenceFrame","name":"CH1903","ellipsoid":{"name":"Bessel 1841","semi_major_axis":6377397.155,"inverse_flattening":299.1528128}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Geodetic latitude","abbreviation":"Lat","direction":"north","unit":"degree"},{"name":"Geodetic longitude","abbreviation":"Lon","direction":"east","unit":"degree"}]},"id":{"authority":"EPSG","code":4149}},"conversion":{"name":"Swiss Oblique Mercator 1903M","method":{"name":"Hotine Oblique Mercator (variant B)","id":{"authority":"EPSG","code":9815}},"parameters":[{"name":"Latitude of projection centre","value":46.9524055555556,"unit":"degree","id":{"authority":"EPSG","code":8811}},{"name":"Longitude of projection centre","value":7.43958333333333,"unit":"degree","id":{"authority":"EPSG","code":8812}},{"name":"Azimuth at projection centre","value":90,"unit":"degree","id":{"authority":"EPSG","code":8813}},{"name":"Angle from Rectified to Skew Grid","value":90,"unit":"degree","id":{"authority":"EPSG","code":8814}},{"name":"Scale factor at projection centre","value":1,"unit":"unity","id":{"authority":"EPSG","code":8815}},{"name":"Easting at projection centre","value":600000,"unit":"metre","id":{"authority":"EPSG","code":8816}},{"name":"Northing at projection centre","value":200000,"unit":"metre","id":{"authority":"EPSG","code":8817}}]},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Easting","abbreviation":"Y","direction":"east","unit":"metre"},{"name":"Northing","abbreviation":"X","direction":"north","unit":"metre"}]},"scope":"Cadastre, engineering survey, topographic mapping (large and medium scale).","area":"Liechtenstein; Switzerland.","bbox":{"south_latitude":45.82,"west_longitude":5.96,"north_latitude":47.81,"east_longitude":10.49},"id":{"authority":"EPSG","code":21781}},
+  "value": {
+    "projName": "Hotine Oblique Mercator (variant B)",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "EPSG_4149",
+    "ellps": "Bessel 1841",
+    "a": 6377397.155,
+    "rf": 299.1528128,
+    "k0": 1,
+    "x0": 600000,
+    "y0": 200000,
+    "longc": 0.1298452241431614,
+    "long0": 0.1298452241431614,
+    "lat0": 0.8194740686761226,
+    "alpha": 1.5707963267948966,
+    "rectified_grid_angle": 1.5707963267948966,
+    "srsCode": "CH1903 / LV03",
+    "name": "CH1903 / LV03",
+    "title": "EPSG:21781"
+  }
+}, {
+  "code": "PROJCS[\"CH1903 / LV03\",GEOGCS[\"CH1903\",DATUM[\"CH1903\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,AUTHORITY[\"EPSG\",\"7004\"]],TOWGS84[674.4,15.1,405.3,0,0,0,0],AUTHORITY[\"EPSG\",\"6149\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4149\"]],PROJECTION[\"Hotine_Oblique_Mercator_Azimuth_Center\"],PARAMETER[\"latitude_of_center\",46.95240555555556],PARAMETER[\"longitude_of_center\",7.439583333333333],PARAMETER[\"azimuth\",90],PARAMETER[\"rectified_grid_angle\",90],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",600000],PARAMETER[\"false_northing\",200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Y\",EAST],AXIS[\"X\",NORTH],AUTHORITY[\"EPSG\",\"21781\"]]",
+  "value": {
+    "projName": "Hotine_Oblique_Mercator_Azimuth_Center",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "ch1903",
+    "datum_params": [
+      674.4, 15.1, 405.3,
+          0,    0,     0,
+          0
+    ],
+    "ellps": "Bessel 1841",
+    "a": 6377397.155,
+    "rf": 299.1528128,
+    "k0": 1,
+    "x0": 600000,
+    "y0": 200000,
+    "longc": 0.12984522414316146,
+    "long0": 0.12984522414316146,
+    "lat0": 0.8194740686761218,
+    "alpha": 1.5707963267948966,
+    "rectified_grid_angle": 1.5707963267948966,
+    "srsCode": "CH1903 / LV03",
+    "name": "CH1903 / LV03",
+    "title": "EPSG:21781"
+  }
+}, {
+  "code": "PROJCRS[\"Mount Dillon / Tobago Grid\",BASEGEOGCRS[\"Mount Dillon\",DATUM[\"Mount Dillon\",ELLIPSOID[\"Clarke 1858\",20926348,294.260676369261,LENGTHUNIT[\"Clarke's foot\",0.3047972654]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4157]],CONVERSION[\"Tobago Grid\",METHOD[\"Cassini-Soldner\",ID[\"EPSG\",9806]],PARAMETER[\"Latitude of natural origin\",11.2521786111111,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",-60.6860088888889,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"False easting\",187500,LENGTHUNIT[\"Clarke's link\",0.201166195164],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",180000,LENGTHUNIT[\"Clarke's link\",0.201166195164],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"Clarke's link\",0.201166195164]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"Clarke's link\",0.201166195164]],USAGE[SCOPE[\"Engineering survey, topographic mapping.\"],AREA[\"Trinidad and Tobago - Tobago - onshore.\"],BBOX[11.08,-60.9,11.41,-60.44]],ID[\"EPSG\",2066]]",
+  "value": {
+    "projName": "Cassini-Soldner",
+    "axis": "enu",
+    "units": "clarke's link",
+    "to_meter": 0.201166195164,
+    "datumCode": "EPSG_4157",
+    "ellps": "Clarke 1858",
+    "a": 6378293.645208759,
+    "rf": 294.260676369261,
+    "x0": 37718.66159325,
+    "y0": 36209.91512952,
+    "long0": -1.0591706650056572,
+    "lat0": 0.19638756478637134,
+    "srsCode": "Mount Dillon / Tobago Grid",
+    "name": "Mount Dillon / Tobago Grid",
+    "title": "EPSG:2066"
+  }
+}, {
+  "code": {"$schema":"https://proj.org/schemas/v0.7/projjson.schema.json","type":"ProjectedCRS","name":"Mount Dillon / Tobago Grid","base_crs":{"type":"GeographicCRS","name":"Mount Dillon","datum":{"type":"GeodeticReferenceFrame","name":"Mount Dillon","ellipsoid":{"name":"Clarke 1858","semi_major_axis":{"value":20926348,"unit":{"type":"LinearUnit","name":"Clarke's foot","conversion_factor":0.3047972654}},"semi_minor_axis":{"value":20855233,"unit":{"type":"LinearUnit","name":"Clarke's foot","conversion_factor":0.3047972654}}}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Geodetic latitude","abbreviation":"Lat","direction":"north","unit":"degree"},{"name":"Geodetic longitude","abbreviation":"Lon","direction":"east","unit":"degree"}]},"id":{"authority":"EPSG","code":4157}},"conversion":{"name":"Tobago Grid","method":{"name":"Cassini-Soldner","id":{"authority":"EPSG","code":9806}},"parameters":[{"name":"Latitude of natural origin","value":11.2521786111111,"unit":"degree","id":{"authority":"EPSG","code":8801}},{"name":"Longitude of natural origin","value":-60.6860088888889,"unit":"degree","id":{"authority":"EPSG","code":8802}},{"name":"False easting","value":187500,"unit":{"type":"LinearUnit","name":"Clarke's link","conversion_factor":0.201166195164},"id":{"authority":"EPSG","code":8806}},{"name":"False northing","value":180000,"unit":{"type":"LinearUnit","name":"Clarke's link","conversion_factor":0.201166195164},"id":{"authority":"EPSG","code":8807}}]},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Easting","abbreviation":"E","direction":"east","unit":{"type":"LinearUnit","name":"Clarke's link","conversion_factor":0.201166195164}},{"name":"Northing","abbreviation":"N","direction":"north","unit":{"type":"LinearUnit","name":"Clarke's link","conversion_factor":0.201166195164}}]},"scope":"Engineering survey, topographic mapping.","area":"Trinidad and Tobago - Tobago - onshore.","bbox":{"south_latitude":11.08,"west_longitude":-60.9,"north_latitude":11.41,"east_longitude":-60.44},"id":{"authority":"EPSG","code":2066}},
+  "value": {
+    "projName": "Cassini-Soldner",
+    "axis": "enu",
+    "units": "clarke's link",
+    "to_meter": 0.201166195164,
+    "datumCode": "EPSG_4157",
+    "ellps": "Clarke 1858",
+    "a": 6378293.645208759,
+    "rf": 294.26067636926064,
+    "x0": 37718.66159325,
+    "y0": 36209.91512952,
+    "long0": -1.059170665005657,
+    "lat0": 0.19638756478637132,
+    "srsCode": "Mount Dillon / Tobago Grid",
+    "name": "Mount Dillon / Tobago Grid",
+    "title": "EPSG:2066"
+  }
+}, {
+  "code": "PROJCS[\"WGS_1984_ARC_System_Zone_01\",GEOGCS[\"GCS_WGS_1984\",DATUM[\"D_WGS_1984\",SPHEROID[\"WGS_1984\",6378137.0,298.257223563]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"False_Easting\",0.0],PARAMETER[\"False_Northing\",0.0],PARAMETER[\"Central_Meridian\",0.0],PARAMETER[\"Standard_Parallel_1\",22.94791772],UNIT[\"Meter\",1.0]]",
+  "value": {
+    "projName": "Equidistant_Cylindrical",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "wgs84",
+    "ellps": "WGS84",
+    "a": 6378137,
+    "rf": 298.257223563,
+    "x0": 0,
+    "y0": 0,
+    "long0": 0,
+    "lat_ts": 0.40051672069075017,
+    "srsCode": "WGS_1984_ARC_System_Zone_01",
+    "name": "WGS_1984_ARC_System_Zone_01"
+  }
+}, {
+  "code": "PROJCS[\"unknown\",GEOGCS[\"unknown\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]]],PROJECTION[\"Equirectangular\"],PARAMETER[\"standard_parallel_1\",30],PARAMETER[\"latitude_of_center\",10],PARAMETER[\"central_meridian\",15],PARAMETER[\"false_easting\",1000],PARAMETER[\"false_northing\",2000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH]]",
+  "value": {
+    "projName": "Equirectangular",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "wgs84",
+    "ellps": "WGS 84",
+    "a": 6378137,
+    "rf": 298.257223563,
+    "x0": 1000,
+    "y0": 2000,
+    "long0": 0.2617993877991494,
+    "lat0": 0.17453292519943295,
+    "lat_ts": 0.5235987755982988,
+    "srsCode": "unknown",
+    "name": "unknown"
+  }
+}, {
+  "code": "PROJCS[\"Mount Dillon / Tobago Grid\",GEOGCS[\"Mount Dillon\",DATUM[\"Mount_Dillon\",SPHEROID[\"Clarke 1858\",6378293.645208759,294.2606763692654,AUTHORITY[\"EPSG\",\"7007\"]],AUTHORITY[\"EPSG\",\"6157\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.01745329251994328,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4157\"]],UNIT[\"Clarke's link\",0.201166195164,AUTHORITY[\"EPSG\",\"9039\"]],PROJECTION[\"Cassini_Soldner\"],PARAMETER[\"latitude_of_origin\",11.25217861111111],PARAMETER[\"central_meridian\",-60.68600888888889],PARAMETER[\"false_easting\",187500],PARAMETER[\"false_northing\",180000],AUTHORITY[\"EPSG\",\"2066\"],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH]]",
+  "value": {
+    "projName": "Cassini_Soldner",
+    "axis": "enu",
+    "units": "clarke's link",
+    "to_meter": 0.201166195164,
+    "datumCode": "mount_dillon",
+    "ellps": "Clarke 1858",
+    "a": 6378293.645208759,
+    "rf": 294.2606763692654,
+    "x0": 37718.66159325,
+    "y0": 36209.91512952,
+    "long0": -1.059170665005657,
+    "lat0": 0.19638756478637148,
+    "srsCode": "Mount Dillon / Tobago Grid",
+    "name": "Mount Dillon / Tobago Grid",
+    "title": "EPSG:2066"
+  }
+}, {
+  "code": {"$schema":"https://proj.org/schemas/v0.7/projjson.schema.json","type":"ProjectedCRS","name":"World Equidistant Cylindrical (Sphere)","base_crs":{"type":"GeographicCRS","name":"Unspecified datum based upon the GRS 1980 Authalic Sphere","datum":{"type":"GeodeticReferenceFrame","name":"Not specified (based on GRS 1980 Authalic Sphere)","ellipsoid":{"name":"GRS 1980 Authalic Sphere","radius":6371007}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Geodetic latitude","abbreviation":"Lat","direction":"north","unit":"degree"},{"name":"Geodetic longitude","abbreviation":"Lon","direction":"east","unit":"degree"}]},"id":{"authority":"EPSG","code":4047}},"conversion":{"name":"World Equidistant Cylindrical (Sphere)","method":{"name":"Equidistant Cylindrical (Spherical)","id":{"authority":"EPSG","code":1029}},"parameters":[{"name":"Latitude of 1st standard parallel","value":0,"unit":"degree","id":{"authority":"EPSG","code":8823}},{"name":"Longitude of natural origin","value":0,"unit":"degree","id":{"authority":"EPSG","code":8802}},{"name":"False easting","value":0,"unit":"metre","id":{"authority":"EPSG","code":8806}},{"name":"False northing","value":0,"unit":"metre","id":{"authority":"EPSG","code":8807}}]},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Easting","abbreviation":"X","direction":"east","unit":"metre"},{"name":"Northing","abbreviation":"Y","direction":"north","unit":"metre"}]},"scope":"Web mapping and visualisation.","area":"World.","bbox":{"south_latitude":-90,"west_longitude":-180,"north_latitude":90,"east_longitude":180},"id":{"authority":"EPSG","code":4088}},
+  "value": {
+    "projName": "Equidistant Cylindrical (Spherical)",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "EPSG_4047",
+    "ellps": "GRS 1980 Authalic Sphere",
+    "a": 6371007,
+    "rf": 0,
+    "x0": 0,
+    "y0": 0,
+    "long0": 0,
+    "lat_ts": 0,
+    "srsCode": "World Equidistant Cylindrical (Sphere)",
+    "name": "World Equidistant Cylindrical (Sphere)",
+    "title": "EPSG:4088"
+  }
+},
+{
+  "code": "PROJCS[\"World Equidistant Cylindrical (Sphere)\",GEOGCS[\"Unspecified datum based upon the GRS 1980 Authalic Sphere\",DATUM[\"D_\",SPHEROID[\"GRS_1980_Authalic_Sphere\",6371007,0]],PRIMEM[\"Greenwich\",0],UNIT[\"Degree\",0.017453292519943295]],PROJECTION[\"Equidistant_Cylindrical\"],PARAMETER[\"central_meridian\",0],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"Meter\",1]]",
+  "value": {
+    "projName": "Equidistant_Cylindrical",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "",
+    "ellps": "GRS80_Authalic_Sphere",
+    "a": 6371007,
+    "rf": 0,
+    "x0": 0,
+    "y0": 0,
+    "long0": 0,
+    "srsCode": "World Equidistant Cylindrical (Sphere)",
+    "name": "World Equidistant Cylindrical (Sphere)"
+  }
+}, {
+  "code": "PROJCRS[\"S-JTSK (Ferro) / Krovak\",BASEGEOGCRS[\"S-JTSK (Ferro)\",DATUM[\"System of the Unified Trigonometrical Cadastral Network (Ferro)\",ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Ferro\",-17.6666666666667,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4818]],CONVERSION[\"Krovak\",METHOD[\"Krovak\",ID[\"EPSG\",9819]],PARAMETER[\"Latitude of projection centre\",49.5,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8811]],PARAMETER[\"Longitude of origin\",42.5,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8833]],PARAMETER[\"Co-latitude of cone axis\",30.2881397527778,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",1036]],PARAMETER[\"Latitude of pseudo standard parallel\",78.5,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8818]],PARAMETER[\"Scale factor on pseudo standard parallel\",0.9999,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8819]],PARAMETER[\"False easting\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"southing (X)\",south,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"westing (Y)\",west,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Cadastre in Czechia.\"],AREA[\"Czechia; Slovakia.\"],BBOX[47.73,12.09,51.06,22.56]],ID[\"EPSG\",2065]]",
+  "value": {
+    "projName": "Krovak",
+    "axis": "swu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "EPSG_4818",
+    "ellps": "Bessel 1841",
+    "from_greenwich": -0.30834150118566545,
+    "a": 6377397.155,
+    "rf": 299.1528128,
+    "k0": 0.9999,
+    "x0": 0,
+    "y0": 0,
+    "long0": 0.7417649320975902,
+    "lat0": 0.8639379797371933,
+    "srsCode": "S-JTSK (Ferro) / Krovak",
+    "name": "S-JTSK (Ferro) / Krovak",
+    "title": "EPSG:2065"
+  }
+}, {
+  "code": "PROJCRS[\"S-JTSK (Ferro) / Krovak\",BASEGEODCRS[\"S-JTSK (Ferro)\",DATUM[\"System of the Unified Trigonometrical Cadastral Network (Ferro)\",ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Ferro\",-17.6666666666667,ANGLEUNIT[\"degree\",0.0174532925199433]]],CONVERSION[\"Krovak\",METHOD[\"Krovak\",ID[\"EPSG\",9819]],PARAMETER[\"Latitude of projection centre\",49.5,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8811]],PARAMETER[\"Longitude of origin\",42.5,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8833]],PARAMETER[\"Co-latitude of cone axis\",30.2881397527778,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",1036]],PARAMETER[\"Latitude of pseudo standard parallel\",78.5,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8818]],PARAMETER[\"Scale factor on pseudo standard parallel\",0.9999,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8819]],PARAMETER[\"False easting\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"southing (X)\",south,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"westing (Y)\",west,ORDER[2],LENGTHUNIT[\"metre\",1]],SCOPE[\"Cadastre in Czechia.\"],AREA[\"Czechia; Slovakia.\"],BBOX[47.73,12.09,51.06,22.56],ID[\"EPSG\",2065]]",
+  "value": {
+    "projName": "Krovak",
+    "axis": "swu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "S-JTSK (Ferro)",
+    "ellps": "Bessel 1841",
+    "from_greenwich": -0.30834150118566545,
+    "a": 6377397.155,
+    "rf": 299.1528128,
+    "k0": 0.9999,
+    "x0": 0,
+    "y0": 0,
+    "long0": 0.7417649320975902,
+    "lat0": 0.8639379797371933,
+    "srsCode": "S-JTSK (Ferro) / Krovak",
+    "name": "S-JTSK (Ferro) / Krovak",
+    "title": "EPSG:2065"
+  }
+}, {
+  "code": "PROJCRS[\"Amersfoort / RD New\",BASEGEODCRS[\"Amersfoort\",DATUM[\"Amersfoort\",ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]]],CONVERSION[\"RD New\",METHOD[\"Oblique Stereographic\",ID[\"EPSG\",9809]],PARAMETER[\"Latitude of natural origin\",52.1561605555556,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",5.38763888888889,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",0.9999079,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",155000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",463000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"easting (X)\",east,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"northing (Y)\",north,ORDER[2],LENGTHUNIT[\"metre\",1]],SCOPE[\"Engineering survey, topographic mapping.\"],AREA[\"Netherlands - onshore, including Waddenzee, Dutch Wadden Islands and 12-mile offshore coastal zone.\"],BBOX[50.75,3.2,53.7,7.22],ID[\"EPSG\",28992]]",
+  "value": {
+    "projName": "Oblique Stereographic",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "Amersfoort",
+    "ellps": "Bessel 1841",
+    "a": 6377397.155,
+    "rf": 299.1528128,
+    "k0": 0.9999079,
+    "x0": 155000,
+    "y0": 463000,
+    "long0": 0.0940320375196001,
+    "lat0": 0.9102967268932403,
+    "srsCode": "Amersfoort / RD New",
+    "name": "Amersfoort / RD New",
+    "title": "EPSG:28992"
+  }
+}, {
+  "code": "PROJCS[\"GDM2000 / Peninsula RSO\", GEOGCS[\"GDM2000\", DATUM[\"Geodetic_Datum_of_Malaysia_2000\", SPHEROID[\"GRS 1980\",6378137,298.257222101, AUTHORITY[\"EPSG\",\"7019\"]], AUTHORITY[\"EPSG\",\"6742\"]], PRIMEM[\"Greenwich\",0, AUTHORITY[\"EPSG\",\"8901\"]], UNIT[\"degree\",0.0174532925199433, AUTHORITY[\"EPSG\",\"9122\"]], AUTHORITY[\"EPSG\",\"4742\"]], PROJECTION[\"Hotine_Oblique_Mercator\"], PARAMETER[\"latitude_of_center\",4], PARAMETER[\"longitude_of_center\",102.25], PARAMETER[\"azimuth\",323.0257964666666], PARAMETER[\"rectified_grid_angle\",323.1301023611111], PARAMETER[\"scale_factor\",0.99984], PARAMETER[\"false_easting\",804671], PARAMETER[\"false_northing\",0], UNIT[\"metre\",1, AUTHORITY[\"EPSG\",\"9001\"]], AXIS[\"Easting\",EAST], AXIS[\"Northing\",NORTH], AUTHORITY[\"EPSG\",\"3375\"]]",
+  "value": {
+    "projName": "Hotine_Oblique_Mercator",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "geodetic_datum_of_malaysia_2000",
+    "ellps": "GRS 1980",
+    "a": 6378137,
+    "rf": 298.257222101,
+    "k0": 0.99984,
+    "x0": 804671,
+    "y0": 0,
+    "longc": 1.784599160164202,
+    "long0": 1.784599160164202,
+    "lat0": 0.06981317007977318,
+    "alpha": 5.637863717220397,
+    "rectified_grid_angle": 5.639684198507691,
+    "srsCode": "GDM2000 / Peninsula RSO",
+    "name": "GDM2000 / Peninsula RSO",
+    "title": "EPSG:3375"
+  }
+}, {
+  "code": {
+    "$schema": "https://proj.org/schemas/v0.7/projjson.schema.json",
+    "type": "ProjectedCRS",
+    "name": "GDM2000 / Peninsula RSO",
+    "base_crs": {
+      "type": "GeographicCRS",
+      "name": "GDM2000",
+      "datum": {
+        "type": "GeodeticReferenceFrame",
+        "name": "Geodetic Datum of Malaysia 2000",
+        "ellipsoid": {
+          "name": "GRS 1980",
+          "semi_major_axis": 6378137,
+          "inverse_flattening": 298.257222101
+        }
+      },
+      "coordinate_system": {
+        "subtype": "ellipsoidal",
+        "axis": [
+          {
+            "name": "Geodetic latitude",
+            "abbreviation": "Lat",
+            "direction": "north",
+            "unit": "degree"
+          },
+          {
+            "name": "Geodetic longitude",
+            "abbreviation": "Lon",
+            "direction": "east",
+            "unit": "degree"
+          }
+        ]
+      },
+      "id": {
+        "authority": "EPSG",
+        "code": 4742
+      }
+    },
+    "conversion": {
+      "name": "Peninsular RSO",
+      "method": {
+        "name": "Hotine Oblique Mercator (variant A)",
+        "id": {
+          "authority": "EPSG",
+          "code": 9812
+        }
+      },
+      "parameters": [
+        {
+          "name": "Latitude of projection centre",
+          "value": 4,
+          "unit": "degree",
+          "id": {
+            "authority": "EPSG",
+            "code": 8811
+          }
+        },
+        {
+          "name": "Longitude of projection centre",
+          "value": 102.25,
+          "unit": "degree",
+          "id": {
+            "authority": "EPSG",
+            "code": 8812
+          }
+        },
+        {
+          "name": "Azimuth at projection centre",
+          "value": 323.025796466667,
+          "unit": "degree",
+          "id": {
+            "authority": "EPSG",
+            "code": 8813
+          }
+        },
+        {
+          "name": "Angle from Rectified to Skew Grid",
+          "value": 323.130102361111,
+          "unit": "degree",
+          "id": {
+            "authority": "EPSG",
+            "code": 8814
+          }
+        },
+        {
+          "name": "Scale factor at projection centre",
+          "value": 0.99984,
+          "unit": "unity",
+          "id": {
+            "authority": "EPSG",
+            "code": 8815
+          }
+        },
+        {
+          "name": "False easting",
+          "value": 804671,
+          "unit": "metre",
+          "id": {
+            "authority": "EPSG",
+            "code": 8806
+          }
+        },
+        {
+          "name": "False northing",
+          "value": 0,
+          "unit": "metre",
+          "id": {
+            "authority": "EPSG",
+            "code": 8807
+          }
+        }
+      ]
+    },
+    "coordinate_system": {
+      "subtype": "Cartesian",
+      "axis": [
+        {
+          "name": "Easting",
+          "abbreviation": "E",
+          "direction": "east",
+          "unit": "metre"
+        },
+        {
+          "name": "Northing",
+          "abbreviation": "N",
+          "direction": "north",
+          "unit": "metre"
+        }
+      ]
+    },
+    "scope": "Engineering survey, topographic mapping.",
+    "area": "Malaysia - West Malaysia onshore and offshore.",
+    "bbox": {
+      "south_latitude": 1.13,
+      "west_longitude": 98.02,
+      "north_latitude": 7.81,
+      "east_longitude": 105.82
+    },
+    "id": {
+      "authority": "EPSG",
+      "code": 3375
+    }
+  },
+  "value": {
+    "projName": "Hotine Oblique Mercator (variant A)",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "EPSG_4742",
+    "ellps": "GRS 1980",
+    "a": 6378137,
+    "rf": 298.257222101,
+    "k0": 0.99984,
+    "x0": 804671,
+    "y0": 0,
+    "longc": 1.784599160164202,
+    "long0": 1.784599160164202,
+    "lat0": 0.06981317007977318,
+    "alpha": 5.637863717220403,
+    "rectified_grid_angle": 5.63968419850769,
+    "srsCode": "GDM2000 / Peninsula RSO",
+    "name": "GDM2000 / Peninsula RSO",
+    "title": "EPSG:3375"
+  }
+}, {
+  "code": "PROJCS[\"unknown\",GEOGCS[\"unknown\",DATUM[\"Unknown based on Bessel 1841 ellipsoid\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128],TOWGS84[601.705,84.263,485.227,-4.7354,-1.3145,-5.393,-2.3887]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]]],PROJECTION[\"Transverse_Mercator\"],PARAMETER[\"latitude_of_origin\",0],PARAMETER[\"central_meridian\",16.3333333333333],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",750000],PARAMETER[\"false_northing\",-5000000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH]]",
+  "value": {
+    "projName": "Transverse_Mercator",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "unknown based on bessel 1841 ellipsoid",
+    "datum_params": [
+      601.705,
+      84.263,
+      485.227,
+      -4.7354,
+      -1.3145,
+      -5.393,
+      -2.3887
+    ],
+    "ellps": "Bessel 1841",
+    "a": 6377397.155,
+    "rf": 299.1528128,
+    "k0": 1,
+    "x0": 750000,
+    "y0": -5000000,
+    "long0": 0.2850704444924066,
+    "lat0": 0,
+    "srsCode": "unknown",
+    "name": "unknown"
+  }
+}, {
+  "code": "BOUNDCRS[ SOURCECRS[ PROJCRS[\"unknown\", BASEGEOGCRS[\"unknown\", DATUM[\"Unknown based on Bessel 1841 ellipsoid\", ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128, LENGTHUNIT[\"metre\",1, ID[\"EPSG\",9001]]]], PRIMEM[\"Greenwich\",0, ANGLEUNIT[\"degree\",0.0174532925199433], ID[\"EPSG\",8901]]], CONVERSION[\"unknown\", METHOD[\"Transverse Mercator\", ID[\"EPSG\",9807]], PARAMETER[\"Latitude of natural origin\",0, ANGLEUNIT[\"degree\",0.0174532925199433], ID[\"EPSG\",8801]], PARAMETER[\"Longitude of natural origin\",16.3333333333333, ANGLEUNIT[\"degree\",0.0174532925199433], ID[\"EPSG\",8802]], PARAMETER[\"Scale factor at natural origin\",1, SCALEUNIT[\"unity\",1], ID[\"EPSG\",8805]], PARAMETER[\"False easting\",750000, LENGTHUNIT[\"metre\",1], ID[\"EPSG\",8806]], PARAMETER[\"False northing\",-5000000, LENGTHUNIT[\"metre\",1], ID[\"EPSG\",8807]]], CS[Cartesian,2], AXIS[\"(E)\",east, ORDER[1], LENGTHUNIT[\"metre\",1, ID[\"EPSG\",9001]]], AXIS[\"(N)\",north, ORDER[2], LENGTHUNIT[\"metre\",1, ID[\"EPSG\",9001]]]]], TARGETCRS[ GEOGCRS[\"WGS 84\", DATUM[\"World Geodetic System 1984\", ELLIPSOID[\"WGS 84\",6378137,298.257223563, LENGTHUNIT[\"metre\",1]]], PRIMEM[\"Greenwich\",0, ANGLEUNIT[\"degree\",0.0174532925199433]], CS[ellipsoidal,2], AXIS[\"latitude\",north, ORDER[1], ANGLEUNIT[\"degree\",0.0174532925199433]], AXIS[\"longitude\",east, ORDER[2], ANGLEUNIT[\"degree\",0.0174532925199433]], ID[\"EPSG\",4326]]], ABRIDGEDTRANSFORMATION[\"Transformation from unknown to WGS84\", METHOD[\"Position Vector transformation (geog2D domain)\", ID[\"EPSG\",9606]], PARAMETER[\"X-axis translation\",601.705, ID[\"EPSG\",8605]], PARAMETER[\"Y-axis translation\",84.263, ID[\"EPSG\",8606]], PARAMETER[\"Z-axis translation\",485.227, ID[\"EPSG\",8607]], PARAMETER[\"X-axis rotation\",-4.7354, ID[\"EPSG\",8608]], PARAMETER[\"Y-axis rotation\",-1.3145, ID[\"EPSG\",8609]], PARAMETER[\"Z-axis rotation\",-5.393, ID[\"EPSG\",8610]], PARAMETER[\"Scale difference\",0.9999976113, ID[\"EPSG\",8611]]]]",
+  "value": {
+    "projName": "Transverse Mercator",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "unknown",
+    "datum_params": [601.705, 84.263, 485.227, -4.7354, -1.3145, -5.393, -2.3887],
+    "ellps": "Bessel 1841",
+    "a": 6377397.155,
+    "rf": 299.1528128,
+    "k0": 1,
+    "x0": 750000,
+    "y0": -5000000,
+    "long0": 0.28507044449240665,
+    "lat0": 0,
+    "srsCode": "unknown",
+    "name": "unknown"
+  }
+}, {
+  "code": {
+    "$schema": "https://proj.org/schemas/v0.2/projjson.schema.json",
+    "type": "BoundCRS",
+    "source_crs": {
+      "type": "ProjectedCRS",
+      "name": "unknown",
+      "base_crs": {
+        "name": "unknown",
+        "datum": {
+          "type": "GeodeticReferenceFrame",
+          "name": "Unknown based on Bessel 1841 ellipsoid",
+          "ellipsoid": {
+            "name": "Bessel 1841",
+            "semi_major_axis": 6377397.155,
+            "inverse_flattening": 299.1528128
+          }
+        },
+        "coordinate_system": {
+          "subtype": "ellipsoidal",
+          "axis": [
+            {
+              "name": "Longitude",
+              "abbreviation": "lon",
+              "direction": "east",
+              "unit": "degree"
+            },
+            {
+              "name": "Latitude",
+              "abbreviation": "lat",
+              "direction": "north",
+              "unit": "degree"
+            }
+          ]
+        }
+      },
+      "conversion": {
+        "name": "unknown",
+        "method": {
+          "name": "Transverse Mercator",
+          "id": {
+            "authority": "EPSG",
+            "code": 9807
+          }
+        },
+        "parameters": [
+          {
+            "name": "Latitude of natural origin",
+            "value": 0,
+            "unit": "degree",
+            "id": {
+              "authority": "EPSG",
+              "code": 8801
+            }
+          },
+          {
+            "name": "Longitude of natural origin",
+            "value": 16.3333333333333,
+            "unit": "degree",
+            "id": {
+              "authority": "EPSG",
+              "code": 8802
+            }
+          },
+          {
+            "name": "Scale factor at natural origin",
+            "value": 1,
+            "unit": "unity",
+            "id": {
+              "authority": "EPSG",
+              "code": 8805
+            }
+          },
+          {
+            "name": "False easting",
+            "value": 750000,
+            "unit": "metre",
+            "id": {
+              "authority": "EPSG",
+              "code": 8806
+            }
+          },
+          {
+            "name": "False northing",
+            "value": -5000000,
+            "unit": "metre",
+            "id": {
+              "authority": "EPSG",
+              "code": 8807
+            }
+          }
+        ]
+      },
+      "coordinate_system": {
+        "subtype": "Cartesian",
+        "axis": [
+          {
+            "name": "Easting",
+            "abbreviation": "E",
+            "direction": "east",
+            "unit": "metre"
+          },
+          {
+            "name": "Northing",
+            "abbreviation": "N",
+            "direction": "north",
+            "unit": "metre"
+          }
+        ]
+      }
+    },
+    "target_crs": {
+      "type": "GeographicCRS",
+      "name": "WGS 84",
+      "datum": {
+        "type": "GeodeticReferenceFrame",
+        "name": "World Geodetic System 1984",
+        "ellipsoid": {
+          "name": "WGS 84",
+          "semi_major_axis": 6378137,
+          "inverse_flattening": 298.257223563
+        }
+      },
+      "coordinate_system": {
+        "subtype": "ellipsoidal",
+        "axis": [
+          {
+            "name": "Latitude",
+            "abbreviation": "lat",
+            "direction": "north",
+            "unit": "degree"
+          },
+          {
+            "name": "Longitude",
+            "abbreviation": "lon",
+            "direction": "east",
+            "unit": "degree"
+          }
+        ]
+      },
+      "id": {
+        "authority": "EPSG",
+        "code": 4326
+      }
+    },
+    "transformation": {
+      "name": "Transformation from unknown to WGS84",
+      "method": {
+        "name": "Position Vector transformation (geog2D domain)",
+        "id": {
+          "authority": "EPSG",
+          "code": 9606
+        }
+      },
+      "parameters": [
+        {
+          "name": "X-axis translation",
+          "value": 601.705,
+          "unit": "metre",
+          "id": {
+            "authority": "EPSG",
+            "code": 8605
+          }
+        },
+        {
+          "name": "Y-axis translation",
+          "value": 84.263,
+          "unit": "metre",
+          "id": {
+            "authority": "EPSG",
+            "code": 8606
+          }
+        },
+        {
+          "name": "Z-axis translation",
+          "value": 485.227,
+          "unit": "metre",
+          "id": {
+            "authority": "EPSG",
+            "code": 8607
+          }
+        },
+        {
+          "name": "X-axis rotation",
+          "value": -4.7354,
+          "unit": {
+            "type": "AngularUnit",
+            "name": "arc-second",
+            "conversion_factor": 4.84813681109536e-06
+          },
+          "id": {
+            "authority": "EPSG",
+            "code": 8608
+          }
+        },
+        {
+          "name": "Y-axis rotation",
+          "value": -1.3145,
+          "unit": {
+            "type": "AngularUnit",
+            "name": "arc-second",
+            "conversion_factor": 4.84813681109536e-06
+          },
+          "id": {
+            "authority": "EPSG",
+            "code": 8609
+          }
+        },
+        {
+          "name": "Z-axis rotation",
+          "value": -5.393,
+          "unit": {
+            "type": "AngularUnit",
+            "name": "arc-second",
+            "conversion_factor": 4.84813681109536e-06
+          },
+          "id": {
+            "authority": "EPSG",
+            "code": 8610
+          }
+        },
+        {
+          "name": "Scale difference",
+          "value": -2.3887,
+          "unit": {
+            "type": "ScaleUnit",
+            "name": "parts per million",
+            "conversion_factor": 1e-06
+          },
+          "id": {
+            "authority": "EPSG",
+            "code": 8611
+          }
+        }
+      ]
+    }
+  },
+  "value": {
+    "projName": "Transverse Mercator",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "unknown",
+    "datum_params": [601.705, 84.263, 485.227, -4.7354, -1.3145, -5.393, -2.3887],
+    "ellps": "Bessel 1841",
+    "a": 6377397.155,
+    "rf": 299.1528128,
+    "k0": 1,
+    "x0": 750000,
+    "y0": -5000000,
+    "long0": 0.2850704444924066,
+    "lat0": 0,
+    "srsCode": "unknown",
+    "name": "unknown"
+  }
+}, {
+  "code": "PROJCRS[\"MAGNA-SIRGAS / Bogota urban grid\",BASEGEOGCRS[\"MAGNA-SIRGAS\",DATUM[\"Marco Geocentrico Nacional de Referencia\",ELLIPSOID[\"GRS 1980\",6378137,298.257222101,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4686]],CONVERSION[\"Bogota urban grid\",METHOD[\"Colombia Urban\",ID[\"EPSG\",1052]],PARAMETER[\"Latitude of natural origin\",4.68048611111111,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",-74.1465916666667,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"False easting\",92334.879,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",109320.965,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]],PARAMETER[\"Projection plane origin height\",2550,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",1039]]],CS[Cartesian,2],AXIS[\"northing (N)\",north,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"easting (E)\",east,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Cadastre, engineering survey, topographic mapping (large scale).\"],AREA[\"Colombia - Bogota DC city.\"],BBOX[4.45,-74.27,4.85,-73.98]],ID[\"EPSG\",6247]]",
+  "value": {
+    "projName": "Colombia Urban",
+    "axis": "neu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "EPSG_4686",
+    "ellps": "GRS 1980",
+    "a": 6378137,
+    "rf": 298.257222101,
+    "x0": 92334.879,
+    "y0": 109320.965,
+    "h": 2550,
+    "long0": -1.294102153715124,
+    "lat0": 0.08168989323275404,
+    "srsCode": "MAGNA-SIRGAS / Bogota urban grid",
+    "name": "MAGNA-SIRGAS / Bogota urban grid",
+    "title": "EPSG:6247"
+  }
+}, {
+  "code": "PROJCS[\"MAGNA_Bogota_DC_2005_Foot\",GEOGCS[\"GCS_MAGNA\",DATUM[\"D_MAGNA\",SPHEROID[\"GRS_1980\",6378137.0,298.257222101]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"IGAC_Plano_Cartesiano\"],PARAMETER[\"False_Easting\",302935.95472440944],PARAMETER[\"False_Northing\",358664.5833333333],PARAMETER[\"Longitude_Of_Center\",-74.1465916666667],PARAMETER[\"Latitude_Of_Center\",4.68048611111111],PARAMETER[\"Height\",8366.141732283464],UNIT[\"Foot\",0.3048]]",
+  "value": {
+    "projName": "IGAC_Plano_Cartesiano",
+    "units": "foot",
+    "to_meter": 0.3048,
+    "datumCode": "magna",
+    "ellps": "GRS80",
+    "a": 6378137,
+    "rf": 298.257222101,
+    "x0": 92334.879,
+    "y0": 109320.965,
+    "h": 2550,
+    "longc": -1.2941021537151236,
+    "long0": -1.2941021537151236,
+    "lat0": 0.08168989323275401,
+    "srsCode": "MAGNA_Bogota_DC_2005_Foot",
+    "name": "MAGNA_Bogota_DC_2005_Foot"
+  }
+}, {
+  "code": "PROJCRS[\"unknown\",BASEGEOGCRS[\"unknown\",DATUM[\"Unknown based on WGS 84 ellipsoid\",ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",7030]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8901]]],CONVERSION[\"unknown\",METHOD[\"Geostationary Satellite (Sweep Y)\"],PARAMETER[\"Longitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Satellite Height\",35785831,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],PARAMETER[\"False easting\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]]",
+  "value": {
+    "projName": "Geostationary Satellite (Sweep Y)",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "unknown",
+    "ellps": "WGS 84",
+    "a": 6378137,
+    "rf": 298.257223563,
+    "x0": 0,
+    "y0": 0,
+    "h": 35785831,
+    "long0": 0,
+    "srsCode": "unknown",
+    "name": "unknown"
+  }
+}, {
+  "code": "PROJCRS[\"unknown\",BASEGEOGCRS[\"unknown\",DATUM[\"Unknown based on WGS 84 ellipsoid\",ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",7030]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8901]]],CONVERSION[\"unknown\",METHOD[\"Vertical Perspective\",ID[\"EPSG\",9838]],PARAMETER[\"Latitude of topocentric origin\",10,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8834]],PARAMETER[\"Longitude of topocentric origin\",20,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8835]],PARAMETER[\"Ellipsoidal height of topocentric origin\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8836]],PARAMETER[\"Viewpoint height\",35785831,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8840]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]]",
+  "value": {
+    "projName": "Vertical Perspective",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "unknown",
+    "ellps": "WGS 84",
+    "a": 6378137,
+    "rf": 298.257223563,
+    "h": 35785831,
+    "srsCode": "unknown",
+    "name": "unknown"
+  }
+}, {
+  "code": "BOUNDCRS[ SOURCECRS[ PROJCRS[\"unknown\", BASEGEOGCRS[\"unknown\", DATUM[\"Unknown based on Bessel 1841 ellipsoid\", ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128, LENGTHUNIT[\"metre\",1, ID[\"EPSG\",9001]]]], PRIMEM[\"Greenwich\",0, ANGLEUNIT[\"degree\",0.0174532925199433], ID[\"EPSG\",8901]]], CONVERSION[\"unknown\", METHOD[\"Lambert Conic Conformal (2SP)\", ID[\"EPSG\",9802]], PARAMETER[\"Latitude of false origin\",47.5, ANGLEUNIT[\"degree\",0.0174532925199433], ID[\"EPSG\",8821]], PARAMETER[\"Longitude of false origin\",13.3333333333333, ANGLEUNIT[\"degree\",0.0174532925199433], ID[\"EPSG\",8822]], PARAMETER[\"Latitude of 1st standard parallel\",49, ANGLEUNIT[\"degree\",0.0174532925199433], ID[\"EPSG\",8823]], PARAMETER[\"Latitude of 2nd standard parallel\",46, ANGLEUNIT[\"degree\",0.0174532925199433], ID[\"EPSG\",8824]], PARAMETER[\"Easting at false origin\",400000, LENGTHUNIT[\"metre\",1], ID[\"EPSG\",8826]], PARAMETER[\"Northing at false origin\",400000, LENGTHUNIT[\"metre\",1], ID[\"EPSG\",8827]]], CS[Cartesian,2], AXIS[\"(E)\",east, ORDER[1], LENGTHUNIT[\"metre\",1, ID[\"EPSG\",9001]]], AXIS[\"(N)\",north, ORDER[2], LENGTHUNIT[\"metre\",1, ID[\"EPSG\",9001]]]]], TARGETCRS[ GEOGCRS[\"WGS 84\", DATUM[\"World Geodetic System 1984\", ELLIPSOID[\"WGS 84\",6378137,298.257223563, LENGTHUNIT[\"metre\",1]]], PRIMEM[\"Greenwich\",0, ANGLEUNIT[\"degree\",0.0174532925199433]], CS[ellipsoidal,2], AXIS[\"latitude\",north, ORDER[1], ANGLEUNIT[\"degree\",0.0174532925199433]], AXIS[\"longitude\",east, ORDER[2], ANGLEUNIT[\"degree\",0.0174532925199433]], ID[\"EPSG\",4326]]], ABRIDGEDTRANSFORMATION[\"unknown to WGS84\", METHOD[\"NTv2\", ID[\"EPSG\",9615]], PARAMETERFILE[\"Latitude and longitude difference file\",\"AT_GIS_GRID.gsb\", ID[\"EPSG\",8656]]]]",
+  "value": {
+    "projName": "Lambert Conic Conformal (2SP)",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "unknown",
+    "nadgrids": "AT_GIS_GRID.gsb",
+    "ellps": "Bessel 1841",
+    "a": 6377397.155,
+    "rf": 299.1528128,
+    "x0": 400000,
+    "y0": 400000,
+    "long0": 0.23271056693257675,
+    "lat0": 0.8290313946973067,
+    "lat1": 0.8552113334772217,
+    "lat2": 0.8028514559173917,
+    "srsCode": "unknown",
+    "name": "unknown"
+  }
+}, {
+  "code": {
+    "$schema": "https://proj.org/schemas/v0.2/projjson.schema.json",
+    "type": "BoundCRS",
+    "source_crs": {
+      "type": "ProjectedCRS",
+      "name": "unknown",
+      "base_crs": {
+        "name": "unknown",
+        "datum": {
+          "type": "GeodeticReferenceFrame",
+          "name": "Unknown based on Bessel 1841 ellipsoid",
+          "ellipsoid": {
+            "name": "Bessel 1841",
+            "semi_major_axis": 6377397.155,
+            "inverse_flattening": 299.1528128
+          }
+        },
+        "coordinate_system": {
+          "subtype": "ellipsoidal",
+          "axis": [
+            {
+              "name": "Longitude",
+              "abbreviation": "lon",
+              "direction": "east",
+              "unit": "degree"
+            },
+            {
+              "name": "Latitude",
+              "abbreviation": "lat",
+              "direction": "north",
+              "unit": "degree"
+            }
+          ]
+        }
+      },
+      "conversion": {
+        "name": "unknown",
+        "method": {
+          "name": "Lambert Conic Conformal (2SP)",
+          "id": {
+            "authority": "EPSG",
+            "code": 9802
+          }
+        },
+        "parameters": [
+          {
+            "name": "Latitude of false origin",
+            "value": 47.5,
+            "unit": "degree",
+            "id": {
+              "authority": "EPSG",
+              "code": 8821
+            }
+          },
+          {
+            "name": "Longitude of false origin",
+            "value": 13.3333333333333,
+            "unit": "degree",
+            "id": {
+              "authority": "EPSG",
+              "code": 8822
+            }
+          },
+          {
+            "name": "Latitude of 1st standard parallel",
+            "value": 49,
+            "unit": "degree",
+            "id": {
+              "authority": "EPSG",
+              "code": 8823
+            }
+          },
+          {
+            "name": "Latitude of 2nd standard parallel",
+            "value": 46,
+            "unit": "degree",
+            "id": {
+              "authority": "EPSG",
+              "code": 8824
+            }
+          },
+          {
+            "name": "Easting at false origin",
+            "value": 400000,
+            "unit": "metre",
+            "id": {
+              "authority": "EPSG",
+              "code": 8826
+            }
+          },
+          {
+            "name": "Northing at false origin",
+            "value": 400000,
+            "unit": "metre",
+            "id": {
+              "authority": "EPSG",
+              "code": 8827
+            }
+          }
+        ]
+      },
+      "coordinate_system": {
+        "subtype": "Cartesian",
+        "axis": [
+          {
+            "name": "Easting",
+            "abbreviation": "E",
+            "direction": "east",
+            "unit": "metre"
+          },
+          {
+            "name": "Northing",
+            "abbreviation": "N",
+            "direction": "north",
+            "unit": "metre"
+          }
+        ]
+      }
+    },
+    "target_crs": {
+      "type": "GeographicCRS",
+      "name": "WGS 84",
+      "datum": {
+        "type": "GeodeticReferenceFrame",
+        "name": "World Geodetic System 1984",
+        "ellipsoid": {
+          "name": "WGS 84",
+          "semi_major_axis": 6378137,
+          "inverse_flattening": 298.257223563
+        }
+      },
+      "coordinate_system": {
+        "subtype": "ellipsoidal",
+        "axis": [
+          {
+            "name": "Latitude",
+            "abbreviation": "lat",
+            "direction": "north",
+            "unit": "degree"
+          },
+          {
+            "name": "Longitude",
+            "abbreviation": "lon",
+            "direction": "east",
+            "unit": "degree"
+          }
+        ]
+      },
+      "id": {
+        "authority": "EPSG",
+        "code": 4326
+      }
+    },
+    "transformation": {
+      "name": "unknown to WGS84",
+      "method": {
+        "name": "NTv2",
+        "id": {
+          "authority": "EPSG",
+          "code": 9615
+        }
+      },
+      "parameters": [
+        {
+          "name": "Latitude and longitude difference file",
+          "value": "AT_GIS_GRID.gsb"
+        }
+      ]
+    }
+  },
+  "value": {
+    "projName": "Lambert Conic Conformal (2SP)",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "unknown",
+    "nadgrids": "AT_GIS_GRID.gsb",
+    "ellps": "Bessel 1841",
+    "a": 6377397.155,
+    "rf": 299.1528128,
+    "x0": 400000,
+    "y0": 400000,
+    "long0": 0.2327105669325767,
+    "lat0": 0.8290313946973066,
+    "lat1": 0.8552113334772214,
+    "lat2": 0.8028514559173915,
+    "srsCode": "unknown",
+    "name": "unknown"
+  }
+}, {
+  "code": "PROJCRS[\"NOUVELLE TRIANGULATION DU DUCHE DU LUXEMBOURG GAUSS KRUGER LUXEMBOURG\",BASEGEOGCRS[\"NOUVELLE TRIANGULATION DU DUCHE DU LUXEMBOURG GEOGRAPHIQUES (DMS)\",DATUM[\"Luxembourg Reference Frame\",ELLIPSOID[\"International 1924\",6378388,297,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"IGNF\",\"LURESG\"]],CONVERSION[\"GAUSS-KRUGER (G-K) LUXEMBOURG\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",49.8333333333333,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",6.16666666666667,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",1,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",80000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",100000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"northing (X)\",north,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"easting (Y)\",east,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"NATIONALE A CARACTERE LEGAL\"],AREA[\"LUXEMBOURG (pays_cid : 137)\"],BBOX[49.45,5.73,50.18,6.53]],ID[\"IGNF\",\"LUXGAUSSK\"]]",
+  "value": {
+    "projName": "Transverse Mercator",
+    "axis": "neu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "IGNF_LURESG",
+    "ellps": "International 1924",
+    "a": 6378388,
+    "rf": 297,
+    "k0": 1,
+    "x0": 80000,
+    "y0": 100000,
+    "long0": 0.10762863720631706,
+    "lat0": 0.8697557439105071,
+    "srsCode": "NOUVELLE TRIANGULATION DU DUCHE DU LUXEMBOURG GAUSS KRUGER LUXEMBOURG",
+    "name": "NOUVELLE TRIANGULATION DU DUCHE DU LUXEMBOURG GAUSS KRUGER LUXEMBOURG",
+    "title": "IGNF:LUXGAUSSK"
+  }
+}, {
+  "code": {"$schema":"https://proj.org/schemas/v0.7/projjson.schema.json","type":"GeodeticCRS","name":"WGS 84","datum_ensemble":{"name":"World Geodetic System 1984 ensemble","members":[{"name":"World Geodetic System 1984 (Transit)","id":{"authority":"EPSG","code":1166}},{"name":"World Geodetic System 1984 (G730)","id":{"authority":"EPSG","code":1152}},{"name":"World Geodetic System 1984 (G873)","id":{"authority":"EPSG","code":1153}},{"name":"World Geodetic System 1984 (G1150)","id":{"authority":"EPSG","code":1154}},{"name":"World Geodetic System 1984 (G1674)","id":{"authority":"EPSG","code":1155}},{"name":"World Geodetic System 1984 (G1762)","id":{"authority":"EPSG","code":1156}},{"name":"World Geodetic System 1984 (G2139)","id":{"authority":"EPSG","code":1309}},{"name":"World Geodetic System 1984 (G2296)","id":{"authority":"EPSG","code":1383}}],"ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563},"accuracy":"2.0","id":{"authority":"EPSG","code":6326}},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"Geocentric X","abbreviation":"X","direction":"geocentricX","unit":"metre"},{"name":"Geocentric Y","abbreviation":"Y","direction":"geocentricY","unit":"metre"},{"name":"Geocentric Z","abbreviation":"Z","direction":"geocentricZ","unit":"metre"}]},"scope":"Geodesy. Navigation and positioning using GPS satellite system.","area":"World.","bbox":{"south_latitude":-90,"west_longitude":-180,"north_latitude":90,"east_longitude":180},"id":{"authority":"EPSG","code":4978}},
+  "value": {
+    "projName": "geocent",
+    "ellps": "WGS 84",
+    "a": 6378137,
+    "rf": 298.257223563,
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "srsCode": "WGS 84",
+    "name": "WGS 84",
+    "title": "EPSG:4978",
+    "datumCode": "EPSG_4978"
+  }
+}, {
+  "code": "GEODCRS[\"WGS 84\",ENSEMBLE[\"World Geodetic System 1984 ensemble\",MEMBER[\"World Geodetic System 1984 (Transit)\"],MEMBER[\"World Geodetic System 1984 (G730)\"],MEMBER[\"World Geodetic System 1984 (G873)\"],MEMBER[\"World Geodetic System 1984 (G1150)\"],MEMBER[\"World Geodetic System 1984 (G1674)\"],MEMBER[\"World Geodetic System 1984 (G1762)\"],MEMBER[\"World Geodetic System 1984 (G2139)\"],MEMBER[\"World Geodetic System 1984 (G2296)\"],ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]],ENSEMBLEACCURACY[2.0]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],CS[Cartesian,3],AXIS[\"(X)\",geocentricX,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"(Y)\",geocentricY,ORDER[2],LENGTHUNIT[\"metre\",1]],AXIS[\"(Z)\",geocentricZ,ORDER[3],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Geodesy. Navigation and positioning using GPS satellite system.\"],AREA[\"World.\"],BBOX[-90,-180,90,180]],ID[\"EPSG\",4978]]",
+  "value": {
+    "projName": "geocent",
+    "ellps": "WGS 84",
+    "a": 6378137,
+    "rf": 298.257223563,
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "srsCode": "WGS 84",
+    "name": "WGS 84",
+    "title": "EPSG:4978",
+    "datumCode": "EPSG_4978"
+  }
+}, {
+  "code": "GEODCRS[\"WGS 84\",DATUM[\"World Geodetic System 1984\",ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],CS[Cartesian,3],AXIS[\"(X)\",geocentricX,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"(Y)\",geocentricY,ORDER[2],LENGTHUNIT[\"metre\",1]],AXIS[\"(Z)\",geocentricZ,ORDER[3],LENGTHUNIT[\"metre\",1]],ID[\"EPSG\",4978]]",
+  "value": {
+    "projName": "geocent",
+    "ellps": "WGS 84",
+    "a": 6378137,
+    "rf": 298.257223563,
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "srsCode": "WGS 84",
+    "name": "WGS 84",
+    "title": "EPSG:4978",
+    "datumCode": "EPSG_4978"
+  }
+}, {
+  "code": "GEOGCRS[\"DB_REF\",DATUM[\"Deutsche Bahn Reference System\",ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],CS[ellipsoidal,3],AXIS[\"geodetic latitude (Lat)\",north,ORDER[1],ANGLEUNIT[\"degree\",0.0174532925199433]],AXIS[\"geodetic longitude (Lon)\",east,ORDER[2],ANGLEUNIT[\"degree\",0.0174532925199433]],AXIS[\"ellipsoidal height (h)\",up,ORDER[3],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Geodesy.\"],AREA[\"Germany - onshore.\"],BBOX[47.27,5.86,55.09,15.04]],ID[\"EPSG\",5830]]",
+  "value": {
+    "projName": "longlat",
+    "name": "DB_REF",
+    "srsCode": "DB_REF",
+    "ellps": "Bessel 1841",
+    "a": 6377397.155,
+    "rf": 299.1528128,
+    "axis": "neu",
+    "units": "degree",
+    "to_meter": 0.0174532925199433,
+    "title": "EPSG:5830",
+    "datumCode": "EPSG_5830"
+  }
+}, {
+  "code": {"$schema":"https://proj.org/schemas/v0.7/projjson.schema.json","type":"GeographicCRS","name":"DB_REF","datum":{"type":"GeodeticReferenceFrame","name":"Deutsche Bahn Reference System","ellipsoid":{"name":"Bessel 1841","semi_major_axis":6377397.155,"inverse_flattening":299.1528128}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Geodetic latitude","abbreviation":"Lat","direction":"north","unit":"degree"},{"name":"Geodetic longitude","abbreviation":"Lon","direction":"east","unit":"degree"},{"name":"Ellipsoidal height","abbreviation":"h","direction":"up","unit":"metre"}]},"scope":"Geodesy.","area":"Germany - onshore - states of Baden-Wurtemberg, Bayern, Berlin, Brandenburg, Bremen, Hamburg, Hessen, Mecklenburg-Vorpommern, Niedersachsen, Nordrhein-Westfalen, Rheinland-Pfalz, Saarland, Sachsen, Sachsen-Anhalt, Schleswig-Holstein, Thuringen.","bbox":{"south_latitude":47.27,"west_longitude":5.86,"north_latitude":55.09,"east_longitude":15.04},"id":{"authority":"EPSG","code":5830},"remarks":"Geometric component of both DB_REF2003 and DB_REF2016 systems."},
+  "value": {
+    "projName": "longlat",
+    "name": "DB_REF",
+    "srsCode": "DB_REF",
+    "ellps": "Bessel 1841",
+    "a": 6377397.155,
+    "rf": 299.1528128,
+    "axis": "neu",
+    "units": "degree",
+    "title": "EPSG:5830",
+    "datumCode": "EPSG_5830"
+  }
+}, {
+  "code": "PROJCRS[\"Local TM\",BASEGEOGCRS[\"DB_REF\",DATUM[\"Deutsche Bahn Reference System\",ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",5681]],CONVERSION[\"Local Projection\",METHOD[\"Transverse_Mercator\"],PARAMETER[\"central_meridian\",10.4521,ANGLEUNIT[\"degree\",0.0174532925199433,ID[\"EPSG\",9122]]],PARAMETER[\"latitude_of_origin\",51.2763,ANGLEUNIT[\"degree\",0.0174532925199433,ID[\"EPSG\",9122]]],PARAMETER[\"scale_factor\",1.0000124,SCALEUNIT[\"unity\",1,ID[\"EPSG\",9201]]],PARAMETER[\"false_easting\",20000,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],PARAMETER[\"false_northing\",30000,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]],CS[Cartesian,2],AXIS[\"e\",east,ORDER[1],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],AXIS[\"n\",north,ORDER[2],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]]",
+  "value": {
+    "projName": "Transverse_Mercator",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "EPSG_5681",
+    "a": 6377397.155,
+    "rf": 299.1528128,
+    "ellps": "Bessel 1841",
+    "k0": 1.0000124,
+    "x0": 20000,
+    "y0": 30000,
+    "long0": 0.18242355874769936,
+    "lat0": 0.8949402632403686,
+    "srsCode": "Local TM",
+    "name": "Local TM",
+    "title": "EPSG:5681"
+  }
+}, {
+  "code": "PROJCS(\"NZGD49 / New Zealand Map Grid\",GEOGCS(\"NZGD49\",DATUM(\"New_Zealand_Geodetic_Datum_1949\",SPHEROID(\"International 1924\",6378388,297,AUTHORITY(\"EPSG\",\"7022\")),TOWGS84(59.47,-5.04,187.44,0.47,-0.1,1.024,-4.5993),AUTHORITY(\"EPSG\",\"6272\")),PRIMEM(\"Greenwich\",0,AUTHORITY(\"EPSG\",\"8901\")),UNIT(\"degree\",0.01745329251994328,AUTHORITY(\"EPSG\",\"9122\")),AUTHORITY(\"EPSG\",\"4272\")),UNIT(\"metre\",1,AUTHORITY(\"EPSG\",\"9001\")),PROJECTION(\"New_Zealand_Map_Grid\"),PARAMETER(\"latitude_of_origin\",-41),PARAMETER(\"central_meridian\",173),PARAMETER(\"false_easting\",2510000),PARAMETER(\"false_northing\",6023150),AUTHORITY(\"EPSG\",\"27200\"),AXIS(\"Easting\",EAST),AXIS(\"Northing\",NORTH))",
+  "value": {
+    "type": "PROJCS",
+    "name": "NZGD49 / New Zealand Map Grid",
+    "GEOGCS": {
+      "type": "GEOGCS",
+      "name": "NZGD49",
+      "DATUM": {
+        "name": "New_Zealand_Geodetic_Datum_1949",
+        "SPHEROID": {
+          "name": "International 1924",
+          "a": 6378388,
+          "rf": 297,
+          "AUTHORITY": {
+            "EPSG": "7022"
+          }
+        },
+        "TOWGS84": [
+          59.47,
+          -5.04,
+          187.44,
+          0.47,
+          -0.1,
+          1.024,
+          -4.5993
+        ],
+        "AUTHORITY": {
+          "EPSG": "6272"
+        }
+      },
+      "PRIMEM": {
+        "name": "greenwich",
+        "convert": 0,
+        "AUTHORITY": {
+          "EPSG": "8901"
+        }
+      },
+      "UNIT": {
+        "name": "degree",
+        "convert": 0.01745329251994328,
+        "AUTHORITY": {
+          "EPSG": "9122"
+        }
+      },
+      "AUTHORITY": {
+        "EPSG": "4272"
+      },
+      "title": "EPSG:4272",
+      "projName": "longlat",
+      "units": "degree",
+      "to_meter": 111323.87156969598,
+      "datumCode": "new_zealand_geodetic_datum_1949",
+      "ellps": "intl",
+      "a": 6378388,
+      "rf": 297,
+      "datum_params": [
+        59.47,
+        -5.04,
+        187.44,
+        0.47,
+        -0.1,
+        1.024,
+        -4.5993
+      ],
+      "srsCode": "NZGD49"
+    },
+    "UNIT": {
+      "name": "metre",
+      "convert": 1,
+      "AUTHORITY": {
+        "EPSG": "9001"
+      }
+    },
+    "PROJECTION": "New_Zealand_Map_Grid",
+    "latitude_of_origin": -41,
+    "central_meridian": 173,
+    "false_easting": 2510000,
+    "false_northing": 6023150,
+    "AUTHORITY": {
+      "EPSG": "27200"
+    },
+    "AXIS": [
+      [
+        "Easting",
+        "EAST"
+      ],
+      [
+        "Northing",
+        "NORTH"
+      ]
+    ],
+    "title": "EPSG:27200",
+    "projName": "New_Zealand_Map_Grid",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "new_zealand_geodetic_datum_1949",
+    "datum_params": [
+      59.47,
+      -5.04,
+      187.44,
+      0.47,
+      -0.1,
+      1.024,
+      -4.5993
+    ],
+    "ellps": "intl",
+    "a": 6378388,
+    "rf": 297,
+    "x0": 2510000,
+    "y0": 6023150,
+    "long0": 3.01941960595019,
+    "lat0": -0.7155849933176751,
+    "axis": "enu",
+    "srsCode": "NZGD49 / New Zealand Map Grid"
+  }
+}, {
+  "code": "PROJCRS(\"NAD83 / Massachusetts Mainland\",BASEGEOGCRS(\"NAD83\",DATUM(\"North American Datum 1983\",ELLIPSOID(\"GRS 1980\",6378137,298.257222101,LENGTHUNIT(\"metre\",1))),PRIMEM(\"Greenwich\",0,ANGLEUNIT(\"degree\",0.0174532925199433)),ID(\"EPSG\",4269)),CONVERSION(\"SPCS83 Massachusetts Mainland zone (meter)\",METHOD(\"Lambert Conic Conformal (2SP)\",ID(\"EPSG\",9802)),PARAMETER(\"Latitude of false origin\",41,ANGLEUNIT(\"degree\",0.0174532925199433),ID(\"EPSG\",8821)),PARAMETER(\"Longitude of false origin\",-71.5,ANGLEUNIT(\"degree\",0.0174532925199433),ID(\"EPSG\",8822)),PARAMETER(\"Latitude of 1st standard parallel\",42.6833333333333,ANGLEUNIT(\"degree\",0.0174532925199433),ID(\"EPSG\",8823)),PARAMETER(\"Latitude of 2nd standard parallel\",41.7166666666667,ANGLEUNIT(\"degree\",0.0174532925199433),ID(\"EPSG\",8824)),PARAMETER(\"Easting at false origin\",200000,LENGTHUNIT(\"metre\",1),ID(\"EPSG\",8826)),PARAMETER(\"Northing at false origin\",750000,LENGTHUNIT(\"metre\",1),ID(\"EPSG\",8827))),CS(Cartesian,2),AXIS(\"easting (X)\",east,ORDER(1),LENGTHUNIT(\"metre\",1)),AXIS(\"northing (Y)\",north,ORDER(2),LENGTHUNIT(\"metre\",1)),USAGE(SCOPE(\"Engineering survey, topographic mapping.\"),AREA(\"United States (USA) - Massachusetts onshore - counties of Barnstable; Berkshire; Bristol; Essex; Franklin; Hampden; Hampshire; Middlesex; Norfolk; Plymouth; Suffolk; Worcester.\"),BBOX(41.46,-73.5,42.89,-69.86)),ID(\"EPSG\",26986))",
+  "value": {
+    "projName": "Lambert Conic Conformal (2SP)",
+    "name": "NAD83 / Massachusetts Mainland",
+    "srsCode": "NAD83 / Massachusetts Mainland",
+    "datumCode": "EPSG_4269",
+    "ellps": "GRS 1980",
+    "a": 6378137,
+    "rf": 298.257222101,
+    "axis": "enu",
+    "title": "EPSG:26986",
+    "latitude_of_false_origin": 0.7155849933176752,
+    "longitude_of_false_origin": -1.247910415175946,
+    "latitude_of_1st_standard_parallel": 0.7449647023929126,
+    "latitude_of_2nd_standard_parallel": 0.7280931862903018,
+    "easting_at_false_origin": 200000,
+    "northing_at_false_origin": 750000,
+    "units": "meter",
+    "to_meter": 1,
+    "lat0": 0.7155849933176752,
+    "long0": -1.247910415175946,
+    "lat1": 0.7449647023929126,
+    "lat2": 0.7280931862903018,
+    "x0": 200000,
+    "y0": 750000
+  }
+}, {
+  "code": "COMPD_CS[\"NAD83 / Kentucky Single Zone (ftUS) + NAVD88 height (ftUS) - Geoid12B (ftUS)\",PROJCS[\"NAD83 / Kentucky Single Zone (ftUS)\",GEOGCS[\"NAD83\",DATUM[\"North_American_Datum_1983\",SPHEROID[\"GRS 1980\",6378137,298.257222101,AUTHORITY[\"EPSG\",\"7019\"]],TOWGS84[0,0,0,0,0,0,0],AUTHORITY[\"EPSG\",\"6269\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4269\"]],PROJECTION[\"Lambert_Conformal_Conic_2SP\"],PARAMETER[\"standard_parallel_1\",37.0833333333333],PARAMETER[\"standard_parallel_2\",38.6666666666667],PARAMETER[\"latitude_of_origin\",36.3333333333333],PARAMETER[\"central_meridian\",-85.75],PARAMETER[\"false_easting\",4921250],PARAMETER[\"false_northing\",3280833.333],UNIT[\"US survey foot\",0.304800609601219,AUTHORITY[\"EPSG\",\"9003\"]],AXIS[\"X\",EAST],AXIS[\"Y\",NORTH],AUTHORITY[\"EPSG\",\"3089\"]],VERT_CS[\"NAVD88 height (ftUS)\",VERT_DATUM[\"North American Vertical Datum 1988\",2005,AUTHORITY[\"EPSG\",\"5103\"]],UNIT[\"US survey foot\",0.304800609601219,AUTHORITY[\"EPSG\",\"9003\"]],AXIS[\"Up\",UP],AUTHORITY[\"EPSG\",\"6360\"]]]",
+  "value": {
+    "projName": "Lambert_Conformal_Conic_2SP",
+    "axis": "enu",
+    "units": "us survey foot",
+    "to_meter": 0.304800609601219,
+    "datumCode": "north_american_datum_1983",
+    "datum_params": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ellps": "GRS 1980",
+    "a": 6378137,
+    "rf": 298.257222101,
+    "x0": 1499999.999999999,
+    "y0": 999999.9998983992,
+    "long0": -1.4966198335851375,
+    "lat0": 0.6341362948912725,
+    "lat1": 0.64722626428123,
+    "lat2": 0.6748606441044747,
+    "name": "NAD83 / Kentucky Single Zone (ftUS) + NAVD88 height (ftUS) - Geoid12B (ftUS)"
+  }
+}, {
+  "code": "COMPOUNDCRS[\"WGS 84 / UTM zone 32N + EGM96 height\",PROJCRS[\"WGS 84 / UTM zone 32N\",BASEGEOGCRS[\"WGS 84\",ENSEMBLE[\"World Geodetic System 1984 ensemble\",MEMBER[\"World Geodetic System 1984 (Transit)\"],MEMBER[\"World Geodetic System 1984 (G730)\"],MEMBER[\"World Geodetic System 1984 (G873)\"],MEMBER[\"World Geodetic System 1984 (G1150)\"],MEMBER[\"World Geodetic System 1984 (G1674)\"],MEMBER[\"World Geodetic System 1984 (G1762)\"],MEMBER[\"World Geodetic System 1984 (G2139)\"],MEMBER[\"World Geodetic System 1984 (G2296)\"],ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]],ENSEMBLEACCURACY[2.0]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4326]],CONVERSION[\"UTM zone 32N\",METHOD[\"Transverse Mercator\",ID[\"EPSG\",9807]],PARAMETER[\"Latitude of natural origin\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",9,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8802]],PARAMETER[\"Scale factor at natural origin\",0.9996,SCALEUNIT[\"unity\",1],ID[\"EPSG\",8805]],PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Navigation and medium accuracy spatial referencing.\"],AREA[\"Between 6°E and 12°E, northern hemisphere between equator and 84°N, onshore and offshore. Algeria. Austria. Cameroon. Denmark. Equatorial Guinea. France. Gabon. Germany. Italy. Libya. Liechtenstein. Monaco. Netherlands. Niger. Nigeria. Norway. Sao Tome and Principe. Svalbard. Sweden. Switzerland. Tunisia. Vatican City State.\"],BBOX[0,6,84,12]],ID[\"EPSG\",32632]],VERTCRS[\"EGM96 height\",VDATUM[\"EGM96 geoid\"],CS[vertical,1],AXIS[\"gravity-related height (H)\",up,LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Geodesy.\"],AREA[\"World.\"],BBOX[-90,-180,90,180]],ID[\"EPSG\",5773]]]",
+  "value": {
+    "projName": "Transverse Mercator",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "EPSG_4326",
+    "ellps": "WGS 84",
+    "a": 6378137,
+    "rf": 298.257223563,
+    "k0": 0.9996,
+    "x0": 500000,
+    "y0": 0,
+    "long0": 0.15707963267948968,
+    "lat0": 0,
+    "srsCode": "WGS 84 / UTM zone 32N",
+    "name": "WGS 84 / UTM zone 32N",
+    "title": "EPSG:32632"
+  }
+}, {
+  "code": "COMPOUNDCRS[\"NAD83 / Kentucky Single Zone (ftUS) + NAVD88 height (ftUS) - Geoid12B (ftUS)\",BOUNDCRS[SOURCECRS[PROJCRS[\"NAD83 / Kentucky Single Zone (ftUS)\",BASEGEOGCRS[\"NAD83\",DATUM[\"North American Datum 1983\",ELLIPSOID[\"GRS 1980\",6378137,298.257222101,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4269]],CONVERSION[\"unnamed\",METHOD[\"Lambert Conic Conformal (2SP)\",ID[\"EPSG\",9802]],PARAMETER[\"Latitude of 1st standard parallel\",37.0833333333333,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8823]],PARAMETER[\"Latitude of 2nd standard parallel\",38.6666666666667,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8824]],PARAMETER[\"Latitude of false origin\",36.3333333333333,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8821]],PARAMETER[\"Longitude of false origin\",-85.75,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8822]],PARAMETER[\"Easting at false origin\",4921250,LENGTHUNIT[\"US survey foot\",0.304800609601219],ID[\"EPSG\",8826]],PARAMETER[\"Northing at false origin\",3280833.333,LENGTHUNIT[\"US survey foot\",0.304800609601219],ID[\"EPSG\",8827]]],CS[Cartesian,2],AXIS[\"x\",east,ORDER[1],LENGTHUNIT[\"US survey foot\",0.304800609601219]],AXIS[\"y\",north,ORDER[2],LENGTHUNIT[\"US survey foot\",0.304800609601219]],ID[\"EPSG\",3089]]],TARGETCRS[GEOGCRS[\"WGS 84\",DATUM[\"World Geodetic System 1984\",ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],CS[ellipsoidal,2],AXIS[\"latitude\",north,ORDER[1],ANGLEUNIT[\"degree\",0.0174532925199433]],AXIS[\"longitude\",east,ORDER[2],ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4326]]],ABRIDGEDTRANSFORMATION[\"Transformation from NAD83 to WGS84\",METHOD[\"Position Vector transformation (geog2D domain)\",ID[\"EPSG\",9606]],PARAMETER[\"X-axis translation\",0,ID[\"EPSG\",8605]],PARAMETER[\"Y-axis translation\",0,ID[\"EPSG\",8606]],PARAMETER[\"Z-axis translation\",0,ID[\"EPSG\",8607]],PARAMETER[\"X-axis rotation\",0,ID[\"EPSG\",8608]],PARAMETER[\"Y-axis rotation\",0,ID[\"EPSG\",8609]],PARAMETER[\"Z-axis rotation\",0,ID[\"EPSG\",8610]],PARAMETER[\"Scale difference\",1,ID[\"EPSG\",8611]]]],VERTCRS[\"NAVD88 height (ftUS)\",VDATUM[\"North American Vertical Datum 1988\"],CS[vertical,1],AXIS[\"up\",up,LENGTHUNIT[\"US survey foot\",0.304800609601219]],ID[\"EPSG\",6360]]]",
+  "value": {
+    "projName": "Lambert Conic Conformal (2SP)",
+    "axis": "enu",
+    "units": "us survey foot",
+    "to_meter": 0.304800609601219,
+    "datumCode": "EPSG_4269",
+    "datum_params": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ellps": "GRS 1980",
+    "a": 6378137,
+    "rf": 298.257222101,
+    "x0": 1499999.999999999,
+    "y0": 999999.9998983992,
+    "long0": -1.496619833585138,
+    "lat0": 0.6341362948912727,
+    "lat1": 0.6472262642812301,
+    "lat2": 0.6748606441044748,
+    "srsCode": "NAD83 / Kentucky Single Zone (ftUS)",
+    "name": "NAD83 / Kentucky Single Zone (ftUS)",
+    "title": "EPSG:3089"
+  }
+}, {
+  "code": {"$schema":"https://proj.org/schemas/v0.7/projjson.schema.json","type":"CompoundCRS","name":"NAD83 / Kentucky Single Zone (ftUS) + NAVD88 height (ftUS) - Geoid12B (ftUS)","components":[{"type":"BoundCRS","source_crs":{"type":"ProjectedCRS","name":"NAD83 / Kentucky Single Zone (ftUS)","base_crs":{"name":"NAD83","datum":{"type":"GeodeticReferenceFrame","name":"North American Datum 1983","ellipsoid":{"name":"GRS 1980","semi_major_axis":6378137,"inverse_flattening":298.257222101}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Geodetic latitude","abbreviation":"Lat","direction":"north","unit":"degree"},{"name":"Geodetic longitude","abbreviation":"Lon","direction":"east","unit":"degree"}]},"id":{"authority":"EPSG","code":4269}},"conversion":{"name":"unnamed","method":{"name":"Lambert Conic Conformal (2SP)","id":{"authority":"EPSG","code":9802}},"parameters":[{"name":"Latitude of 1st standard parallel","value":37.0833333333333,"unit":"degree","id":{"authority":"EPSG","code":8823}},{"name":"Latitude of 2nd standard parallel","value":38.6666666666667,"unit":"degree","id":{"authority":"EPSG","code":8824}},{"name":"Latitude of false origin","value":36.3333333333333,"unit":"degree","id":{"authority":"EPSG","code":8821}},{"name":"Longitude of false origin","value":-85.75,"unit":"degree","id":{"authority":"EPSG","code":8822}},{"name":"Easting at false origin","value":4921250,"unit":{"type":"LinearUnit","name":"US survey foot","conversion_factor":0.304800609601219},"id":{"authority":"EPSG","code":8826}},{"name":"Northing at false origin","value":3280833.333,"unit":{"type":"LinearUnit","name":"US survey foot","conversion_factor":0.304800609601219},"id":{"authority":"EPSG","code":8827}}]},"coordinate_system":{"subtype":"Cartesian","axis":[{"name":"X","abbreviation":"","direction":"east","unit":{"type":"LinearUnit","name":"US survey foot","conversion_factor":0.304800609601219}},{"name":"Y","abbreviation":"","direction":"north","unit":{"type":"LinearUnit","name":"US survey foot","conversion_factor":0.304800609601219}}]},"id":{"authority":"EPSG","code":3089}},"target_crs":{"type":"GeographicCRS","name":"WGS 84","datum":{"type":"GeodeticReferenceFrame","name":"World Geodetic System 1984","ellipsoid":{"name":"WGS 84","semi_major_axis":6378137,"inverse_flattening":298.257223563}},"coordinate_system":{"subtype":"ellipsoidal","axis":[{"name":"Geodetic latitude","abbreviation":"Lat","direction":"north","unit":"degree"},{"name":"Geodetic longitude","abbreviation":"Lon","direction":"east","unit":"degree"}]},"id":{"authority":"EPSG","code":4326}},"transformation":{"name":"Transformation from NAD83 to WGS84","method":{"name":"Position Vector transformation (geog2D domain)","id":{"authority":"EPSG","code":9606}},"parameters":[{"name":"X-axis translation","value":0,"unit":"metre","id":{"authority":"EPSG","code":8605}},{"name":"Y-axis translation","value":0,"unit":"metre","id":{"authority":"EPSG","code":8606}},{"name":"Z-axis translation","value":0,"unit":"metre","id":{"authority":"EPSG","code":8607}},{"name":"X-axis rotation","value":0,"unit":{"type":"AngularUnit","name":"arc-second","conversion_factor":4.84813681109536e-06},"id":{"authority":"EPSG","code":8608}},{"name":"Y-axis rotation","value":0,"unit":{"type":"AngularUnit","name":"arc-second","conversion_factor":4.84813681109536e-06},"id":{"authority":"EPSG","code":8609}},{"name":"Z-axis rotation","value":0,"unit":{"type":"AngularUnit","name":"arc-second","conversion_factor":4.84813681109536e-06},"id":{"authority":"EPSG","code":8610}},{"name":"Scale difference","value":0,"unit":{"type":"ScaleUnit","name":"parts per million","conversion_factor":1e-06},"id":{"authority":"EPSG","code":8611}}]}},{"type":"VerticalCRS","name":"NAVD88 height (ftUS)","datum":{"type":"VerticalReferenceFrame","name":"North American Vertical Datum 1988"},"coordinate_system":{"subtype":"vertical","axis":[{"name":"Up","abbreviation":"","direction":"up","unit":{"type":"LinearUnit","name":"US survey foot","conversion_factor":0.304800609601219}}]},"id":{"authority":"EPSG","code":6360}}]},
+  "value": {
+    "projName": "Lambert Conic Conformal (2SP)",
+    "axis": "enu",
+    "units": "us survey foot",
+    "to_meter": 0.304800609601219,
+    "datumCode": "EPSG_4269",
+    "datum_params": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "ellps": "GRS 1980",
+    "a": 6378137,
+    "rf": 298.257222101,
+    "x0": 1499999.999999999,
+    "y0": 999999.9998983992,
+    "long0": -1.4966198335851377,
+    "lat0": 0.6341362948912724,
+    "lat1": 0.64722626428123,
+    "lat2": 0.6748606441044747,
+    "srsCode": "NAD83 / Kentucky Single Zone (ftUS)",
+    "name": "NAD83 / Kentucky Single Zone (ftUS)",
+    "title": "EPSG:3089"
+  }
+}, {
+  "code": "PROJECTEDCRS[\"NAD83 / Massachusetts Mainland\",BASEGEOGCRS[\"NAD83\",TRF[\"North American Datum 1983\",SPHEROID[\"GRS 1980\",6378137,298.257222101,LENGTHUNIT[\"metre\",1]]],PRIMEMERIDIAN[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4269]],CONVERSION[\"SPCS83 Massachusetts Mainland zone (meter)\",PROJECTION[\"Lambert Conic Conformal (2SP)\",ID[\"EPSG\",9802]],PARAMETER[\"Latitude of false origin\",41,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8821]],PARAMETER[\"Longitude of false origin\",-71.5,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8822]],PARAMETER[\"Latitude of 1st standard parallel\",42.6833333333333,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8823]],PARAMETER[\"Latitude of 2nd standard parallel\",41.7166666666667,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8824]],PARAMETER[\"Easting at false origin\",200000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8826]],PARAMETER[\"Northing at false origin\",750000,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8827]]],CS[Cartesian,2],AXIS[\"easting (X)\",east,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"northing (Y)\",north,ORDER[2],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Engineering survey, topographic mapping.\"],AREA[\"United States (USA) - Massachusetts onshore - counties of Barnstable; Berkshire; Bristol; Essex; Franklin; Hampden; Hampshire; Middlesex; Norfolk; Plymouth; Suffolk; Worcester.\"],BBOX[41.46,-73.5,42.89,-69.86]],ID[\"EPSG\",26986]]",
+  "value": {
+    "projName": "Lambert Conic Conformal (2SP)",
+    "name": "NAD83 / Massachusetts Mainland",
+    "srsCode": "NAD83 / Massachusetts Mainland",
+    "datumCode": "EPSG_4269",
+    "ellps": "GRS 1980",
+    "a": 6378137,
+    "rf": 298.257222101,
+    "axis": "enu",
+    "title": "EPSG:26986",
+    "latitude_of_false_origin": 0.7155849933176752,
+    "longitude_of_false_origin": -1.247910415175946,
+    "latitude_of_1st_standard_parallel": 0.7449647023929126,
+    "latitude_of_2nd_standard_parallel": 0.7280931862903018,
+    "easting_at_false_origin": 200000,
+    "northing_at_false_origin": 750000,
+    "units": "meter",
+    "to_meter": 1,
+    "lat0": 0.7155849933176752,
+    "long0": -1.247910415175946,
+    "lat1": 0.7449647023929126,
+    "lat2": 0.7280931862903018,
+    "x0": 200000,
+    "y0": 750000
+  }
+}, {
+  "code": "GEOGRAPHICCRS[\"DB_REF\",TRF[\"Deutsche Bahn Reference System\",SPHEROID[\"Bessel 1841\",6377397.155,299.1528128,LENGTHUNIT[\"metre\",1]]],PRIMEMERIDIAN[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],CS[ellipsoidal,3],AXIS[\"geodetic latitude (Lat)\",north,ORDER[1],ANGLEUNIT[\"degree\",0.0174532925199433]],AXIS[\"geodetic longitude (Lon)\",east,ORDER[2],ANGLEUNIT[\"degree\",0.0174532925199433]],AXIS[\"ellipsoidal height (h)\",up,ORDER[3],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Geodesy.\"],AREA[\"Germany - onshore.\"],BBOX[47.27,5.86,55.09,15.04]],ID[\"EPSG\",5830]]",
+  "value": {
+    "projName": "longlat",
+    "name": "DB_REF",
+    "srsCode": "DB_REF",
+    "ellps": "Bessel 1841",
+    "a": 6377397.155,
+    "rf": 299.1528128,
+    "axis": "neu",
+    "units": "degree",
+    "to_meter": 0.0174532925199433,
+    "title": "EPSG:5830",
+    "datumCode": "EPSG_5830"
+  }
+}, {
+  "code": "GEODETICCRS[\"WGS 84\",ENSEMBLE[\"World Geodetic System 1984 ensemble\",MEMBER[\"World Geodetic System 1984 (Transit)\"],MEMBER[\"World Geodetic System 1984 (G730)\"],MEMBER[\"World Geodetic System 1984 (G873)\"],MEMBER[\"World Geodetic System 1984 (G1150)\"],MEMBER[\"World Geodetic System 1984 (G1674)\"],MEMBER[\"World Geodetic System 1984 (G1762)\"],MEMBER[\"World Geodetic System 1984 (G2139)\"],MEMBER[\"World Geodetic System 1984 (G2296)\"],SPHEROID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]],ENSEMBLEACCURACY[2.0]],PRIMEMERIDIAN[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],CS[Cartesian,3],AXIS[\"(X)\",geocentricX,ORDER[1],LENGTHUNIT[\"metre\",1]],AXIS[\"(Y)\",geocentricY,ORDER[2],LENGTHUNIT[\"metre\",1]],AXIS[\"(Z)\",geocentricZ,ORDER[3],LENGTHUNIT[\"metre\",1]],USAGE[SCOPE[\"Geodesy. Navigation and positioning using GPS satellite system.\"],AREA[\"World.\"],BBOX[-90,-180,90,180]],ID[\"EPSG\",4978]]",
+  "value": {
+    "projName": "geocent",
+    "ellps": "WGS 84",
+    "a": 6378137,
+    "rf": 298.257223563,
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "srsCode": "WGS 84",
+    "name": "WGS 84",
+    "title": "EPSG:4978",
+    "datumCode": "EPSG_4978"
+  }
+}, {
+  "code": "PROJCS[\"NTF (Paris) / Lambert zone II\",GEOGCS[\"NTF (Paris)\",DATUM[\"Nouvelle_Triangulation_Francaise_Paris\",SPHEROID[\"Clarke 1880 (IGN)\",6378249.2,293.466021293627,AUTHORITY[\"EPSG\",\"7011\"]],AUTHORITY[\"EPSG\",\"6807\"]],PRIMEM[\"Paris\",2.33722917,AUTHORITY[\"EPSG\",\"8903\"]],UNIT[\"grad\",0.0157079632679489,AUTHORITY[\"EPSG\",\"9105\"]],AUTHORITY[\"EPSG\",\"4807\"]],PROJECTION[\"Lambert_Conformal_Conic_1SP\"],PARAMETER[\"latitude_of_origin\",52],PARAMETER[\"central_meridian\",0],PARAMETER[\"scale_factor\",0.99987742],PARAMETER[\"false_easting\",600000],PARAMETER[\"false_northing\",2200000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH],AUTHORITY[\"EPSG\",\"27572\"]]",
+  "value": {
+    "projName": "Lambert_Conformal_Conic_1SP",
+    "axis": "enu",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "nouvelle_triangulation_francaise_paris",
+    "ellps": "Clarke 1880 (IGN)",
+    "from_greenwich": 0.04079234439015428,
+    "a": 6378249.2,
+    "rf": 293.466021293627,
+    "k0": 0.99987742,
+    "x0": 600000,
+    "y0": 2200000,
+    "long0": 0,
+    "lat0": 0.8168140899333428,
+    "srsCode": "NTF (Paris) / Lambert zone II",
+    "name": "NTF (Paris) / Lambert zone II",
+    "title": "EPSG:27572"
+  }
+}, {
+  "code": "PROJCS[\"NTF_Paris_Lambert_Zone_II\",GEOGCS[\"GCS_NTF_Paris\",DATUM[\"Nouvelle_Triangulation_Francaise_(Paris)\",SPHEROID[\"Clarke_1880_IGN\",6378249.2,293.466021293627]],PRIMEM[\"Paris\",2.33722917],UNIT[\"Grad\",0.0157079632679489]],PROJECTION[\"Lambert_Conformal_Conic\"],PARAMETER[\"False_Easting\",600000.0],PARAMETER[\"False_Northing\",2200000.0],PARAMETER[\"Central_Meridian\",0.0],PARAMETER[\"Standard_Parallel_1\",52.0],PARAMETER[\"Scale_Factor\",0.99987742],PARAMETER[\"Latitude_Of_Origin\",52.0],UNIT[\"Meter\",1.0]]",
+  "value": {
+    "projName": "Lambert_Conformal_Conic",
+    "units": "meter",
+    "to_meter": 1,
+    "datumCode": "nouvelle_triangulation_francaise_(paris)",
+    "ellps": "clrk80_IGN",
+    "from_greenwich": 0.04079234439015428,
+    "a": 6378249.2,
+    "rf": 293.466021293627,
+    "k0": 0.99987742,
+    "x0": 600000,
+    "y0": 2200000,
+    "long0": 0,
+    "lat0": 0.8168140899333428,
+    "lat1": 0.8168140899333428,
+    "srsCode": "NTF_Paris_Lambert_Zone_II",
+    "name": "NTF_Paris_Lambert_Zone_II"
+  }
+}, {
+  "code": "BOUNDCRS[SOURCECRS[GEOGCRS[\"WGS 72\",DATUM[\"World Geodetic System 1972\",ELLIPSOID[\"WGS 72\",6378135,298.26,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],CS[ellipsoidal,2],AXIS[\"geodetic latitude (Lat)\",north,ORDER[1],ANGLEUNIT[\"degree\",0.0174532925199433]],AXIS[\"geodetic longitude (Lon)\",east,ORDER[2],ANGLEUNIT[\"degree\",0.0174532925199433]]]],TARGETCRS[GEOGCRS[\"WGS 84\",DATUM[\"World Geodetic System 1984\",ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],CS[ellipsoidal,2],AXIS[\"geodetic latitude (Lat)\",north,ORDER[1],ANGLEUNIT[\"degree\",0.0174532925199433]],AXIS[\"geodetic longitude (Lon)\",east,ORDER[2],ANGLEUNIT[\"degree\",0.0174532925199433]]]],ABRIDGEDTRANSFORMATION[\"WGS 72 to WGS 84 (1)\",METHOD[\"Coordinate Frame rotation (geog2D domain)\",ID[\"EPSG\",9607]],PARAMETER[\"X-axis translation\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8605]],PARAMETER[\"Y-axis translation\",0,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8606]],PARAMETER[\"Z-axis translation\",4.5,LENGTHUNIT[\"metre\",1],ID[\"EPSG\",8607]],PARAMETER[\"X-axis rotation\",0,ANGLEUNIT[\"arc-second\",4.84813681109536E-06],ID[\"EPSG\",8608]],PARAMETER[\"Y-axis rotation\",0,ANGLEUNIT[\"arc-second\",4.84813681109536E-06],ID[\"EPSG\",8609]],PARAMETER[\"Z-axis rotation\",-0.554,ANGLEUNIT[\"arc-second\",4.84813681109536E-06],ID[\"EPSG\",8610]],PARAMETER[\"Scale difference\",0.219,SCALEUNIT[\"parts per million\",1e-06],ID[\"EPSG\",8611]]]]",
+  "value": {
+    "projName": "longlat",
+    "name": "WGS 72",
+    "srsCode": "WGS 72",
+    "ellps": "WGS 72",
+    "a": 6378135,
+    "rf": 298.26,
+    "axis": "neu",
+    "units": "degree",
+    "to_meter": 0.0174532925199433,
+    "datum_params": [
+      0,
+      0,
+      4.5,
+      0,
+      0,
+      0.554,
+      0.219
+    ]
+  }
+}
+]

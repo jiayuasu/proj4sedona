@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 
 /**
  * WKT parsing utilities for parameter renaming and property processing.
@@ -16,6 +17,10 @@ import java.util.function.Function;
  * and wkt-parser/util.js (d2r, applyProjectionDefaults)
  */
 public final class WktUtils {
+
+    /** The start of every Equidistant Cylindrical projection or method name. */
+    private static final Pattern EQUIDISTANT_CYLINDRICAL = Pattern.compile(
+        "(equirectangular|equidistant[ _]cylindrical)", Pattern.CASE_INSENSITIVE);
 
     /** Known CRS type keywords */
     private static final Set<String> KNOWN_TYPES = new HashSet<>(Arrays.asList(
@@ -94,12 +99,22 @@ public final class WktUtils {
                 normalizedProjName.equals("lambert cylindrical equal area") ||
                 stripped.equals("lambert cylindrical equal area spherical") ||
                 normalizedProjName.equals("lambert cylindrical equal area (spherical)") ||
-                normalizedProjName.equals("equidistant cylindrical") ||
-                normalizedProjName.equals("equirectangular")) {
+                isEquidistantCylindrical(projName)) {
                 def.setLatTs(def.getLat1());
                 def.setLat1(null);
             }
         }
+    }
+
+    /**
+     * Whether a WKT projection or method name is an Equidistant Cylindrical one:
+     * Equirectangular, Equidistant_Cylindrical, Equidistant Cylindrical (Spherical),
+     * Equidistant_Cylindrical_Ellipsoidal and so on. The standard parallel of these
+     * methods is their latitude of true scale and not their latitude of origin.
+     * Mirrors: wkt-parser/util.js isEquidistantCylindrical()
+     */
+    static boolean isEquidistantCylindrical(String projName) {
+        return projName != null && EQUIDISTANT_CYLINDRICAL.matcher(projName).lookingAt();
     }
 
     /**
@@ -311,14 +326,38 @@ public final class WktUtils {
             wkt.put("b", wkt.get("a"));
         }
 
+        // Angular parameters are in the unit of the GEOGCS, e.g. grads for NTF (Paris)
+        // (wkt-parser 0fd085c). PRIMEM above stays in degrees, as GDAL and Esri write it.
+        Function<Double, Double> toRadians = angularUnitToRadians(geogcs);
+
         // Handle rectified_grid_angle - convert to radians
         Object rectAngle = wkt.get("rectified_grid_angle");
         if (rectAngle != null) {
-            wkt.put("rectified_grid_angle", d2r(toDouble(rectAngle)));
+            wkt.put("rectified_grid_angle", toRadians.apply(toDouble(rectAngle)));
         }
 
         // Apply parameter renaming
-        applyRenaming(wkt);
+        applyRenaming(wkt, toRadians);
+    }
+
+    /**
+     * The conversion to radians of a WKT1 CRS's angular parameters: by the factor of
+     * its GEOGCS UNIT, or by the exact degree when there is no such unit or its factor
+     * is a degree written with any number of digits.
+     */
+    @SuppressWarnings("unchecked")
+    private static Function<Double, Double> angularUnitToRadians(Map<String, Object> geogcs) {
+        if (geogcs != null && geogcs.get("UNIT") instanceof Map) {
+            Object convert = ((Map<String, Object>) geogcs.get("UNIT")).get("convert");
+            if (convert instanceof Number) {
+                double factor = ((Number) convert).doubleValue();
+                if (factor != 0 && Double.isFinite(factor)
+                        && Math.abs(factor / Values.D2R - 1) > 1e-9) {
+                    return value -> value * factor;
+                }
+            }
+        }
+        return WktUtils::d2r;
     }
 
     /**
@@ -370,7 +409,8 @@ public final class WktUtils {
      * Mirrors: wkt-parser/index.js rename() and list
      */
     @SuppressWarnings("unchecked")
-    private static void applyRenaming(Map<String, Object> wkt) {
+    private static void applyRenaming(Map<String, Object> wkt,
+                                      Function<Double, Double> toRadians) {
         // Get to_meter for false easting/northing conversion
         final double toMeter = wkt.containsKey("to_meter") ? toDouble(wkt.get("to_meter")) : 1.0;
         
@@ -399,22 +439,25 @@ public final class WktUtils {
             {"k0", "scale_factor", null},
             {"latitude_of_center", "Latitude_Of_Center", null},
             {"latitude_of_center", "Latitude_of_center", null},
-            {"lat0", "latitude_of_center", (Function<Double, Double>) WktUtils::d2r},
+            {"lat0", "latitude_of_center", toRadians},
             {"longitude_of_center", "Longitude_Of_Center", null},
             {"longitude_of_center", "Longitude_of_center", null},
-            {"longc", "longitude_of_center", (Function<Double, Double>) WktUtils::d2r},
+            {"longc", "longitude_of_center", toRadians},
             {"x0", "false_easting", (Function<Double, Double>) v -> v * toMeter},
             {"y0", "false_northing", (Function<Double, Double>) v -> v * toMeter},
-            {"long0", "central_meridian", (Function<Double, Double>) WktUtils::d2r},
-            {"lat0", "latitude_of_origin", (Function<Double, Double>) WktUtils::d2r},
-            {"lat0", "standard_parallel_1", (Function<Double, Double>) WktUtils::d2r},
-            {"lat1", "standard_parallel_1", (Function<Double, Double>) WktUtils::d2r},
-            {"lat1", "pseudo_standard_parallel_1", (Function<Double, Double>) WktUtils::d2r},
-            {"lat2", "standard_parallel_2", (Function<Double, Double>) WktUtils::d2r},
+            {"long0", "central_meridian", toRadians},
+            {"lat0", "latitude_of_origin", toRadians},
+            {"lat1", "standard_parallel_1", toRadians},
+            {"lat1", "pseudo_standard_parallel_1", toRadians},
+            {"lat2", "standard_parallel_2", toRadians},
             {"azimuth", "Azimuth", null},
-            {"alpha", "azimuth", (Function<Double, Double>) WktUtils::d2r},
-            {"h", "satellite_height", null},
-            {"h", "Satellite_Height", null},
+            {"alpha", "azimuth", toRadians},
+            // A height is a linear parameter, in the unit of the projected CRS like the
+            // false origin (wkt-parser b157549 for Height; PROJ reads satellite_height
+            // the same way). Every one maps to the single h, in metres.
+            {"h", "Height", (Function<Double, Double>) v -> v * toMeter},
+            {"h", "satellite_height", (Function<Double, Double>) v -> v * toMeter},
+            {"h", "Satellite_Height", (Function<Double, Double>) v -> v * toMeter},
             {"srsCode", "name", null}
         };
 
@@ -423,6 +466,15 @@ public final class WktUtils {
             String inName = (String) rule[1];
             Function<Double, Double> transformer = (Function<Double, Double>) rule[2];
             rename(wkt, outName, inName, transformer);
+        }
+
+        // Without a latitude of origin, a lone standard parallel is also the origin
+        // (Lambert_Conformal_Conic with only Standard_Parallel_1, for example). Not for
+        // Equidistant Cylindrical, whose standard parallel is its latitude of true
+        // scale: its origin stays on the equator (wkt-parser 6a5ceff).
+        Object projName = wkt.get("projName");
+        if (!isEquidistantCylindrical(projName == null ? null : projName.toString())) {
+            rename(wkt, "lat0", "standard_parallel_1", toRadians);
         }
     }
 
