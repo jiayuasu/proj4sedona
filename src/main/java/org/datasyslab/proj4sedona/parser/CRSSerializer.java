@@ -248,9 +248,8 @@ public final class CRSSerializer {
         boolean isOmerc = "omerc".equals(normProj);
         boolean isKrovak = "krovak".equals(normProj);
         // ob_tran hands the parameters it does not use itself to its inner projection,
-        // so +alpha and +hyperbolic are decided by that projection
-        String innerProj = "ob_tran".equals(normProj) && params.oProj != null
-            ? normalizeProjName(params.oProj) : normProj;
+        // so the parameters and flags of a projection are decided by that one
+        String innerProj = innerProjection(normProj, params);
 
         // Projection name. normalizeProjName maps any WKT/GeoTools method name or
         // registered alias to the PROJ short code, so a CRS that round-tripped
@@ -397,7 +396,7 @@ public final class CRSSerializer {
 
         // The heights: +h of geos and tpers, and +h_0 of col_urban, which a WKT or
         // PROJJSON definition holds as h
-        if ("col_urban".equals(innerProjection(normProj, params))) {
+        if ("col_urban".equals(innerProj)) {
             sb.append(" +h_0=").append(ColombiaUrban.resolveOriginHeight(params));
         } else {
             if (params.h != null) {
@@ -445,7 +444,7 @@ public final class CRSSerializer {
         if (params.tilt != null) {
             sb.append(" +tilt=").append(formatAngle(params.tilt * RAD_TO_DEG));
         }
-        if ("labrd".equals(innerProjection(normProj, params))) {
+        if ("labrd".equals(innerProj)) {
             // The azimuth of the central line, which WKT and PROJJSON carry as alpha
             sb.append(" +azi=").append(formatAngle(
                 Laborde.resolveAzimuth(params) * RAD_TO_DEG));
@@ -532,7 +531,7 @@ public final class CRSSerializer {
         if (isHyperbolicCassini(innerProj, params)) {
             sb.append(" +hyperbolic");
         }
-        if (isGuamProjection(innerProjection(normProj, params), params)) {
+        if (isGuamProjection(innerProj, params)) {
             sb.append(" +guam");
         }
         if (Boolean.TRUE.equals(params.rA)) {
