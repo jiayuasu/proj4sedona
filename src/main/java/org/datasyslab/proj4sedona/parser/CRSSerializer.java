@@ -15,6 +15,7 @@ import org.datasyslab.proj4sedona.core.DatumParams;
 import org.datasyslab.proj4sedona.core.Proj;
 import org.datasyslab.proj4sedona.core.ProjectionDef;
 import org.datasyslab.proj4sedona.defs.Defs;
+import org.datasyslab.proj4sedona.projection.CassiniSoldner;
 import org.datasyslab.proj4sedona.projection.Krovak;
 import org.datasyslab.proj4sedona.projection.ProjectionParams;
 import org.datasyslab.proj4sedona.projection.ProjectionRegistry;
@@ -489,6 +490,9 @@ public final class CRSSerializer {
         }
 
         // Flags
+        if (isHyperbolicCassini(normProj, params)) {
+            sb.append(" +hyperbolic");
+        }
         if (Boolean.TRUE.equals(params.rA)) {
             sb.append(" +R_A");
         }
@@ -2551,6 +2555,7 @@ public final class CRSSerializer {
                     || (!parameterizedUtm && (!Objects.equals(params.zone, refParams.zone)
                         || booleanValue(params.utmSouth) != booleanValue(refParams.utmSouth)))
                     || booleanValue(params.rA) != booleanValue(refParams.rA)
+                    || CassiniSoldner.isHyperbolic(params) != CassiniSoldner.isHyperbolic(refParams)
                     || booleanValue(params.approx) != booleanValue(refParams.approx)
                     || booleanValue(params.over) != booleanValue(refParams.over)
                     || booleanValue(params.noUoff) != booleanValue(refParams.noUoff)
@@ -3085,6 +3090,9 @@ public final class CRSSerializer {
             return isKrovakNorthOrientated(params)
                 ? "Krovak (North Orientated)" : "Krovak";
         }
+        if (isHyperbolicCassini(proj, params)) {
+            return "Hyperbolic Cassini-Soldner";
+        }
         if (isPolarStereographic(proj, params)) {
             return isPolarStereographicVariantB(proj, params)
                 ? "Polar Stereographic (variant B)"
@@ -3318,6 +3326,12 @@ public final class CRSSerializer {
         }
         if (Boolean.TRUE.equals(params.rA)) {
             throw unsupportedStandardParameter("+R_A cannot be represented losslessly");
+        }
+        if (format == StandardFormat.WKT1 && isHyperbolicCassini(proj, params)) {
+            // WKT1 has no such method (PROJ refuses the export as well); writing plain
+            // Cassini_Soldner would silently drop the hyperbolic term
+            throw unsupportedStandardParameter(
+                "Hyperbolic Cassini-Soldner has no WKT1 representation");
         }
         boolean approximateTransverseMercator =
             isApproximateTransverseMercator(proj, params);
@@ -3602,6 +3616,11 @@ public final class CRSSerializer {
         String normalized = ProjectionRegistry.getNormalizedProjName(
             projectionName.toLowerCase(Locale.ROOT));
         return "fast_transverse_mercator".equals(normalized);
+    }
+
+    /** Cassini-Soldner in its hyperbolic variant (EPSG method 9833). */
+    private static boolean isHyperbolicCassini(String proj, ProjectionParams params) {
+        return "cass".equals(proj) && CassiniSoldner.isHyperbolic(params);
     }
 
     /** The canonical PROJ axis forms distinguish the two EPSG Krovak methods. */

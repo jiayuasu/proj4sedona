@@ -157,6 +157,9 @@ public class ProjectionParams {
     /** Allow longitude values outside ±180° (+over) - prevents wrapping */
     public Boolean over;
 
+    /** Hyperbolic Cassini-Soldner (+hyperbolic), EPSG method 9833 */
+    public Boolean hyperbolic;
+
     /** Oblique Mercator without origin offset (+no_uoff / +no_off, variant A) */
     public Boolean noUoff;
 

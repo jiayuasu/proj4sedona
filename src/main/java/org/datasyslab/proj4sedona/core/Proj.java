@@ -440,6 +440,7 @@ public class Proj {
         // Flags
         p.rA = def.getRA();
         p.approx = def.getApprox();
+        p.hyperbolic = def.getHyperbolic();
         p.over = def.getOver();
 
         // Original

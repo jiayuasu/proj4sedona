@@ -104,10 +104,12 @@ double[] result = Proj4.proj4(
 
 ### Cassini-Soldner
 
-Transverse cylindrical projection, true to scale along the central meridian. Used by older national and cadastral grids (e.g. EPSG:2066).
+Transverse cylindrical projection, true to scale along the central meridian. Used by older national and cadastral grids (e.g. EPSG:2066). The ellipsoidal form follows PROJ: the inverse is refined by iteration, and returns no result where it does not converge.
+
+`+hyperbolic`, or the method name `Hyperbolic Cassini-Soldner` (EPSG method 9833), selects the hyperbolic variant used by EPSG:3139 (Vanua Levu Grid). It is exported as `+hyperbolic` in a PROJ string and as that method in WKT2 and PROJJSON; WKT1 has no such method, so the WKT1 exporter rejects it.
 
 - PROJ name: `cass`
-- Aliases: `Cassini`, `Cassini_Soldner`
+- Aliases: `Cassini`, `Cassini_Soldner`, `Hyperbolic_Cassini_Soldner`
 
 ```java
 double[] result = Proj4.proj4(
