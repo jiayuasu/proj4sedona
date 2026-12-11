@@ -91,7 +91,7 @@ class WktParserFixtureParityTest {
         pending.put(60, "087d1e3: alternative WKT2 keywords");
         pending.put(61, "0fd085c: WKT1 parameters in the GEOGCS angular unit");
         pending.put(62, "0fd085c: WKT1 parameters in the GEOGCS angular unit");
-        pending.put(63, "aa8819e, 12974ed: lowercase exponent, Coordinate Frame rotation");
+        pending.put(63, "12974ed: Coordinate Frame rotation in a BoundCRS");
         return Collections.unmodifiableMap(pending);
     }
 

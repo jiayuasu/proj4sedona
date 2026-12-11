@@ -30,7 +30,9 @@ public class WktTokenizer {
     private static final Pattern LATIN = Pattern.compile("[A-Za-z]");
     private static final Pattern KEYWORD_CHAR = Pattern.compile("[A-Za-z84_]");
     private static final Pattern END_THINGS = Pattern.compile("[,\\]]");
-    private static final Pattern DIGITS = Pattern.compile("[\\d.E\\-+]");
+    // A number starts with a digit, sign or point (a letter starts a keyword), and its
+    // exponent may be written with either case (wkt-parser aa8819e)
+    private static final Pattern DIGITS = Pattern.compile("[\\d.Ee\\-+]");
 
     // Parser state
     private String text;
