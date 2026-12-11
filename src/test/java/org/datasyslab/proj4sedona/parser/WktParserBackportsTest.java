@@ -190,4 +190,85 @@ class WktParserBackportsTest {
             assertEquals("geogcrs", ast.get(0));
         }
     }
+
+    /** wkt-parser 087d1e3: the alternative WKT2 keywords. */
+    @Nested
+    class AlternativeWkt2Keywords {
+
+        /** WKT2:2015 simplified: plain UNIT keywords, so only the CRS keyword says WKT2. */
+        private String simplified(String crs, String datum, String ellipsoid, String primem) {
+            return crs + "[\"WGS 84\"," + datum + "[\"World Geodetic System 1984\","
+                    + ellipsoid + "[\"WGS 84\",6378137,298.257223563]],"
+                    + primem + "[\"Greenwich\",0],"
+                    + "CS[ellipsoidal,2],AXIS[\"latitude\",north],AXIS[\"longitude\",east],"
+                    + "UNIT[\"degree\",0.0174532925199433]]";
+        }
+
+        @Test
+        void aGeographicCrsMayUseEveryAlternativeKeyword() {
+            ProjectionDef preferred =
+                    WktParser.parse(simplified("GEOGCRS", "DATUM", "ELLIPSOID", "PRIMEM"));
+            ProjectionDef alternative = WktParser.parse(
+                    simplified("GEOGRAPHICCRS", "TRF", "SPHEROID", "PRIMEMERIDIAN"));
+
+            assertEquals("longlat", alternative.getProjName());
+            assertEquals(6378137.0, alternative.getA(), 0.0);
+            assertEquals(298.257223563, alternative.getRf(), 0.0);
+            assertEquals(preferred.getAxis(), alternative.getAxis());
+            assertEquals(preferred.getUnits(), alternative.getUnits());
+        }
+
+        @Test
+        void geodeticDatumIsAnAlternativeForDatum() {
+            ProjectionDef def = WktParser.parse(
+                    simplified("GEODETICCRS", "GEODETICDATUM", "ELLIPSOID", "PRIMEM"));
+
+            assertEquals("longlat", def.getProjName());
+            assertEquals(6378137.0, def.getA(), 0.0);
+        }
+
+        @Test
+        void alternativeKeywordsAreCaseInsensitiveToo() {
+            ProjectionDef def = WktParser.parse(
+                    simplified("GeographicCrs", "Trf", "Spheroid", "PrimeMeridian"));
+
+            assertEquals("longlat", def.getProjName());
+            assertEquals(6378137.0, def.getA(), 0.0);
+        }
+
+        @Test
+        void theAlternativeCrsKeywordsMarkADocumentAsWkt2() {
+            assertTrue(WktParser.isWkt2(
+                    simplified("GEOGRAPHICCRS", "DATUM", "ELLIPSOID", "PRIMEM")));
+            assertTrue(WktParser.isWkt2(
+                    simplified("GEODETICCRS", "DATUM", "ELLIPSOID", "PRIMEM")));
+            assertTrue(WktParser.isWkt2("PROJECTEDCRS[\"x\",BASEGEODCRS[\"y\"]]"));
+        }
+
+        @Test
+        void projectionIsAnAlternativeForMethod() {
+            String wkt = "PROJECTEDCRS[\"WGS 84 / UTM zone 32N\","
+                    + "BASEGEOGCRS[\"WGS 84\",TRF[\"World Geodetic System 1984\","
+                    + "SPHEROID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]]],"
+                    + "PRIMEMERIDIAN[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]]],"
+                    + "CONVERSION[\"UTM zone 32N\",PROJECTION[\"Transverse Mercator\","
+                    + "ID[\"EPSG\",9807]],"
+                    + "PARAMETER[\"Latitude of natural origin\",0,"
+                    + "ANGLEUNIT[\"degree\",0.0174532925199433]],"
+                    + "PARAMETER[\"Longitude of natural origin\",9,"
+                    + "ANGLEUNIT[\"degree\",0.0174532925199433]],"
+                    + "PARAMETER[\"Scale factor at natural origin\",0.9996,SCALEUNIT[\"unity\",1]],"
+                    + "PARAMETER[\"False easting\",500000,LENGTHUNIT[\"metre\",1]],"
+                    + "PARAMETER[\"False northing\",0,LENGTHUNIT[\"metre\",1]]],"
+                    + "CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1]],"
+                    + "AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1]]]";
+
+            ProjectionDef def = WktParser.parse(wkt);
+
+            assertEquals("Transverse Mercator", def.getProjName());
+            assertEquals(0.9996, def.getK0(), 0.0);
+            assertEquals(Math.toRadians(9), def.getLong0(), 1e-15);
+            assertEquals(500000.0, def.getX0(), 0.0);
+        }
+    }
 }

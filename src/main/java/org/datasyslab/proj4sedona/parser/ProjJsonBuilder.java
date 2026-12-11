@@ -25,6 +25,33 @@ public final class ProjJsonBuilder {
     private static final Pattern AXIS_NAME_WITH_ABBREVIATION =
         Pattern.compile("^(.*?)\\s*\\(([^()]*)\\)$");
 
+    /**
+     * The alternative WKT2 keywords and their preferred form (ISO 19162:2015 and 2019).
+     * Mirrors wkt-parser's {@code preferredKeywords}.
+     */
+    private static final Map<String, String> PREFERRED_KEYWORDS = preferredKeywords();
+
+    private static Map<String, String> preferredKeywords() {
+        Map<String, String> preferred = new HashMap<>();
+        preferred.put("GEODETICCRS", "GEODCRS");
+        preferred.put("GEOGRAPHICCRS", "GEOGCRS");
+        preferred.put("PROJECTEDCRS", "PROJCRS");
+        preferred.put("GEODETICDATUM", "DATUM");
+        preferred.put("TRF", "DATUM");
+        preferred.put("SPHEROID", "ELLIPSOID");
+        preferred.put("PRIMEMERIDIAN", "PRIMEM");
+        preferred.put("PROJECTION", "METHOD");
+        preferred.put("VERTICALCRS", "VERTCRS");
+        preferred.put("VERTICALDATUM", "VDATUM");
+        preferred.put("VRF", "VDATUM");
+        preferred.put("ENGINEERINGCRS", "ENGCRS");
+        preferred.put("ENGINEERINGDATUM", "EDATUM");
+        preferred.put("PARAMETRICDATUM", "PDATUM");
+        preferred.put("TIMEDATUM", "TDATUM");
+        preferred.put("TEMPORALQUANTITY", "TIMEUNIT");
+        return preferred;
+    }
+
     private ProjJsonBuilder() {
         // Utility class
     }
@@ -44,8 +71,9 @@ public final class ProjJsonBuilder {
     }
 
     /**
-     * A copy of a WKT2 node with every keyword in upper case: WKT2 keywords are case
-     * insensitive (ISO 19162, 6.5; wkt-parser 6d0e49c). Only the keyword that opens a
+     * A copy of a WKT2 node with every keyword in its upper case, preferred form. WKT2
+     * keywords are case insensitive (ISO 19162, 6.5; wkt-parser 6d0e49c) and several
+     * have an alternative spelling (wkt-parser 087d1e3). Only the keyword that opens a
      * node changes. Quoted text and enumerated values such as {@code Cartesian} or
      * {@code geocentricX} keep their spelling.
      */
@@ -57,7 +85,8 @@ public final class ProjJsonBuilder {
             if (child instanceof List) {
                 normalized.add(normalizeKeywords((List<Object>) child));
             } else if (i == 0 && child instanceof String) {
-                normalized.add(((String) child).toUpperCase(Locale.ROOT));
+                String keyword = ((String) child).toUpperCase(Locale.ROOT);
+                normalized.add(PREFERRED_KEYWORDS.getOrDefault(keyword, keyword));
             } else {
                 normalized.add(child);
             }

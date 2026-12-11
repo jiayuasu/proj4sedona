@@ -23,7 +23,7 @@ Proj fromJson = new Proj("{\"type\": \"ProjectedCRS\", ...}");
 |--------|-------------------|
 | PROJ string | Starts with `+` |
 | WKT1 | Contains `[`, or is a node written with parentheses, and starts with `PROJCS`, `GEOGCS`, `GEOCCS`, or `LOCAL_CS` |
-| WKT2 | Contains `[`, or is a node written with parentheses, and starts with `PROJCRS`, `GEOGCRS`, `GEODCRS`, `BOUNDCRS`, or `VERTCRS` |
+| WKT2 | Contains `[`, or is a node written with parentheses, and starts with `PROJCRS`, `GEOGCRS`, `GEODCRS`, `BOUNDCRS`, or `VERTCRS`, or with the alternative `PROJECTEDCRS`, `GEOGRAPHICCRS`, or `GEODETICCRS` |
 | PROJJSON | Starts with `{` |
 | Authority code | Matches pattern `AUTHORITY:CODE` (e.g., `EPSG:4326`, `ESRI:102001`, `IAU_2015:49900`) |
 | Shorthand alias | Matches a pre-registered name like `WGS84` or `GOOGLE` |
@@ -132,6 +132,9 @@ Both WKT versions are read leniently where the standards allow more than one spe
 - Numbers may use an exponent in either case (`2.19e-07` or `2.19E-07`).
 - WKT2 keywords are case insensitive: `projcrs[...]` and `Geogcrs[...]` are read like
   `PROJCRS[...]` and `GEOGCRS[...]`.
+- WKT2's alternative keywords are read like their preferred forms: `PROJECTEDCRS`,
+  `GEOGRAPHICCRS`, `GEODETICCRS`, `GEODETICDATUM` and `TRF` (for `DATUM`), `SPHEROID`,
+  `PRIMEMERIDIAN`, and `PROJECTION` (for `METHOD`).
 
 ### Detecting WKT Version
 

@@ -55,9 +55,15 @@ public enum WktVersion {
         // WKT2_2015_SIMPLIFIED convention drops the typed unit keywords
         // (LENGTHUNIT/ANGLEUNIT become UNIT), so without it a simplified GEODCRS
         // document would fall through to the WKT1 branch via its UNIT node.
+        // The alternative keywords PROJECTEDCRS, GEOGRAPHICCRS and GEODETICCRS
+        // (wkt-parser 087d1e3 reads them, but detects them through a typed unit
+        // keyword only) are listed for the same reason.
         if (normalizedWkt.contains("PROJCRS") ||
             normalizedWkt.contains("GEOGCRS") ||
             normalizedWkt.contains("GEODCRS") ||
+            normalizedWkt.contains("PROJECTEDCRS") ||
+            normalizedWkt.contains("GEOGRAPHICCRS") ||
+            normalizedWkt.contains("GEODETICCRS") ||
             normalizedWkt.contains("BOUNDCRS") ||
             normalizedWkt.contains("VERTCRS") ||
             normalizedWkt.contains("LENGTHUNIT") ||

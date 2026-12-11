@@ -83,9 +83,6 @@ class WktParserFixtureParityTest {
         pending.put(55, "15d3733: compound CRS through its horizontal CRS");
         pending.put(56, "15d3733: compound CRS through its horizontal CRS");
         pending.put(57, "15d3733: compound CRS through its horizontal CRS");
-        pending.put(58, "087d1e3: alternative WKT2 keywords");
-        pending.put(59, "087d1e3: alternative WKT2 keywords");
-        pending.put(60, "087d1e3: alternative WKT2 keywords");
         pending.put(61, "0fd085c: WKT1 parameters in the GEOGCS angular unit");
         pending.put(62, "0fd085c: WKT1 parameters in the GEOGCS angular unit");
         pending.put(63, "12974ed: Coordinate Frame rotation in a BoundCRS");
