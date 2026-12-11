@@ -1,3 +1,5 @@
 # Python dependencies for pyproj reference data generation
-pyproj>=3.7.2
+# 3.8.0 is the first release that bundles PROJ 9.8, whose Equidistant Cylindrical is
+# ellipsoidal on an ellipsoid (EPSG:1028); it needs Python 3.12 or later.
+pyproj>=3.8.0
 numpy>=1.24.0

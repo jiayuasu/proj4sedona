@@ -59,7 +59,7 @@ double[] resultSouth = Proj4.proj4(
 
 ### Equidistant Cylindrical (Plate Carree)
 
-Equidistant cylindrical projection. Maps longitude and latitude directly to x and y.
+Equidistant cylindrical projection. On a sphere it maps longitude and latitude directly to x and y (EPSG method 1029). On an ellipsoid it uses the ellipsoidal formulas of EPSG method 1028, as PROJ 9.8 does: northings follow the meridian arc, and eastings are scaled at the standard parallel `+lat_ts`.
 
 - PROJ name: `eqc`
 - Aliases: `Equidistant_Cylindrical`, `Plate_Carree`, `Equirectangular`

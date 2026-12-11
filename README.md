@@ -320,7 +320,9 @@ Run benchmarks against pyproj:
 The strict `-Pbenchmarks` profile requires `python3` on `PATH` with the `pyproj` and
 NumPy packages installed. The build intentionally fails when Python or either package
 is missing, because the parity gate cannot validate results without its reference
-implementation.
+implementation. The reference is pyproj 3.8.0 or later (PROJ 9.8), which needs Python
+3.12 or later: older PROJ releases apply the spherical Equidistant Cylindrical formulas
+on an ellipsoid, so the parity gate fails against them.
 
 ```bash
 mvn verify -Pbenchmarks
