@@ -108,7 +108,10 @@ Proj utm18 = new Proj(wkt1Proj);
 
 ## WKT2
 
-Well-Known Text version 2 (ISO 19162):
+Well-Known Text version 2 (ISO 19162). The semi-major axis of an `ELLIPSOID` is read in
+the ellipsoid's own length unit, so
+`ELLIPSOID["Clarke 1880 (international foot)",20926202,293.466307655635,LENGTHUNIT["foot",0.3048]]`
+is 6378306.3696 m. Every export writes the axis in metres.
 
 ```java
 String wkt2 = "GEOGCRS[\"WGS 84\"," +

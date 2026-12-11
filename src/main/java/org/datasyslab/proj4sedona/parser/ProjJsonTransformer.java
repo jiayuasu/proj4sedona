@@ -999,8 +999,11 @@ public final class ProjJsonTransformer {
         if (semiMajor == null || inverseFlattening == null) {
             return false;
         }
-        return Math.abs(parseFiniteDouble(semiMajor, "target semi-major axis")
-                - 6378137.0) < 1e-6
+        // A semi-major axis may be a value with its unit, as for any ellipsoid
+        double semiMajorMetres = semiMajor instanceof Map
+            ? lengthInMetres(semiMajor)
+            : parseFiniteDouble(semiMajor, "target semi-major axis");
+        return Math.abs(semiMajorMetres - 6378137.0) < 1e-6
             && Math.abs(parseFiniteDouble(
                     inverseFlattening, "target inverse flattening")
                 - 298.257223563) < 1e-9;

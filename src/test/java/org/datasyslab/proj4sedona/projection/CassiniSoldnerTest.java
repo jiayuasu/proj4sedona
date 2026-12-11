@@ -44,13 +44,12 @@ class CassiniSoldnerTest {
             + "+y_0=334519.953768 +a=6378306.3696 +b=6356571.996 +units=link +no_defs";
     private static final String VANUA_LEVU_HYPERBOLIC =
         VANUA_LEVU_GRID.replace("+proj=cass ", "+proj=cass +hyperbolic ");
-    // EPSG:3139 as WKT2. EPSG gives the ellipsoid as 20926202 international feet. It is
-    // written in metres here (6378306.3696, the same figure) because the WKT2 reader does
-    // not apply the length unit of an ELLIPSOID yet.
+    // EPSG:3139 as WKT2 (projinfo EPSG:3139 -o WKT2:2019). EPSG gives the ellipsoid as
+    // 20926202 international feet, which is 6378306.3696 m.
     private static final String VANUA_LEVU_WKT2 =
         "PROJCRS[\"Vanua Levu 1915 / Vanua Levu Grid\",BASEGEOGCRS[\"Vanua Levu 1915\",DATUM[\"Van"
-            + "ua Levu 1915\",ELLIPSOID[\"Clarke 1880 (international foot)\",6378306.3696,293.466307655635"
-            + ",LENGTHUNIT[\"metre\",1]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199"
+            + "ua Levu 1915\",ELLIPSOID[\"Clarke 1880 (international foot)\",20926202,293.466307655635"
+            + ",LENGTHUNIT[\"foot\",0.3048]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199"
             + "433]],ID[\"EPSG\",4748]],CONVERSION[\"Vanua Levu Grid\",METHOD[\"Hyperbolic Cassini-Soldn"
             + "er\",ID[\"EPSG\",9833]],PARAMETER[\"Latitude of natural origin\",-16.25,ANGLEUNIT[\"degree"
             + "\",0.0174532925199433],ID[\"EPSG\",8801]],PARAMETER[\"Longitude of natural origin\",179.3"

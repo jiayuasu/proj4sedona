@@ -356,7 +356,11 @@ public final class ProjJsonBuilder {
     }
 
     /**
-     * Convert ELLIPSOID node.
+     * Convert ELLIPSOID node. Its semi-major axis is in the ellipsoid's own length unit
+     * (EPSG:7055 Clarke 1880 is 20926202 international feet) and in metres without one.
+     * As in PROJJSON, an axis in another unit than the metre is written with that unit,
+     * and the transformer converts it. In an ELLIPSOID the plain UNIT keyword of
+     * ISO 19162:2015 can only be a length unit.
      */
     private static void convertEllipsoid(List<Object> node, Map<String, Object> result) {
         result.put("type", "Ellipsoid");
@@ -368,6 +372,27 @@ public final class ProjJsonBuilder {
         }
         if (node.size() > 3) {
             result.put("inverse_flattening", parseDouble(node.get(3)));
+        }
+
+        List<Object> unitNode = findNodeAny(node, "LENGTHUNIT", "UNIT");
+        if (unitNode != null) {
+            Map<String, Object> unit = convertUnit(unitNode);
+            unit.put("type", "LinearUnit");
+            applySemiMajorAxisUnit(result, unit);
+        }
+    }
+
+    /** Write a semi-major axis that is not in metres as a value with its unit. */
+    private static void applySemiMajorAxisUnit(Map<String, Object> ellipsoid,
+                                               Map<String, Object> unit) {
+        Object semiMajorAxis = ellipsoid.get("semi_major_axis");
+        Object factor = unit.get("conversion_factor");
+        if (semiMajorAxis instanceof Number && factor instanceof Number
+                && ((Number) factor).doubleValue() != 1.0) {
+            Map<String, Object> valueAndUnit = new HashMap<>();
+            valueAndUnit.put("value", semiMajorAxis);
+            valueAndUnit.put("unit", unit);
+            ellipsoid.put("semi_major_axis", valueAndUnit);
         }
     }
 
@@ -655,16 +680,7 @@ public final class ProjJsonBuilder {
                 }
             }
         }
-        // Handle semi_major_axis scaling
-        if (result.containsKey("semi_major_axis") && unit.containsKey("conversion_factor")) {
-            Object convFactor = unit.get("conversion_factor");
-            if (convFactor instanceof Number && ((Number) convFactor).doubleValue() != 1.0) {
-                Map<String, Object> smaObj = new HashMap<>();
-                smaObj.put("value", result.get("semi_major_axis"));
-                smaObj.put("unit", unit);
-                result.put("semi_major_axis", smaObj);
-            }
-        }
+        applySemiMajorAxisUnit(result, unit);
     }
 
     // Helper methods
