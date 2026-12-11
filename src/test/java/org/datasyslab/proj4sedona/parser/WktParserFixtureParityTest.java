@@ -44,7 +44,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>A property upstream leaves undefined must be unset here too, except for the
  * defaults this port fills in while parsing (see {@link #isParseTimeDefault}).
  *
- * <p>To advance the pin, replace the JSON with the new tag's file, update
+ * <p>wkt-parser is MIT licensed, and the copy carries its copyright and permission
+ * notice: {@code wkt-parser-fixtures.LICENSE.md}, next to the JSON, is the tag's
+ * {@code LICENSE.md}. {@link #fixturesCarryTheUpstreamLicense} keeps the two together.
+ *
+ * <p>To advance the pin, replace the JSON and the license with the new tag's files, update
  * {@link #UPSTREAM_TAG} and {@link #FIXTURES}, and port whatever then fails.
  */
 class WktParserFixtureParityTest {
@@ -56,6 +60,8 @@ class WktParserFixtureParityTest {
             "https://github.com/proj4js/wkt-parser/blob/" + UPSTREAM_TAG
                     + "/test/test-fixtures.json";
     private static final int FIXTURES = 64;
+    private static final String LICENSE_RESOURCE =
+            "/org/datasyslab/proj4sedona/parser/wkt-parser-fixtures.LICENSE.md";
 
     private static final String[] NUMERIC = {
         "to_meter", "from_greenwich", "a", "rf", "k0", "x0", "y0", "h", "long0", "longc",
@@ -288,6 +294,32 @@ class WktParserFixtureParityTest {
         String text = (code.isJsonPrimitive() ? code.getAsString() : code.toString())
                 .replaceAll("\\s+", " ");
         return text.length() > 70 ? text.substring(0, 70) + "..." : text;
+    }
+
+    /**
+     * The MIT license asks that its copyright and permission notice go with every copy.
+     * The fixture file is a copy, so the notice has to ship next to it.
+     */
+    @Test
+    void fixturesCarryTheUpstreamLicense() throws IOException {
+        InputStream input = WktParserFixtureParityTest.class.getResourceAsStream(LICENSE_RESOURCE);
+        assertNotNull(input, "missing " + LICENSE_RESOURCE + " next to " + RESOURCE);
+        StringBuilder text = new StringBuilder();
+        try (Reader reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {
+            char[] buffer = new char[4096];
+            int read;
+            while ((read = reader.read(buffer)) != -1) {
+                text.append(buffer, 0, read);
+            }
+        }
+        String license = text.toString().replaceAll("\\s+", " ");
+        assertTrue(license.contains("Copyright (c) 2014, Mike Adair, Richard Greenwood, "
+            + "Didier Richard, Stephen Irons, Olivier Terral and Calvin Metcalf"), "copyright notice");
+        assertTrue(license.contains("Permission is hereby granted, free of charge"),
+            "permission notice");
+        assertTrue(license.contains("The above copyright notice and this permission notice "
+            + "shall be included in all copies or substantial portions of the Software."),
+            "condition of the permission");
     }
 
     private static JsonArray load() throws IOException {
