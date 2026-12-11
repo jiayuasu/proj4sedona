@@ -5,9 +5,5 @@ Esri projection engine database documentation (https://github.com/Esri/projectio
 Copyright Esri, licensed under the Apache License, Version 2.0.
 
 The file src/main/resources/org/datasyslab/proj4sedona/constants/esri-aliases.tsv is
-generated from that repository by scripts/sync-esri-aliases.py. It carries Esri object names
-and codes only.
-
-The built-in PROJJSON resources for EPSG codes 3857, 4269 and 4326 were exported
-with PROJ 9.7.1 from the EPSG Geodetic Parameter Dataset v12.029.
-Source: IOGP, https://epsg.org/. Terms of use: https://epsg.org/terms-of-use.html.
+generated from that repository by scripts/sync-esri-aliases.py. It carries object names
+and codes only; no geodetic parameter dataset is bundled with this product.

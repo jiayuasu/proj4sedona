@@ -1,9 +1,5 @@
 package org.datasyslab.proj4sedona.defs;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -29,8 +25,8 @@ import java.util.Map;
  */
 public final class BuiltInCRSProvider implements CRSProvider {
 
-    /** Map from normalized authority:code to its definition */
-    private final Map<String, CRSResult> definitions;
+    /** Map from normalized authority:code to PROJ.4 string */
+    private final Map<String, String> definitions;
 
     /**
      * Creates a new provider and populates it with all built-in definitions.
@@ -57,20 +53,21 @@ public final class BuiltInCRSProvider implements CRSProvider {
     public CRSResult resolve(String authority, String code) {
         // Reconstruct the normalized key (uppercase authority)
         String key = authority.toUpperCase(Locale.ROOT) + ":" + code;
-        return definitions.get(key);
+        String proj4 = definitions.get(key);
+        return proj4 != null ? CRSResult.proj4(proj4) : null;
     }
 
     // ========== Population ==========
 
     private void populate() {
         // WGS84 - Geographic CRS
-        putWithMetadata(4326, "+title=WGS 84 (long/lat) +proj=longlat +ellps=WGS84 +datum=WGS84 +units=degrees");
+        put("EPSG:4326", "+title=WGS 84 (long/lat) +proj=longlat +ellps=WGS84 +datum=WGS84 +units=degrees");
 
         // NAD83 - North American Datum 1983
-        putWithMetadata(4269, "+title=NAD83 (long/lat) +proj=longlat +a=6378137.0 +b=6356752.31414036 +ellps=GRS80 +datum=NAD83 +units=degrees");
+        put("EPSG:4269", "+title=NAD83 (long/lat) +proj=longlat +a=6378137.0 +b=6356752.31414036 +ellps=GRS80 +datum=NAD83 +units=degrees");
 
         // Web Mercator (Pseudo-Mercator)
-        putWithMetadata(3857, "+title=WGS 84 / Pseudo-Mercator +proj=merc +a=6378137 +b=6378137 +lat_ts=0.0 +lon_0=0.0 +x_0=0.0 +y_0=0 +k=1.0 +units=m +nadgrids=@null +no_defs");
+        put("EPSG:3857", "+title=WGS 84 / Pseudo-Mercator +proj=merc +a=6378137 +b=6378137 +lat_ts=0.0 +lon_0=0.0 +x_0=0.0 +y_0=0 +k=1.0 +units=m +nadgrids=@null +no_defs");
 
         // UTM zones WGS84 (1–60, North and South)
         for (int zone = 1; zone <= 60; zone++) {
@@ -99,20 +96,6 @@ public final class BuiltInCRSProvider implements CRSProvider {
     }
 
     private void put(String key, String proj4) {
-        definitions.put(key, CRSResult.proj4(proj4));
-    }
-
-    // These shortcuts use longitude-first or spherical math. The EPSG definition
-    // supplies the authority's axes, datum and operation for metadata consumers.
-    private void putWithMetadata(int code, String proj4) {
-        try (InputStream input = BuiltInCRSProvider.class.getResourceAsStream(code + ".json")) {
-            if (input == null) {
-                throw new IllegalStateException("Missing built-in PROJJSON for EPSG:" + code);
-            }
-            String json = new String(input.readAllBytes(), StandardCharsets.UTF_8);
-            definitions.put("EPSG:" + code, CRSResult.proj4(proj4, json));
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        definitions.put(key, proj4);
     }
 }
