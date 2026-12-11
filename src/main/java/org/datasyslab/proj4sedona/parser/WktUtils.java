@@ -311,14 +311,38 @@ public final class WktUtils {
             wkt.put("b", wkt.get("a"));
         }
 
+        // Angular parameters are in the unit of the GEOGCS, e.g. grads for NTF (Paris)
+        // (wkt-parser 0fd085c). PRIMEM above stays in degrees, as GDAL and Esri write it.
+        Function<Double, Double> toRadians = angularUnitToRadians(geogcs);
+
         // Handle rectified_grid_angle - convert to radians
         Object rectAngle = wkt.get("rectified_grid_angle");
         if (rectAngle != null) {
-            wkt.put("rectified_grid_angle", d2r(toDouble(rectAngle)));
+            wkt.put("rectified_grid_angle", toRadians.apply(toDouble(rectAngle)));
         }
 
         // Apply parameter renaming
-        applyRenaming(wkt);
+        applyRenaming(wkt, toRadians);
+    }
+
+    /**
+     * The conversion to radians of a WKT1 CRS's angular parameters: by the factor of
+     * its GEOGCS UNIT, or by the exact degree when there is no such unit or its factor
+     * is a degree written with any number of digits.
+     */
+    @SuppressWarnings("unchecked")
+    private static Function<Double, Double> angularUnitToRadians(Map<String, Object> geogcs) {
+        if (geogcs != null && geogcs.get("UNIT") instanceof Map) {
+            Object convert = ((Map<String, Object>) geogcs.get("UNIT")).get("convert");
+            if (convert instanceof Number) {
+                double factor = ((Number) convert).doubleValue();
+                if (factor != 0 && Double.isFinite(factor)
+                        && Math.abs(factor / Values.D2R - 1) > 1e-9) {
+                    return value -> value * factor;
+                }
+            }
+        }
+        return WktUtils::d2r;
     }
 
     /**
@@ -370,7 +394,8 @@ public final class WktUtils {
      * Mirrors: wkt-parser/index.js rename() and list
      */
     @SuppressWarnings("unchecked")
-    private static void applyRenaming(Map<String, Object> wkt) {
+    private static void applyRenaming(Map<String, Object> wkt,
+                                      Function<Double, Double> toRadians) {
         // Get to_meter for false easting/northing conversion
         final double toMeter = wkt.containsKey("to_meter") ? toDouble(wkt.get("to_meter")) : 1.0;
         
@@ -399,20 +424,20 @@ public final class WktUtils {
             {"k0", "scale_factor", null},
             {"latitude_of_center", "Latitude_Of_Center", null},
             {"latitude_of_center", "Latitude_of_center", null},
-            {"lat0", "latitude_of_center", (Function<Double, Double>) WktUtils::d2r},
+            {"lat0", "latitude_of_center", toRadians},
             {"longitude_of_center", "Longitude_Of_Center", null},
             {"longitude_of_center", "Longitude_of_center", null},
-            {"longc", "longitude_of_center", (Function<Double, Double>) WktUtils::d2r},
+            {"longc", "longitude_of_center", toRadians},
             {"x0", "false_easting", (Function<Double, Double>) v -> v * toMeter},
             {"y0", "false_northing", (Function<Double, Double>) v -> v * toMeter},
-            {"long0", "central_meridian", (Function<Double, Double>) WktUtils::d2r},
-            {"lat0", "latitude_of_origin", (Function<Double, Double>) WktUtils::d2r},
-            {"lat0", "standard_parallel_1", (Function<Double, Double>) WktUtils::d2r},
-            {"lat1", "standard_parallel_1", (Function<Double, Double>) WktUtils::d2r},
-            {"lat1", "pseudo_standard_parallel_1", (Function<Double, Double>) WktUtils::d2r},
-            {"lat2", "standard_parallel_2", (Function<Double, Double>) WktUtils::d2r},
+            {"long0", "central_meridian", toRadians},
+            {"lat0", "latitude_of_origin", toRadians},
+            {"lat0", "standard_parallel_1", toRadians},
+            {"lat1", "standard_parallel_1", toRadians},
+            {"lat1", "pseudo_standard_parallel_1", toRadians},
+            {"lat2", "standard_parallel_2", toRadians},
             {"azimuth", "Azimuth", null},
-            {"alpha", "azimuth", (Function<Double, Double>) WktUtils::d2r},
+            {"alpha", "azimuth", toRadians},
             {"h", "satellite_height", null},
             {"h", "Satellite_Height", null},
             {"srsCode", "name", null}

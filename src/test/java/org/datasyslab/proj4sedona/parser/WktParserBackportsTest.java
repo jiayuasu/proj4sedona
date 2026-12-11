@@ -1,6 +1,7 @@
 package org.datasyslab.proj4sedona.parser;
 
 import org.datasyslab.proj4sedona.Proj4;
+import org.datasyslab.proj4sedona.core.Point;
 import org.datasyslab.proj4sedona.core.Proj;
 import org.datasyslab.proj4sedona.core.ProjectionDef;
 import org.datasyslab.proj4sedona.defs.Defs;
@@ -573,6 +574,89 @@ class WktParserBackportsTest {
             assertEquals(Math.toRadians(41), def.getLat0(), 1e-15);
             assertEquals(Math.toRadians(42.5), def.getLat1(), 1e-15);
             assertEquals(Math.toRadians(41.5), def.getLat2(), 1e-15);
+        }
+    }
+
+    /** wkt-parser 0fd085c: WKT1 projection parameters are in the GEOGCS angular unit. */
+    @Nested
+    class Wkt1ParametersInTheGeographicUnit {
+
+        private static final String GRAD = "UNIT[\"grad\",0.0157079632679489]";
+
+        private String ntfParis(String unit, String projection, String... parameters) {
+            return "PROJCS[\"NTF (Paris) / Lambert zone II\",GEOGCS[\"NTF (Paris)\","
+                    + "DATUM[\"Nouvelle_Triangulation_Francaise_Paris\","
+                    + "SPHEROID[\"Clarke 1880 (IGN)\",6378249.2,293.466021293627]],"
+                    + "PRIMEM[\"Paris\",2.33722917]," + unit + "],"
+                    + "PROJECTION[\"" + projection + "\"],"
+                    + String.join(",", parameters) + ",UNIT[\"metre\",1]]";
+        }
+
+        private String parameter(String name, double value) {
+            return "PARAMETER[\"" + name + "\"," + value + "]";
+        }
+
+        @Test
+        void aLatitudeInGradsIsConvertedFromGrads() {
+            ProjectionDef def = WktParser.parse(ntfParis(GRAD, "Lambert_Conformal_Conic_1SP",
+                    parameter("latitude_of_origin", 52), parameter("central_meridian", 0),
+                    parameter("scale_factor", 0.99987742),
+                    parameter("false_easting", 600000), parameter("false_northing", 2200000)));
+
+            // 52 grad = 46.8 degrees, as PROJ reads it (+lat_0=46.8)
+            assertEquals(Math.toRadians(46.8), def.getLat0(), 1e-12);
+            assertEquals(0.0, def.getLong0(), 0.0);
+            // the false origin stays in the projected unit and the meridian in degrees
+            assertEquals(600000.0, def.getX0(), 0.0);
+            assertEquals(Math.toRadians(2.33722917), def.getFromGreenwich(), 1e-12);
+        }
+
+        @Test
+        void everyAngularParameterIsConverted() {
+            ProjectionDef def = WktParser.parse(ntfParis(GRAD, "Hotine_Oblique_Mercator",
+                    parameter("latitude_of_center", 40), parameter("longitude_of_center", 20),
+                    parameter("azimuth", 60), parameter("rectified_grid_angle", 60),
+                    parameter("standard_parallel_1", 50), parameter("standard_parallel_2", 30),
+                    parameter("scale_factor", 1),
+                    parameter("false_easting", 0), parameter("false_northing", 0)));
+
+            assertEquals(Math.toRadians(36), def.getLat0(), 1e-12);
+            assertEquals(Math.toRadians(18), def.getLongc(), 1e-12);
+            assertEquals(Math.toRadians(54), def.getAlpha(), 1e-12);
+            assertEquals(Math.toRadians(54), def.getRectifiedGridAngle(), 1e-12);
+            assertEquals(Math.toRadians(45), def.getLat1(), 1e-12);
+            assertEquals(Math.toRadians(27), def.getLat2(), 1e-12);
+        }
+
+        @Test
+        void aDegreeWrittenWithFewerDigitsIsStillExactlyADegree() {
+            // 49 * 0.01745329251994328 differs from 49 degrees in radians in its last bits
+            ProjectionDef def = WktParser.parse(ntfParis(
+                    "UNIT[\"degree\",0.01745329251994328]", "Lambert_Conformal_Conic_1SP",
+                    parameter("latitude_of_origin", 49), parameter("central_meridian", 3),
+                    parameter("scale_factor", 1),
+                    parameter("false_easting", 0), parameter("false_northing", 0)));
+
+            assertEquals(WktUtils.d2r(49), def.getLat0(), 0.0);
+            assertEquals(WktUtils.d2r(3), def.getLong0(), 0.0);
+        }
+
+        @Test
+        void projectsLikeTheEquivalentProjString() {
+            String wkt = ntfParis(GRAD, "Lambert_Conformal_Conic_1SP",
+                    parameter("latitude_of_origin", 52), parameter("central_meridian", 0),
+                    parameter("scale_factor", 0.99987742),
+                    parameter("false_easting", 600000), parameter("false_northing", 2200000));
+            // projinfo -o PROJ gives this for the WKT above
+            String proj = "+proj=lcc +lat_1=46.8 +lat_0=46.8 +lon_0=0 +k_0=0.99987742 "
+                    + "+x_0=600000 +y_0=2200000 +ellps=clrk80ign +pm=paris +units=m +no_defs";
+            Point lonLat = new Point(Math.toRadians(2.5), Math.toRadians(47.0));
+
+            Point fromWkt = new Proj(wkt).forward(lonLat);
+            Point fromProj = new Proj(proj).forward(lonLat);
+
+            assertEquals(fromProj.x, fromWkt.x, 1e-6);
+            assertEquals(fromProj.y, fromWkt.y, 1e-6);
         }
     }
 }
