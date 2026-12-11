@@ -114,7 +114,10 @@ public final class WktParser {
                 Object horizontal = crs.get("PROJCS") instanceof Map
                     ? crs.get("PROJCS") : crs.get("GEOGCS");
                 if (horizontal instanceof Map) {
-                    return WktUtils.mapToProjectionDef((Map<String, Object>) horizontal);
+                    ProjectionDef def =
+                        WktUtils.mapToProjectionDef((Map<String, Object>) horizontal);
+                    def.setHorizontalOfCompound(true);
+                    return def;
                 }
             }
             return WktUtils.mapToProjectionDef(crs);

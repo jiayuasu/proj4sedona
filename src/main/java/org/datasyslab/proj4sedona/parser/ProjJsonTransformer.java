@@ -72,7 +72,9 @@ public final class ProjJsonTransformer {
                 throw new IllegalArgumentException(
                     "CompoundCRS has no horizontal component CRS");
             }
-            return transform(horizontal);
+            ProjectionDef horizontalDef = transform(horizontal);
+            horizontalDef.setHorizontalOfCompound(true);
+            return horizontalDef;
         }
 
         ProjectionDef def = new ProjectionDef();

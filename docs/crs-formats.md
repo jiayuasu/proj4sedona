@@ -153,6 +153,12 @@ Proj compound = new Proj("COMPD_CS[\"NAD83 / Texas North Central + NAVD88 height
 The resulting `Proj` carries the name and authority code of the horizontal CRS, and it
 exports as that CRS. No vertical transformation between height systems is applied.
 
+The same holds when a compound CRS is registered with `Defs.set` or returned by a
+`CRSProvider` under its own code. That code is the lookup key only: after
+`new Proj("EPSG:9707")` (WGS 84 + EGM96 height) the `Proj` is WGS 84, and it identifies
+and exports as EPSG:4326, not as the compound whose heights it no longer has.
+`ProjectionDef.isHorizontalOfCompound()` tells that a vertical CRS was dropped.
+
 ### Detecting WKT Version
 
 ```java
