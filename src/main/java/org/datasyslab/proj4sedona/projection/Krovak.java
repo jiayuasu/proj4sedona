@@ -16,6 +16,10 @@ import org.datasyslab.proj4sedona.core.Point;
  * {@code +proj=krovak} and EPSG:5514. The traditional southing/westing form is represented
  * at the CRS level by {@code +axis=swu}, not by different projection math.</p>
  *
+ * <p>The false easting and northing follow EPSG methods 9819 and 1041: they are added to
+ * the westing and the southing, before the north-orientated sign flip, as PROJ and proj4js
+ * do. The inverse is the exact inverse of the forward.</p>
+ *
  * <p>{@link #init(ProjectionParams)} writes the effective public projection parameters
  * back for serialization. Explicit nonzero latitude of centre, longitude of origin, and
  * scale are honored (defaults are filled only when needed), while the cone-axis angle and
@@ -73,8 +77,9 @@ public class Krovak implements Projection {
         params.alpha = CO_LATITUDE_OF_CONE_AXIS;
         params.lat1 = LATITUDE_OF_PSEUDO_STANDARD_PARALLEL;
         params.k0 = this.k0;
-        // proj4js's krovak ignores +x_0/+y_0; this codebase applies offsets in the
-        // projection (Transform does not), and PROJ/pyproj apply them, so apply them here.
+        // EPSG methods 9819 and 1041 add the false easting to the westing and the false
+        // northing to the southing, so both are applied before the north-orientated sign
+        // flip (PROJ and proj4js ba9071a do the same).
         this.x0 = params.x0;
         this.y0 = params.y0;
         this.over = params.over;
@@ -112,25 +117,28 @@ public class Krovak implements Projection {
         double eps = n * d;
         double ro = ro0 * Math.pow(Math.tan(s0 / 2 + s45), n) / Math.pow(Math.tan(s / 2 + s45), n);
 
-        double y = ro * Math.cos(eps);
-        double x = ro * Math.sin(eps);
+        // Southing and westing, each with its false origin
+        double y = ro * Math.cos(eps) + y0;
+        double x = ro * Math.sin(eps) + x0;
 
         if (!czech) {
             y *= -1;
             x *= -1;
         }
-        return new Point(x + x0, y + y0, p.z);
+        return new Point(x, y, p.z);
     }
 
     @Override
     public Point inverse(Point p) {
-        // Remove false easting/northing, then revert x, y (as proj4js does).
-        double px = (p.y - y0);
-        double py = (p.x - x0);
+        // Revert x, y to southing, westing, then remove the false origin (as proj4js does).
+        double px = p.y;
+        double py = p.x;
         if (!czech) {
             py *= -1;
             px *= -1;
         }
+        px -= y0;
+        py -= x0;
 
         double ro = Math.sqrt(px * px + py * py);
         double eps = Math.atan2(py, px);

@@ -319,7 +319,9 @@ double[] result = Proj4.proj4(
 
 ### Krovak
 
-Oblique conformal conic used by the Czech and Slovak national grids (EPSG:5514 / EPSG:2065, S-JTSK). Always on the Bessel 1841 ellipsoid; output is south-west oriented (negative), as in proj4js.
+Oblique conformal conic used by the Czech and Slovak national grids (EPSG:5514 / EPSG:2065, S-JTSK). Always on the Bessel 1841 ellipsoid; the default output is the north-orientated form with negative eastings and northings (EPSG:5514), and `+axis=swu` gives the traditional positive southings and westings.
+
+`+x_0` and `+y_0` follow EPSG methods 9819 and 1041, as PROJ does: the false easting is added to the westing and the false northing to the southing, before the north-orientated sign flip. `+x_0=100` therefore moves the north-orientated easting by -100.
 
 - PROJ name: `krovak`
 - Aliases: `Krovak`, `Krovak Modified`, `Krovak (North Orientated)`, `Krovak Modified (North Orientated)`
