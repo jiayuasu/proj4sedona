@@ -148,6 +148,53 @@ class GeocentricTest {
     }
 
     @Test
+    void testTwoComponentGeocentricInputKeepsTwoComponents() {
+        // A caller who passes X and Y gets two components back, whatever height the
+        // conversion computes, as from proj4js's transformer adapter. 7000 km out along
+        // the X axis is 621863 m up and 6378137 m is on the ellipsoid: both results
+        // must have the same shape.
+        Converter conv = Proj4.proj4(WGS84, GEOCENT);
+        for (double x : new double[] {7000000, 6378137}) {
+            double[] viaConverter = conv.inverse(new double[] {x, 0});
+            assertEquals(2, viaConverter.length, "Converter, X = " + x);
+            assertEquals(0, viaConverter[0], 1e-12, "longitude");
+            assertEquals(0, viaConverter[1], 1e-12, "latitude");
+
+            double[] viaProj4 = Proj4.proj4(GEOCENT, WGS84, new double[] {x, 0});
+            assertEquals(2, viaProj4.length, "Proj4.proj4, X = " + x);
+
+            double[][] viaBatch = Proj4.transformBatch(GEOCENT, WGS84, new double[][] {{x, 0}});
+            assertEquals(2, viaBatch[0].length, "Proj4.transformBatch, X = " + x);
+        }
+    }
+
+    @Test
+    void testThreeComponentGeocentricInputKeepsItsComputedHeight() {
+        // With an explicit Z = 0 the point is in the equatorial plane, and its height
+        // is part of the result
+        double[] viaConverter = Proj4.proj4(WGS84, GEOCENT).inverse(new double[] {7000000, 0, 0});
+        assertEquals(3, viaConverter.length, "Converter");
+        assertEquals(621863.0, viaConverter[2], 1e-6, "height");
+
+        double[] viaProj4 = Proj4.proj4(GEOCENT, WGS84, new double[] {7000000, 0, 0});
+        assertEquals(3, viaProj4.length, "Proj4.proj4");
+        assertEquals(621863.0, viaProj4[2], 1e-6, "height");
+
+        double[][] viaBatch = Proj4.transformBatch(GEOCENT, WGS84, new double[][] {{7000000, 0, 0}});
+        assertEquals(3, viaBatch[0].length, "Proj4.transformBatch");
+        assertEquals(621863.0, viaBatch[0][2], 1e-6, "height");
+    }
+
+    @Test
+    void testTwoComponentInputToGeocentricStillGetsItsComputedZ() {
+        // The other direction is unchanged: longitude and latitude alone still give
+        // X, Y and the computed Z
+        double[] xyz = Proj4.proj4(WGS84, GEOCENT, new double[] {-7.56, 55.95});
+        assertEquals(3, xyz.length);
+        assertEquals(5261327.157452, xyz[2], M_EPSLN, "computed Z");
+    }
+
+    @Test
     void testMeasureAndArrayArityPreserved() {
         // Mirrors proj4js's transformer adapter (lib/core.js): the measure survives,
         // and a 3-component array through a geocentric CRS keeps 3 components even

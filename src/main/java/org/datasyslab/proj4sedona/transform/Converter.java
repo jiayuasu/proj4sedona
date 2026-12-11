@@ -64,7 +64,7 @@ public class Converter {
     public double[] forward(double[] coords) {
         Point p = new Point(coords);
         Point result = forward(p);
-        return adaptArray(coords, result);
+        return adaptArray(coords, result, from, to);
     }
 
     /**
@@ -104,16 +104,21 @@ public class Converter {
     public double[] inverse(double[] coords) {
         Point p = new Point(coords);
         Point result = inverse(p);
-        return adaptArray(coords, result);
+        return adaptArray(coords, result, to, from);
     }
 
     /**
      * Shape the array result like proj4js's transformer adapter (lib/core.js):
      * when either CRS is geocentric, a 3-component input keeps its third component
      * (the computed z), instead of Point.toArray() collapsing z == 0 to two
-     * components. Also preserves the input measure (m) for 4-component input.
+     * components. Also preserves the input measure (m) for 4-component input. A
+     * 2-component input from a geocentric source stays 2 components (see
+     * {@link Transform#toArray}).
+     *
+     * @param source the CRS the input is in: {@code from} going forward, {@code to} inverse
+     * @param dest the CRS of the result
      */
-    private double[] adaptArray(double[] coords, Point result) {
+    private double[] adaptArray(double[] coords, Point result, Proj source, Proj dest) {
         if (result == null) {
             return new double[]{Double.NaN, Double.NaN};
         }
@@ -123,7 +128,7 @@ public class Converter {
             }
             return new double[]{result.x, result.y, result.z};
         }
-        return result.toArray();
+        return Transform.toArray(result, coords.length, source, dest);
     }
 
     private static boolean isGeocent(Proj proj) {

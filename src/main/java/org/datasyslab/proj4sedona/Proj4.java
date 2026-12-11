@@ -301,11 +301,12 @@ public final class Proj4 {
      *         point cannot be transformed (as in proj4js)
      */
     public static double[] proj4(String fromProj, String toProj, double[] coords) {
-        Point result = proj4(fromProj, toProj, new Point(coords));
+        Proj[] projs = createProjPair(fromProj, toProj);
+        Point result = Transform.transform(projs[0], projs[1], new Point(coords));
         if (result == null) {
             return new double[]{Double.NaN, Double.NaN};
         }
-        return result.toArray();
+        return Transform.toArray(result, coords.length, projs[0], projs[1]);
     }
 
     /**
@@ -522,7 +523,7 @@ public final class Proj4 {
 
             Point result = converter.forward(temp);
             if (result != null) {
-                results[i] = result.toArray();
+                results[i] = Transform.toArray(result, coords[i].length, from, to);
             } else {
                 results[i] = new double[]{Double.NaN, Double.NaN};
             }

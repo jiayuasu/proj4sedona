@@ -81,6 +81,31 @@ public final class Transform {
     }
 
     /**
+     * The array form of a transformed point for an input of the given number of components:
+     * {@link Point#toArray()}, which leaves out a zero z, except that a two-component input
+     * from a geocentric source stays two components.
+     *
+     * <p>From a geocentric source the transform keeps the height it computes, because
+     * {@code (X, Y, 0)} is a position in the equatorial plane and not a missing height. A
+     * caller who passed only X and Y still gets two components back, whatever that height
+     * is, as from proj4js's array adapter: otherwise the shape of the result would depend on
+     * whether the point happens to lie on the ellipsoid.</p>
+     *
+     * @param result the transformed point
+     * @param inputComponents the length of the coordinate array that was transformed
+     * @param source the CRS the input was in
+     * @param dest the CRS of the result
+     * @return the result as an array
+     */
+    public static double[] toArray(Point result, int inputComponents, Proj source, Proj dest) {
+        if (inputComponents == 2
+                && isGeocent(source.getParams()) && !isGeocent(dest.getParams())) {
+            return new double[] {result.x, result.y};
+        }
+        return result.toArray();
+    }
+
+    /**
      * Whether two datums are the same datum: {@link DatumUtils#compareDatums} (type,
      * ellipsoid and shift parameters), and for grid-shift datums the same grid list and the
      * same Helmert fallback, which compareDatums does not look at. A registry NAD27 and an
