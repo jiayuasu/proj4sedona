@@ -266,7 +266,6 @@ public final class ProjectionRegistry {
         
         // Cylindrical projections
         add(List.of("merc"), Mercator::new);
-        add(List.of("webmerc"), () -> new Mercator(true));
         add(List.of("tmerc", "etmerc"), ExtendedTransverseMercator::new);
         add(List.of("utm"), UTM::new);
         add(List.of("eqc"), EquidistantCylindrical::new);

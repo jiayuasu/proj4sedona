@@ -4,7 +4,6 @@ import org.datasyslab.proj4sedona.constants.Datum;
 import org.datasyslab.proj4sedona.constants.Values;
 import org.datasyslab.proj4sedona.core.CoordinateAxis;
 import org.datasyslab.proj4sedona.core.ProjectionDef;
-import org.datasyslab.proj4sedona.projection.Mercator;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -192,6 +191,18 @@ public final class ProjJsonTransformer {
                     boolean cartesian = coordSys instanceof Map
                         && "Cartesian".equals(((Map<String, Object>) coordSys).get("subtype"));
                     def.setProjName(cartesian ? "geocent" : "longlat");
+                } else if ("ProjectedCRS".equals(value)) {
+                    // projName will be set from conversion.method.name
+                    Object conversion = projjson.get("conversion");
+                    if (conversion instanceof Map) {
+                        Object method = ((Map<String, Object>) conversion).get("method");
+                        if (method instanceof Map) {
+                            Object methodName = ((Map<String, Object>) method).get("name");
+                            if (methodName != null) {
+                                def.setProjName(methodName.toString());
+                            }
+                        }
+                    }
                 }
                 break;
 
@@ -762,13 +773,11 @@ public final class ProjJsonTransformer {
      */
     @SuppressWarnings("unchecked")
     private static void processConversion(Map<String, Object> conversion, ProjectionDef def) {
+        // Get method name as projName
         Object method = conversion.get("method");
         if (method instanceof Map) {
-            Map<String, Object> operation = (Map<String, Object>) method;
-            Object methodName = operation.get("name");
-            if ("EPSG_1024".equalsIgnoreCase(authorityCode(operation.get("id")))) {
-                def.setProjName(Mercator.WEB_MERCATOR_METHOD);
-            } else if (methodName != null) {
+            Object methodName = ((Map<String, Object>) method).get("name");
+            if (methodName != null) {
                 def.setProjName(methodName.toString());
             }
         }

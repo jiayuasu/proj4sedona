@@ -12,7 +12,6 @@ import org.datasyslab.proj4sedona.projection.Projection;
 import org.datasyslab.proj4sedona.projection.ProjectionParams;
 import org.datasyslab.proj4sedona.projection.ProjectionRegistry;
 
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -28,11 +27,11 @@ import java.util.Set;
  */
 public class Proj {
 
-    // Legacy definitions can identify Web Mercator by title while naming a
-    // generic Mercator operation. Mirrors proj4js lib/parseCode.js checkMercator().
+    // Known web mercator EPSG codes whose WKT2/PROJJSON definitions are
+    // traditionally wrong (they declare the WGS84 ellipsoid instead of a sphere).
+    // When we detect one of these after parsing, we replace it with the correct
+    // hard-coded definition.  Mirrors: proj4js lib/parseCode.js checkMercator()
     private static final Set<String> WEB_MERCATOR_CODES = Set.of("3857", "900913", "3785", "102113");
-    private static final Set<String> LEGACY_MERCATOR_NAMES =
-        Set.of("merc", "mercator", "mercator_1sp", "mercator_auxiliary_sphere");
 
     private ProjectionParams params;
     private Projection projection;
@@ -192,12 +191,19 @@ public class Proj {
             }
         }
 
+        // Check for special Web Mercator case in all code paths.
+        // Web Mercator definitions are commonly malformed (WGS84 ellipsoid
+        // instead of sphere), so always replace with the correct hard-coded
+        // definition. Mirrors: proj4js PR #553.
         return checkWebMercator(out);
     }
 
     /**
-     * A definition with an explicit Web Mercator operation supplies its own datum,
-     * units and origin. Older definitions can identify the operation only by title.
+     * If the parsed definition matches a known web mercator EPSG code,
+     * return the hard-coded (correct, sphere-based) definition instead.
+     * Web mercator WKT2/PROJJSON definitions are traditionally wrong because
+     * they declare the WGS84 ellipsoid (a != b) instead of a sphere; the
+     * hard-coded replacement uses a sphere with a == b == 6378137.
      * Mirrors: proj4js PR #546, #553 / lib/parseCode.js checkMercator()
      */
     private static ProjectionDef checkWebMercator(ProjectionDef def) {
@@ -206,15 +212,8 @@ public class Proj {
         }
         String title = def.getTitle();
         if (title != null) {
-            String lower = title.toLowerCase(Locale.ROOT);
+            String lower = title.toLowerCase();
             if (lower.startsWith("epsg:") && WEB_MERCATOR_CODES.contains(lower.substring(5))) {
-                // A stated conversion method (e.g. Mercator variant A) wins over
-                // a conflicting CRS label. Only legacy generic spellings need this fallback.
-                String method = def.getProjName();
-                if (method == null || !LEGACY_MERCATOR_NAMES.contains(
-                        ProjectionRegistry.getNormalizedProjName(method).toLowerCase(Locale.ROOT))) {
-                    return def;
-                }
                 ProjectionDef hardcoded = Defs.get("EPSG:3857");
                 if (hardcoded != null) {
                     return hardcoded;
