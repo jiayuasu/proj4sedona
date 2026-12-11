@@ -78,7 +78,6 @@ class WktParserFixtureParityTest {
         pending.put(39, "b157549: projection plane origin height maps to h");
         pending.put(40, "b157549: Height maps to h");
         pending.put(42, "b157549: viewpoint height maps to h");
-        pending.put(51, "bc9032e: WKT1-style parameter names in WKT2");
         pending.put(54, "15d3733: compound CRS through its horizontal CRS");
         pending.put(55, "15d3733: compound CRS through its horizontal CRS");
         pending.put(56, "15d3733: compound CRS through its horizontal CRS");

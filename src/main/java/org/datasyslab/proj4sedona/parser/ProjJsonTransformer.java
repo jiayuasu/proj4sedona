@@ -6,6 +6,7 @@ import org.datasyslab.proj4sedona.core.CoordinateAxis;
 import org.datasyslab.proj4sedona.core.ProjectionDef;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -721,9 +722,35 @@ public final class ProjJsonTransformer {
         Object params = conversion.get("parameters");
         if (params instanceof List) {
             List<Map<String, Object>> paramList = (List<Map<String, Object>>) params;
+            Map<String, Double> wkt1Style = new HashMap<>();
             for (Map<String, Object> param : paramList) {
-                processParameter(param, def);
+                processParameter(param, def, wkt1Style);
             }
+            applyWkt1StyleParameters(wkt1Style, def);
+        }
+    }
+
+    /**
+     * WKT2 PARAMETER names are not limited to the EPSG names: PROJ also accepts the
+     * WKT1/ESRI spellings. Apply the ones set aside by {@link #setParameterByName}, each
+     * only where no EPSG-named parameter of the conversion set the value, whatever the
+     * order the two were written in (wkt-parser bc9032e).
+     */
+    private static void applyWkt1StyleParameters(Map<String, Double> wkt1Style, ProjectionDef def) {
+        if (def.getLong0() == null && wkt1Style.containsKey("central_meridian")) {
+            def.setLong0(wkt1Style.get("central_meridian"));
+        }
+        if (def.getLat0() == null && wkt1Style.containsKey("latitude_of_origin")) {
+            def.setLat0(wkt1Style.get("latitude_of_origin"));
+        }
+        if (def.getLat0() == null && wkt1Style.containsKey("latitude_of_center")) {
+            def.setLat0(wkt1Style.get("latitude_of_center"));
+        }
+        if (def.getLongc() == null && wkt1Style.containsKey("longitude_of_center")) {
+            def.setLongc(wkt1Style.get("longitude_of_center"));
+        }
+        if (!def.isK0Specified() && wkt1Style.containsKey("scale_factor")) {
+            def.setK0(wkt1Style.get("scale_factor"));
         }
     }
 
@@ -731,7 +758,8 @@ public final class ProjJsonTransformer {
      * Process a single parameter.
      */
     @SuppressWarnings("unchecked")
-    private static void processParameter(Map<String, Object> param, ProjectionDef def) {
+    private static void processParameter(Map<String, Object> param, ProjectionDef def,
+                                         Map<String, Double> wkt1Style) {
         Object nameObj = param.get("name");
         if (nameObj == null) {
             return;
@@ -757,13 +785,16 @@ public final class ProjJsonTransformer {
         }
 
         // Store the parameter using normalized name
-        setParameterByName(def, paramName, value);
+        setParameterByName(def, paramName, value, wkt1Style);
     }
 
     /**
-     * Set a parameter on the ProjectionDef by normalized name.
+     * Set a parameter on the ProjectionDef by normalized name. A WKT1-style name that
+     * has an EPSG-named equivalent is set aside in {@code wkt1Style} instead, for
+     * {@link #applyWkt1StyleParameters}.
      */
-    private static void setParameterByName(ProjectionDef def, String name, double value) {
+    private static void setParameterByName(ProjectionDef def, String name, double value,
+                                           Map<String, Double> wkt1Style) {
         // Store raw value for later normalization
         switch (name) {
             case "latitude_of_false_origin":
@@ -784,9 +815,11 @@ public final class ProjJsonTransformer {
                 break;
             case "latitude_of_1st_standard_parallel":
             case "latitude_of_pseudo_standard_parallel":
+            case "standard_parallel_1":
                 def.setLat1(value);
                 break;
             case "latitude_of_2nd_standard_parallel":
+            case "standard_parallel_2":
                 def.setLat2(value);
                 break;
             case "easting_at_false_origin":
@@ -815,6 +848,13 @@ public final class ProjJsonTransformer {
                 break;
             case "satellite_height":
                 def.setH(value);
+                break;
+            case "central_meridian":
+            case "latitude_of_origin":
+            case "latitude_of_center":
+            case "longitude_of_center":
+            case "scale_factor":
+                wkt1Style.put(name, value);
                 break;
             default:
                 // Unknown parameters are ignored

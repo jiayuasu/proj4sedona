@@ -271,4 +271,308 @@ class WktParserBackportsTest {
             assertEquals(500000.0, def.getX0(), 0.0);
         }
     }
+
+    /** wkt-parser bc9032e: WKT1-style parameter names in a WKT2 conversion. */
+    @Nested
+    class Wkt1StyleParameterNamesInWkt2 {
+
+        private static final String DEGREE = "ANGLEUNIT[\"degree\",0.0174532925199433]";
+        private static final String METRE = "LENGTHUNIT[\"metre\",1]";
+
+        private String projected(String method, String... parameters) {
+            return "PROJCRS[\"Local\",BASEGEOGCRS[\"WGS 84\","
+                    + "DATUM[\"World Geodetic System 1984\","
+                    + "ELLIPSOID[\"WGS 84\",6378137,298.257223563," + METRE + "]],"
+                    + "PRIMEM[\"Greenwich\",0," + DEGREE + "]],"
+                    + "CONVERSION[\"Local\",METHOD[\"" + method + "\"],"
+                    + String.join(",", parameters) + "],"
+                    + "CS[Cartesian,2],AXIS[\"e\",east,ORDER[1]," + METRE + "],"
+                    + "AXIS[\"n\",north,ORDER[2]," + METRE + "]]";
+        }
+
+        private String angle(String name, double degrees) {
+            return "PARAMETER[\"" + name + "\"," + degrees + "," + DEGREE + "]";
+        }
+
+        private String scale(String name, double value) {
+            return "PARAMETER[\"" + name + "\"," + value + ",SCALEUNIT[\"unity\",1]]";
+        }
+
+        @Test
+        void readsTheOriginAndScaleOfATransverseMercator() {
+            ProjectionDef def = WktParser.parse(projected("Transverse_Mercator",
+                    angle("central_meridian", 10.4521),
+                    angle("latitude_of_origin", 51.2763),
+                    scale("scale_factor", 1.0000124)));
+
+            assertEquals(Math.toRadians(10.4521), def.getLong0(), 1e-15);
+            assertEquals(Math.toRadians(51.2763), def.getLat0(), 1e-15);
+            assertEquals(1.0000124, def.getK0(), 0.0);
+            assertTrue(def.isK0Specified());
+        }
+
+        @Test
+        void readsTheProjectionCentre() {
+            ProjectionDef def = WktParser.parse(projected("Hotine_Oblique_Mercator",
+                    angle("latitude_of_center", 4),
+                    angle("longitude_of_center", 115)));
+
+            assertEquals(Math.toRadians(4), def.getLat0(), 1e-15);
+            assertEquals(Math.toRadians(115), def.getLongc(), 1e-15);
+        }
+
+        @Test
+        void readsTheStandardParallels() {
+            ProjectionDef def = WktParser.parse(projected("Lambert_Conformal_Conic_2SP",
+                    angle("latitude_of_origin", 41),
+                    angle("central_meridian", -71.5),
+                    angle("standard_parallel_1", 42.6833333333333),
+                    angle("standard_parallel_2", 41.7166666666667)));
+
+            assertEquals(Math.toRadians(42.6833333333333), def.getLat1(), 1e-15);
+            assertEquals(Math.toRadians(41.7166666666667), def.getLat2(), 1e-15);
+            assertEquals(Math.toRadians(41), def.getLat0(), 1e-15);
+        }
+
+        @Test
+        void anEpsgNamedParameterWinsWhicheverComesFirst() {
+            ProjectionDef epsgFirst = WktParser.parse(projected("Transverse Mercator",
+                    angle("Longitude of natural origin", 9),
+                    angle("central_meridian", 3),
+                    scale("Scale factor at natural origin", 0.9996),
+                    scale("scale_factor", 1)));
+            ProjectionDef epsgLast = WktParser.parse(projected("Transverse Mercator",
+                    angle("central_meridian", 3),
+                    angle("Longitude of natural origin", 9),
+                    scale("scale_factor", 1),
+                    scale("Scale factor at natural origin", 0.9996)));
+
+            assertEquals(Math.toRadians(9), epsgFirst.getLong0(), 1e-15);
+            assertEquals(Math.toRadians(9), epsgLast.getLong0(), 1e-15);
+            assertEquals(0.9996, epsgFirst.getK0(), 0.0);
+            assertEquals(0.9996, epsgLast.getK0(), 0.0);
+        }
+
+        /** {@code projinfo EPSG:5514 -o WKT2:2019_SIMPLIFIED}: no parameter has a unit. */
+        private static final String KROVAK_SIMPLIFIED =
+                "PROJCRS[\"S-JTSK / Krovak East North\",BASEGEOGCRS[\"S-JTSK\","
+                + "DATUM[\"System of the Unified Trigonometrical Cadastral Network\","
+                + "ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128]],"
+                + "UNIT[\"degree\",0.0174532925199433]],"
+                + "CONVERSION[\"Krovak East North (Greenwich)\","
+                + "METHOD[\"Krovak (North Orientated)\"],"
+                + "PARAMETER[\"Latitude of projection centre\",49.5],"
+                + "PARAMETER[\"Longitude of origin\",24.8333333333333],"
+                + "PARAMETER[\"Co-latitude of cone axis\",30.2881397527778],"
+                + "PARAMETER[\"Latitude of pseudo standard parallel\",78.5],"
+                + "PARAMETER[\"Scale factor on pseudo standard parallel\",0.9999],"
+                + "PARAMETER[\"False easting\",0],PARAMETER[\"False northing\",0]],"
+                + "CS[Cartesian,2],AXIS[\"easting (X)\",east],AXIS[\"northing (Y)\",north],"
+                + "UNIT[\"metre\",1],USAGE[SCOPE[\"GIS.\"],AREA[\"Czechia; Slovakia.\"],"
+                + "BBOX[47.73,12.09,51.06,22.56]],ID[\"EPSG\",5514]]";
+
+        /** {@code projinfo EPSG:5514 -o WKT2:2019}: every parameter has its unit. */
+        private static final String KROVAK =
+                "PROJCRS[\"S-JTSK / Krovak East North\",BASEGEOGCRS[\"S-JTSK\","
+                + "DATUM[\"System of the Unified Trigonometrical Cadastral Network\","
+                + "ELLIPSOID[\"Bessel 1841\",6377397.155,299.1528128," + METRE + "]],"
+                + "PRIMEM[\"Greenwich\",0," + DEGREE + "],ID[\"EPSG\",4156]],"
+                + "CONVERSION[\"Krovak East North (Greenwich)\","
+                + "METHOD[\"Krovak (North Orientated)\",ID[\"EPSG\",1041]],"
+                + "PARAMETER[\"Latitude of projection centre\",49.5," + DEGREE
+                + ",ID[\"EPSG\",8811]],"
+                + "PARAMETER[\"Longitude of origin\",24.8333333333333," + DEGREE
+                + ",ID[\"EPSG\",8833]],"
+                + "PARAMETER[\"Co-latitude of cone axis\",30.2881397527778," + DEGREE
+                + ",ID[\"EPSG\",1036]],"
+                + "PARAMETER[\"Latitude of pseudo standard parallel\",78.5," + DEGREE
+                + ",ID[\"EPSG\",8818]],"
+                + "PARAMETER[\"Scale factor on pseudo standard parallel\",0.9999,"
+                + "SCALEUNIT[\"unity\",1],ID[\"EPSG\",8819]],"
+                + "PARAMETER[\"False easting\",0," + METRE + ",ID[\"EPSG\",8806]],"
+                + "PARAMETER[\"False northing\",0," + METRE + ",ID[\"EPSG\",8807]]],"
+                + "CS[Cartesian,2],AXIS[\"easting (X)\",east,ORDER[1]," + METRE + "],"
+                + "AXIS[\"northing (Y)\",north,ORDER[2]," + METRE + "],"
+                + "USAGE[SCOPE[\"GIS.\"],AREA[\"Czechia; Slovakia.\"],"
+                + "BBOX[47.73,12.09,51.06,22.56]],ID[\"EPSG\",5514]]";
+
+        @Test
+        void aScaleFactorNamedAfterAParallelIsNotAnAngle() {
+            ProjectionDef simplified = WktParser.parse(KROVAK_SIMPLIFIED);
+            ProjectionDef full = WktParser.parse(KROVAK);
+
+            assertEquals(0.9999, simplified.getK0(), 0.0);
+            assertEquals(full.getK0(), simplified.getK0(), 0.0);
+            assertEquals(full.getLat0(), simplified.getLat0(), 1e-15);
+            assertEquals(full.getLong0(), simplified.getLong0(), 1e-15);
+            assertEquals(full.getLat1(), simplified.getLat1(), 1e-15);
+            assertEquals(full.getAlpha(), simplified.getAlpha(), 1e-15);
+        }
+
+        @Test
+        void theSimplifiedKrovakDefinitionProjectsLikeTheFullOne() {
+            // The projection alone: without the base CRS identifier the simplified form
+            // resolves another datum shift, which is not what is compared here
+            double longitude = Math.toRadians(14.42);
+            double latitude = Math.toRadians(50.09);
+
+            org.datasyslab.proj4sedona.core.Point expected = new Proj(KROVAK).forward(
+                    new org.datasyslab.proj4sedona.core.Point(longitude, latitude));
+            org.datasyslab.proj4sedona.core.Point actual = new Proj(KROVAK_SIMPLIFIED).forward(
+                    new org.datasyslab.proj4sedona.core.Point(longitude, latitude));
+
+            // A scale read as an angle (0.9999 degrees in radians) shrinks the grid 57 times
+            assertEquals(-742949.43, expected.x, 0.01);
+            assertEquals(-1042796.97, expected.y, 0.01);
+            assertEquals(expected.x, actual.x, 1e-9);
+            assertEquals(expected.y, actual.y, 1e-9);
+        }
+
+        /**
+         * Every conversion parameter name of the EPSG dataset (the conversion_param table
+         * of PROJ 9.8.1's proj.db, EPSG v12.029) with the kind of unit its values have
+         * there.
+         */
+        private final String[][] epsgConversionParameters = {
+            {"1036", "Co-latitude of cone axis", "angle"},
+            {"1038", "Ellipsoid scaling factor", "scale"},
+            {"1039", "Projection plane origin height", "length"},
+            {"8801", "Latitude of natural origin", "angle"},
+            {"8802", "Longitude of natural origin", "angle"},
+            {"8805", "Scale factor at natural origin", "scale"},
+            {"8806", "False easting", "length"},
+            {"8807", "False northing", "length"},
+            {"8811", "Latitude of projection centre", "angle"},
+            {"8812", "Longitude of projection centre", "angle"},
+            {"8813", "Azimuth at projection centre", "angle"},
+            {"8814", "Angle from Rectified to Skew Grid", "angle"},
+            {"8815", "Scale factor at projection centre", "scale"},
+            {"8816", "Easting at projection centre", "length"},
+            {"8817", "Northing at projection centre", "length"},
+            {"8818", "Latitude of pseudo standard parallel", "angle"},
+            {"8819", "Scale factor on pseudo standard parallel", "scale"},
+            {"8821", "Latitude of false origin", "angle"},
+            {"8822", "Longitude of false origin", "angle"},
+            {"8823", "Latitude of 1st standard parallel", "angle"},
+            {"8824", "Latitude of 2nd standard parallel", "angle"},
+            {"8826", "Easting at false origin", "length"},
+            {"8827", "Northing at false origin", "length"},
+            {"8828", "Spherical latitude of origin", "angle"},
+            {"8829", "Spherical longitude of origin", "angle"},
+            {"8830", "Initial longitude", "angle"},
+            {"8831", "Zone width", "angle"},
+            {"8832", "Latitude of standard parallel", "angle"},
+            {"8833", "Longitude of origin", "angle"},
+            {"8834", "Latitude of topocentric origin", "angle"},
+            {"8835", "Longitude of topocentric origin", "angle"},
+            {"8836", "Ellipsoidal height of topocentric origin", "length"},
+            {"8837", "Geocentric X of topocentric origin", "length"},
+            {"8838", "Geocentric Y of topocentric origin", "length"},
+            {"8839", "Geocentric Z of topocentric origin", "length"},
+            {"8840", "Viewpoint height", "length"},
+        };
+
+        /** The WKT1 and Esri spellings, and PROJ's own, that a WKT2 conversion may use. */
+        private final String[][] otherConversionParameters = {
+            {"central_meridian", "angle"},
+            {"Central_Meridian", "angle"},
+            {"latitude_of_origin", "angle"},
+            {"Central_Parallel", "angle"},
+            {"latitude_of_center", "angle"},
+            {"longitude_of_center", "angle"},
+            {"standard_parallel_1", "angle"},
+            {"Standard_Parallel_2", "angle"},
+            {"pseudo_standard_parallel_1", "angle"},
+            {"azimuth", "angle"},
+            {"rectified_grid_angle", "angle"},
+            {"scale_factor", "scale"},
+            {"Scale_Factor", "scale"},
+            {"false_easting", "length"},
+            {"False_Northing", "length"},
+            {"satellite_height", "length"},
+            {"Satellite Height", "length"},
+            {"Height", "length"},
+        };
+
+        /**
+         * The name of the unit a parameter without one is given in a WKT2 simplified
+         * document whose angles are in grads and whose lengths are in feet, or "none".
+         */
+        private String inheritedUnit(String parameterName) {
+            java.util.Map<String, Object> crs = WktParser.parseWkt2ToProjJson(
+                    "PROJCRS[\"probe\",BASEGEODCRS[\"probe\",DATUM[\"probe\","
+                    + "ELLIPSOID[\"probe\",6378137,298.257223563]],"
+                    + "UNIT[\"grad\",0.0157079632679489]],"
+                    + "CONVERSION[\"probe\",METHOD[\"probe\"],"
+                    + "PARAMETER[\"" + parameterName + "\",1]],"
+                    + "CS[Cartesian,2],AXIS[\"e\",east],AXIS[\"n\",north],"
+                    + "UNIT[\"foot\",0.3048]]");
+            java.util.Map<?, ?> conversion = (java.util.Map<?, ?>) crs.get("conversion");
+            java.util.Map<?, ?> parameter =
+                    (java.util.Map<?, ?>) ((List<?>) conversion.get("parameters")).get(0);
+            Object unit = parameter.get("unit");
+            return unit == null ? "none" : String.valueOf(((java.util.Map<?, ?>) unit).get("name"));
+        }
+
+        private String unitOfKind(String kind) {
+            return "angle".equals(kind) ? "grad" : "length".equals(kind) ? "foot" : "unity";
+        }
+
+        @Test
+        void everyEpsgConversionParameterInheritsTheUnitOfItsKind() {
+            List<String> wrong = new java.util.ArrayList<>();
+            for (String[] parameter : epsgConversionParameters) {
+                String inherited = inheritedUnit(parameter[1]);
+                if (!unitOfKind(parameter[2]).equals(inherited)) {
+                    wrong.add("EPSG:" + parameter[0] + " " + parameter[1] + " is a "
+                            + parameter[2] + " but inherits " + inherited);
+                }
+            }
+
+            assertEquals(36, epsgConversionParameters.length);
+            assertTrue(wrong.isEmpty(), String.join("; ", wrong));
+        }
+
+        @Test
+        void theOtherSpellingsInheritTheUnitOfTheirKindToo() {
+            List<String> wrong = new java.util.ArrayList<>();
+            for (String[] parameter : otherConversionParameters) {
+                String inherited = inheritedUnit(parameter[0]);
+                if (!unitOfKind(parameter[1]).equals(inherited)) {
+                    wrong.add(parameter[0] + " is a " + parameter[1] + " but inherits "
+                            + inherited);
+                }
+            }
+
+            assertTrue(wrong.isEmpty(), String.join("; ", wrong));
+        }
+
+        @Test
+        void aParameterOfNoKnownKindInheritsNoUnit() {
+            assertEquals("none", inheritedUnit("Auxiliary_Sphere_Type"));
+        }
+
+        @Test
+        void takesTheAngularUnitOfASimplifiedDocument() {
+            // WKT2 simplified: parameters carry no unit of their own
+            String wkt = "PROJCRS[\"Local\",BASEGEODCRS[\"WGS 84\","
+                    + "DATUM[\"World Geodetic System 1984\","
+                    + "ELLIPSOID[\"WGS 84\",6378137,298.257223563]],"
+                    + "UNIT[\"degree\",0.0174532925199433]],"
+                    + "CONVERSION[\"Local\",METHOD[\"Lambert_Conformal_Conic_2SP\"],"
+                    + "PARAMETER[\"latitude_of_origin\",41],"
+                    + "PARAMETER[\"central_meridian\",-71.5],"
+                    + "PARAMETER[\"standard_parallel_1\",42.5],"
+                    + "PARAMETER[\"standard_parallel_2\",41.5],"
+                    + "PARAMETER[\"scale_factor\",1]],"
+                    + "CS[Cartesian,2],AXIS[\"e\",east],AXIS[\"n\",north],UNIT[\"metre\",1]]";
+
+            ProjectionDef def = WktParser.parse(wkt);
+
+            assertEquals(Math.toRadians(-71.5), def.getLong0(), 1e-15);
+            assertEquals(Math.toRadians(41), def.getLat0(), 1e-15);
+            assertEquals(Math.toRadians(42.5), def.getLat1(), 1e-15);
+            assertEquals(Math.toRadians(41.5), def.getLat2(), 1e-15);
+        }
+    }
 }

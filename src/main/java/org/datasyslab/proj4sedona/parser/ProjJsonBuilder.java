@@ -517,18 +517,22 @@ public final class ProjJsonBuilder {
             if (parameter.containsKey("unit") || parameter.get("name") == null) {
                 continue;
             }
-            String name =
-                parameter.get("name").toString().toLowerCase(Locale.ROOT);
-            if (isAngularConversionParameter(name) && angularUnit != null) {
-                parameter.put("unit", angularUnit);
-            } else if (isLinearConversionParameter(name) && linearUnit != null) {
-                parameter.put("unit", linearUnit);
-            } else if (name.contains("scale factor")) {
+            // The WKT1 spellings separate words with underscores (scale_factor)
+            String name = parameter.get("name").toString()
+                .toLowerCase(Locale.ROOT).replace('_', ' ');
+            // A scale is decided first: it is named for the place it applies to
+            // ("Scale factor on pseudo standard parallel"), and that place must not
+            // make it an angle or a length.
+            if (isScaleConversionParameter(name)) {
                 Map<String, Object> scaleUnit = new HashMap<>();
                 scaleUnit.put("type", "ScaleUnit");
                 scaleUnit.put("name", "unity");
                 scaleUnit.put("conversion_factor", 1.0);
                 parameter.put("unit", scaleUnit);
+            } else if (isAngularConversionParameter(name) && angularUnit != null) {
+                parameter.put("unit", angularUnit);
+            } else if (isLinearConversionParameter(name) && linearUnit != null) {
+                parameter.put("unit", linearUnit);
             }
         }
     }
@@ -546,17 +550,36 @@ public final class ProjJsonBuilder {
         return ((Map<String, Object>) coordinateSystem).get("unit");
     }
 
+    /*
+     * The three predicates below classify a lower-case parameter name with spaces for
+     * underscores. WktParserBackportsTest checks them against every conversion
+     * parameter name of the EPSG dataset and the kind of unit its values have there.
+     */
+
+    private static boolean isScaleConversionParameter(String name) {
+        // "Ellipsoid scaling factor" (EPSG:1038) is the one scale not called a factor
+        return name.contains("scale factor") || name.contains("scaling factor");
+    }
+
     private static boolean isAngularConversionParameter(String name) {
+        // "meridian" and "parallel" cover the WKT1-style central_meridian and
+        // standard_parallel_1/2, which name neither a latitude nor a longitude, and
+        // "zone width" (EPSG:8831) is a difference of longitude
         return name.contains("latitude")
             || name.contains("longitude")
+            || name.contains("meridian")
+            || name.contains("parallel")
+            || name.contains("zone width")
             || name.contains("azimuth")
             || name.contains("angle")
             || name.contains("co-latitude");
     }
 
     private static boolean isLinearConversionParameter(String name) {
+        // "geocentric" covers the X, Y and Z of a topocentric origin (EPSG:8837-8839)
         return name.contains("easting")
             || name.contains("northing")
+            || name.contains("geocentric")
             || name.contains("height");
     }
 
