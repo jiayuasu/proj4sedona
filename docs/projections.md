@@ -149,6 +149,21 @@ double[] result = Proj4.proj4(
 );
 ```
 
+### Laborde Oblique Mercator
+
+The oblique conformal projection of the Laborde Grid of Madagascar (EPSG:8441 Tananarive / Laborde Grid, and EPSG:29701, the same grid from the Paris meridian). It is EPSG method 9813 and follows PROJ's `labrd`. `+azi` is the azimuth of the central line at the projection centre (`+lat_0`, `+lon_0`); WKT and PROJJSON give it as the azimuth at the projection centre. As in PROJ, `+alpha` is not read as the azimuth, and `+lat_0` must not be 0. Both directions are truncated series, as in PROJ: over Madagascar the inverse returns the forward's input to about 1e-7 degrees.
+
+- PROJ name: `labrd`
+- Aliases: `Laborde_Oblique_Mercator`, `Laborde Oblique Mercator`
+
+```java
+double[] result = Proj4.proj4(
+    "+proj=longlat +ellps=intl",
+    "+proj=labrd +lat_0=-18.9 +lon_0=46.4372291666667 +azi=18.9 +k=0.9995 +x_0=400000 +y_0=800000 +ellps=intl +units=m",
+    new double[]{47.5, -18.9}
+);
+```
+
 ### Gauss-Schreiber Transverse Mercator
 
 Double-projection variant of the Transverse Mercator via a Gauss sphere. Used by legacy French grids (e.g. IGNF Reunion, Martinique).

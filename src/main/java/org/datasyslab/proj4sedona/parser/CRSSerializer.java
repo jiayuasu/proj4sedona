@@ -18,6 +18,7 @@ import org.datasyslab.proj4sedona.defs.Defs;
 import org.datasyslab.proj4sedona.projection.AzimuthalEquidistant;
 import org.datasyslab.proj4sedona.projection.CassiniSoldner;
 import org.datasyslab.proj4sedona.projection.Krovak;
+import org.datasyslab.proj4sedona.projection.Laborde;
 import org.datasyslab.proj4sedona.projection.Orthographic;
 import org.datasyslab.proj4sedona.projection.ProjectionParams;
 import org.datasyslab.proj4sedona.projection.ProjectionRegistry;
@@ -71,6 +72,7 @@ public final class CRSSerializer {
         PROJ_TO_WKT_METHOD.put("sterea", "Oblique Stereographic");
         PROJ_TO_WKT_METHOD.put("omerc", "Oblique Mercator");
         PROJ_TO_WKT_METHOD.put("somerc", "Swiss Oblique Mercator");
+        PROJ_TO_WKT_METHOD.put("labrd", "Laborde Oblique Mercator");
         PROJ_TO_WKT_METHOD.put("krovak", "Krovak");
         PROJ_TO_WKT_METHOD.put("cass", "Cassini-Soldner");
         PROJ_TO_WKT_METHOD.put("laea", "Lambert Azimuthal Equal Area");
@@ -131,7 +133,6 @@ public final class CRSSerializer {
         WKT_TO_PROJ_METHOD.put("hotine oblique mercator azimuth center", "omerc");
         WKT_TO_PROJ_METHOD.put("hotine oblique mercator azimuth natural origin", "omerc");
         WKT_TO_PROJ_METHOD.put("hotine oblique mercator two point natural origin", "omerc");
-        WKT_TO_PROJ_METHOD.put("laborde oblique mercator", "omerc");
         WKT_TO_PROJ_METHOD.put("krovak (north orientated)", "krovak");
         WKT_TO_PROJ_METHOD.put("krovak modified", "krovak");
         WKT_TO_PROJ_METHOD.put("krovak modified (north orientated)", "krovak");
@@ -422,7 +423,11 @@ public final class CRSSerializer {
         if (params.tilt != null) {
             sb.append(" +tilt=").append(formatAngle(params.tilt * RAD_TO_DEG));
         }
-        if (params.azi != null) {
+        if ("labrd".equals(innerProjection(normProj, params))) {
+            // The azimuth of the central line, which WKT and PROJJSON carry as alpha
+            sb.append(" +azi=").append(formatAngle(
+                Laborde.resolveAzimuth(params) * RAD_TO_DEG));
+        } else if (params.azi != null) {
             sb.append(" +azi=").append(formatAngle(params.azi * RAD_TO_DEG));
         }
 
@@ -652,6 +657,8 @@ public final class CRSSerializer {
             // WKT1 uses the legacy Krovak method for either axis orientation; WKT2
             // and PROJJSON use the orientation-specific EPSG method names.
             methodName = "Krovak";
+        } else if ("labrd".equals(proj)) {
+            methodName = "Laborde_Oblique_Mercator";
         } else {
             methodName = isPolarStereographicVariantB(proj, params)
                 ? "Polar_Stereographic"
@@ -703,6 +710,10 @@ public final class CRSSerializer {
         }
         if (isLocalOrthographic(proj, params)) {
             appendWkt1LocalOrthographicParameters(sb, params);
+            return;
+        }
+        if ("labrd".equals(proj)) {
+            appendWkt1LabordeParameters(sb, params);
             return;
         }
 
@@ -785,6 +796,22 @@ public final class CRSSerializer {
           .append(formatAngle(Orthographic.resolveAzimuth(params) * RAD_TO_DEG)).append("]");
         sb.append(",PARAMETER[\"scale_factor\",")
           .append(standardScaleFactor("ortho", params)).append("]");
+
+        double unitToMeter = linearUnitToMeter(params);
+        sb.append(",PARAMETER[\"false_easting\",").append(params.x0 / unitToMeter).append("]");
+        sb.append(",PARAMETER[\"false_northing\",").append(params.y0 / unitToMeter).append("]");
+    }
+
+    /** Emit the GDAL WKT1 parameter vocabulary of Laborde_Oblique_Mercator, as PROJ does. */
+    private static void appendWkt1LabordeParameters(StringBuilder sb, ProjectionParams params) {
+        sb.append(",PARAMETER[\"latitude_of_center\",")
+          .append(formatAngle(params.getLat0() * RAD_TO_DEG)).append("]");
+        sb.append(",PARAMETER[\"longitude_of_center\",")
+          .append(formatAngle(params.getLong0() * RAD_TO_DEG)).append("]");
+        sb.append(",PARAMETER[\"azimuth\",")
+          .append(formatAngle(Laborde.resolveAzimuth(params) * RAD_TO_DEG)).append("]");
+        sb.append(",PARAMETER[\"scale_factor\",")
+          .append(effectiveScaleFactor("labrd", params)).append("]");
 
         double unitToMeter = linearUnitToMeter(params);
         sb.append(",PARAMETER[\"false_easting\",").append(params.x0 / unitToMeter).append("]");
@@ -1051,6 +1078,10 @@ public final class CRSSerializer {
             appendWkt2LocalOrthographicParameters(sb, params);
             return;
         }
+        if ("labrd".equals(proj)) {
+            appendWkt2LabordeParameters(sb, params);
+            return;
+        }
 
         // Latitude of natural origin (omerc emits "Latitude of projection centre" below)
         if (params.lat0 != null && !isOmerc && !polarStereoVariantB) {
@@ -1170,6 +1201,25 @@ public final class CRSSerializer {
         appendWkt2LengthUnit(sb, params);
         sb.append("]");
         sb.append(",PARAMETER[\"Northing at projection centre\",").append(params.y0 / unitToMeter);
+        appendWkt2LengthUnit(sb, params);
+        sb.append("]");
+    }
+
+    /** Emit the EPSG parameter vocabulary of method 9813, Laborde Oblique Mercator. */
+    private static void appendWkt2LabordeParameters(StringBuilder sb, ProjectionParams params) {
+        appendWkt2AngleParameter(sb, "Latitude of projection centre", params.getLat0());
+        appendWkt2AngleParameter(sb, "Longitude of projection centre", params.getLong0());
+        appendWkt2AngleParameter(sb, "Azimuth at projection centre",
+            Laborde.resolveAzimuth(params));
+        sb.append(",PARAMETER[\"Scale factor at projection centre\",")
+          .append(effectiveScaleFactor("labrd", params))
+          .append(",SCALEUNIT[\"unity\",1]]");
+
+        double unitToMeter = linearUnitToMeter(params);
+        sb.append(",PARAMETER[\"False easting\",").append(params.x0 / unitToMeter);
+        appendWkt2LengthUnit(sb, params);
+        sb.append("]");
+        sb.append(",PARAMETER[\"False northing\",").append(params.y0 / unitToMeter);
         appendWkt2LengthUnit(sb, params);
         sb.append("]");
     }
@@ -1664,6 +1714,21 @@ public final class CRSSerializer {
                 standardScaleFactor("ortho", params), "unity"));
             parameters.add(buildProjJsonParam("Easting at projection centre", params.x0, "metre"));
             parameters.add(buildProjJsonParam("Northing at projection centre", params.y0, "metre"));
+            conversion.put("parameters", parameters);
+            return conversion;
+        }
+
+        if ("labrd".equals(proj)) {
+            parameters.add(buildProjJsonParam("Latitude of projection centre",
+                params.getLat0() * RAD_TO_DEG, "degree"));
+            parameters.add(buildProjJsonParam("Longitude of projection centre",
+                params.getLong0() * RAD_TO_DEG, "degree"));
+            parameters.add(buildProjJsonParam("Azimuth at projection centre",
+                Laborde.resolveAzimuth(params) * RAD_TO_DEG, "degree"));
+            parameters.add(buildProjJsonParam("Scale factor at projection centre",
+                effectiveScaleFactor("labrd", params), "unity"));
+            parameters.add(buildProjJsonParam("False easting", params.x0, "metre"));
+            parameters.add(buildProjJsonParam("False northing", params.y0, "metre"));
             conversion.put("parameters", parameters);
             return conversion;
         }
@@ -2635,6 +2700,8 @@ public final class CRSSerializer {
                     || booleanValue(params.rA) != booleanValue(refParams.rA)
                     || CassiniSoldner.isHyperbolic(params) != CassiniSoldner.isHyperbolic(refParams)
                     || AzimuthalEquidistant.isGuam(params) != AzimuthalEquidistant.isGuam(refParams)
+                    || ("labrd".equals(normalizedInput) && Math.abs(
+                        Laborde.resolveAzimuth(params) - Laborde.resolveAzimuth(refParams)) > 1e-9)
                     || booleanValue(params.approx) != booleanValue(refParams.approx)
                     || booleanValue(params.over) != booleanValue(refParams.over)
                     || booleanValue(params.noUoff) != booleanValue(refParams.noUoff)
@@ -3302,7 +3369,7 @@ public final class CRSSerializer {
         if ("utm".equals(proj)) {
             return 0.9996;
         }
-        if ("gstmerc".equals(proj) || "omerc".equals(proj)
+        if ("gstmerc".equals(proj) || "omerc".equals(proj) || "labrd".equals(proj)
                 || "somerc".equals(proj) || "lcc".equals(proj)
                 || "sterea".equals(proj) || "gnom".equals(proj)
                 || "ortho".equals(proj)
@@ -3545,6 +3612,11 @@ public final class CRSSerializer {
                 "latitude of projection centre", krovakLatitudeOfCentre(params), format);
             requireFiniteStandardAngle(
                 "longitude of origin", krovakLongitudeOfOrigin(params), format);
+        } else if ("labrd".equals(proj)) {
+            requireFiniteStandardAngle("latitude of projection centre", params.lat0, format);
+            requireFiniteStandardAngle(
+                "longitude of projection centre", params.getLong0(), format);
+            requireFiniteStandardAngle("azimuth", Laborde.resolveAzimuth(params), format);
         } else if ("omerc".equals(proj)) {
             requireFiniteStandardAngle("latitude of projection centre", params.lat0, format);
             requireFiniteStandardAngle("longitude of projection centre", params.longc, format);

@@ -272,6 +272,7 @@ public final class ProjectionRegistry {
         add(List.of("cea"), CylindricalEqualArea::new);
         add(List.of("somerc"), SwissObliqueMercator::new);
         add(List.of("omerc"), ObliqueMercator::new);
+        add(List.of("labrd"), Laborde::new);
         add(List.of("cass"), CassiniSoldner::new);
         add(List.of("mill"), MillerCylindrical::new);
         add(List.of("gstmerc"), GaussSchreiberTransverseMercator::new);

@@ -79,6 +79,18 @@ class EsriNameIdentificationTest {
         return tm(name, gcs, 0.0, centralMeridian, 0.9996, 500000.0, 0.0, "");
     }
 
+    /** Laborde oblique Mercator with invented parameters, as Esri writes the Laborde Grid. */
+    private static String laborde(String name, String gcs, double azimuth) {
+        return "PROJCS[\"" + name + "\"," + gcs
+            + ",PROJECTION[\"Laborde_Oblique_Mercator\"],PARAMETER[\"False_Easting\",300000.0],"
+            + "PARAMETER[\"False_Northing\",700000.0],PARAMETER[\"Scale_Factor\",0.9996],"
+            + "PARAMETER[\"Azimuth\"," + azimuth + "],PARAMETER[\"Longitude_Of_Center\",46.5],"
+            + "PARAMETER[\"Latitude_Of_Center\",-19.0]," + METER + "]";
+    }
+
+    private static final String TANANARIVE_GCS = gcs("GCS_Tananarive_1925", "D_Tananarive_1925",
+        "SPHEROID[\"International_1924\",6378388.0,297.0]");
+
     private static final String STATE_PLANE = lcc("NAD_1983_StatePlane_California_V_FIPS_0405_Feet", NAD83_GCS, 31.0, 32.0, FOOT_US);
     private static final String NZTM = tm("NZGD_2000_New_Zealand_Transverse_Mercator", NZGD2000_GCS, -1.0, 172.5, 0.9993, 1550000.0, 9500000.0, "");
     private static final String EASTING_FIRST = ",AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH]";
@@ -178,6 +190,14 @@ class EsriNameIdentificationTest {
         CATALOG.put("25832", transverseMercator("ETRS89 / UTM zone 32N", 25832, etrs89, 0, 9, 0.9996, 500000, 0, "east", "north"));
         CATALOG.put("3826", transverseMercator("TWD97 / TM2 zone 121", 3826, twd97, 0, 120.5, 0.9995, 300000, 0, "east", "north"));
         CATALOG.put("4026", transverseMercator("MOLDREF99 / Moldova TM", 4026, moldref99, 0, 28.5, 0.9994, 150000, -4000000, "east", "north"));
+        // Invented parameters; EPSG lists the Laborde Grid north-first.
+        String tananarive = geographic("Tananarive", 4297, datum("Tananarive 1925",
+            ellipsoid("International 1924", 6378388, "inverse_flattening", 297)));
+        CATALOG.put("8441", projected("Tananarive / Laborde Grid", 8441, tananarive, "Laborde Oblique Mercator",
+            parameter("Latitude of projection centre", -19, "degree") + "," + parameter("Longitude of projection centre", 46.5, "degree") + ","
+            + parameter("Azimuth at projection centre", 19, "degree") + "," + parameter("Scale factor at projection centre", 0.9996, "unity") + ","
+            + parameter("False easting", 300000, "metre") + "," + parameter("False northing", 700000, "metre"),
+            "metre", "north", "east"));
         // EPSG lists NZTM north-first.
         CATALOG.put("2193", transverseMercator("NZGD2000 / New Zealand Transverse Mercator 2000", 2193, nzgd2000, -1, 172.5, 0.9993, 1550000, 9500000, "north", "east"));
     }
@@ -267,6 +287,13 @@ class EsriNameIdentificationTest {
         assertEquals("EPSG:26918", identify(utm("NAD_1983_UTM_Zone_19N", NAD83_GCS, -75.0)));
         assertNull(identify(lcc("NAD_1983_StatePlane_California_V_FIPS_0405_Feet", NAD83_GCS, 33.0, 34.0, FOOT_US)));
         assertNull(identify(lcc("NAD_1983_StatePlane_California_V_FIPS_0405_Feet", NAD83_GCS, 31.0, 32.0, METER)));
+    }
+
+    @Test
+    @DisplayName("A Laborde name is trusted only with the azimuth of its definition")
+    void labordeNameNeedsTheAzimuthOfItsDefinition() {
+        assertEquals("EPSG:8441", identify(laborde("Tananarive_1925_Laborde_Grid", TANANARIVE_GCS, 19.0)));
+        assertNull(identify(laborde("Tananarive_1925_Laborde_Grid", TANANARIVE_GCS, 20.0)));
     }
 
     @Test
