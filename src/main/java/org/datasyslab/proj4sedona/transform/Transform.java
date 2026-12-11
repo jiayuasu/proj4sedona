@@ -66,13 +66,18 @@ public final class Transform {
      * Canonical geocentric identity: matches any registered alias of the Geocentric
      * projection (geocent/geocentric/Geocent/Geocentric), not just the raw "geocent"
      * spelling (mirrors proj4js, whose geocent init sets a canonical name).
+     *
+     * <p>This runs for every coordinate, so it compares without building a lower-case
+     * copy of the name: a name read from WKT, such as "Transverse Mercator", would cost
+     * a string per point.</p>
      */
-    private static boolean isGeocent(ProjectionParams params) {
-        if (params.projName == null) {
-            return false;
-        }
-        String n = params.projName.toLowerCase(java.util.Locale.ROOT);
-        return "geocent".equals(n) || "geocentric".equals(n);
+    static boolean isGeocent(ProjectionParams params) {
+        return isGeocentName(params.projName);
+    }
+
+    /** Whether a projection name is one of the Geocentric projection's, in any case. */
+    static boolean isGeocentName(String projName) {
+        return "geocent".equalsIgnoreCase(projName) || "geocentric".equalsIgnoreCase(projName);
     }
 
     /**

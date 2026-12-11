@@ -127,12 +127,7 @@ public class Converter {
     }
 
     private static boolean isGeocent(Proj proj) {
-        String n = proj.getParams().projName;
-        if (n == null) {
-            return false;
-        }
-        n = n.toLowerCase(java.util.Locale.ROOT);
-        return "geocent".equals(n) || "geocentric".equals(n);
+        return Transform.isGeocent(proj.getParams());
     }
 
     /**
