@@ -404,6 +404,7 @@ public class Proj {
         p.noUoff = def.getNoUoff();
         p.noRot = def.getNoRot();
         p.h = def.getH();
+        p.h0 = def.getH0();
         p.projStr = def.getProjStr();
         p.oProj = def.getOProj();
         p.oLatP = def.getOLatP();

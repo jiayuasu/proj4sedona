@@ -308,6 +308,7 @@ public final class ProjectionRegistry {
         add(List.of("geocent"), Geocentric::new);
         add(List.of("qsc"), QuadrilateralizedSphericalCube::new);
         add(List.of("ob_tran"), GeneralObliqueTransformation::new);
+        add(List.of("col_urban"), ColombiaUrban::new);
     }
 
     /**

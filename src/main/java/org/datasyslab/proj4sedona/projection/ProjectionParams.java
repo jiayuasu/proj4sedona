@@ -172,8 +172,14 @@ public class ProjectionParams {
     /** Center of the longitude wrapping range in radians (+lon_wrap) */
     public Double longWrap;
 
-    /** Satellite/view height in meters (+h) - Geostationary, Tilted Perspective */
+    /**
+     * Satellite/view height in meters (+h) - Geostationary, Tilted Perspective. Also every
+     * height parameter of a WKT or PROJJSON definition, whatever its projection.
+     */
     public Double h;
+
+    /** Projection plane origin height in meters (+h_0) - Colombia Urban */
+    public Double h0;
 
     /** Full original PROJ string, when the CRS was parsed from one (else null) */
     public String projStr;

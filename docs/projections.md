@@ -529,6 +529,21 @@ double[] result = Proj4.proj4(
 );
 ```
 
+### Colombia Urban
+
+The projection of the urban grids of Colombia (EPSG:6247 MAGNA-SIRGAS / Bogota urban grid and 31 more): a plane tangent to the ellipsoid raised to the mean height of the city. It is EPSG method 1052, Esri's `IGAC_Plano_Cartesiano`, and follows PROJ's `col_urban`. `+h_0` is the projection plane origin height in metres; WKT2 and PROJJSON give it as `Projection plane origin height` and Esri WKT1 as `Height`, in the unit of the CRS. As in PROJ, `+h` is not read as that height. The formulas are for the extent of a city, and the inverse returns the forward's input to about 1e-8 degrees there, as PROJ's does. The WKT1 export uses Esri's method and parameter names, the only WKT1 form of the method.
+
+- PROJ name: `col_urban`
+- Aliases: `Colombia Urban`, `Colombia_Urban`, `IGAC_Plano_Cartesiano`
+
+```java
+double[] result = Proj4.proj4(
+    "+proj=longlat +ellps=GRS80",
+    "+proj=col_urban +lat_0=4.68048611111111 +lon_0=-74.1465916666667 +x_0=92334.879 +y_0=109320.965 +h_0=2550 +ellps=GRS80 +units=m",
+    new double[]{-74.25, 4.8}
+);
+```
+
 ### Geocentric (ECEF)
 
 Not a map projection: converts geodetic longitude/latitude/height to Earth-centered, Earth-fixed X/Y/Z coordinates (e.g. EPSG:4978). Two-dimensional input returns the computed Z. Geocentric CRSs are also recognized when parsed from PROJJSON (`GeodeticCRS` + Cartesian coordinate system) and WKT2 (`GEODCRS` with `CS[Cartesian,3]`).

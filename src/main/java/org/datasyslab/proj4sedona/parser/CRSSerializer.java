@@ -17,6 +17,7 @@ import org.datasyslab.proj4sedona.core.ProjectionDef;
 import org.datasyslab.proj4sedona.defs.Defs;
 import org.datasyslab.proj4sedona.projection.AzimuthalEquidistant;
 import org.datasyslab.proj4sedona.projection.CassiniSoldner;
+import org.datasyslab.proj4sedona.projection.ColombiaUrban;
 import org.datasyslab.proj4sedona.projection.ExtendedTransverseMercator;
 import org.datasyslab.proj4sedona.projection.Krovak;
 import org.datasyslab.proj4sedona.projection.Laborde;
@@ -75,6 +76,7 @@ public final class CRSSerializer {
         PROJ_TO_WKT_METHOD.put("omerc", "Oblique Mercator");
         PROJ_TO_WKT_METHOD.put("somerc", "Swiss Oblique Mercator");
         PROJ_TO_WKT_METHOD.put("labrd", "Laborde Oblique Mercator");
+        PROJ_TO_WKT_METHOD.put("col_urban", "Colombia Urban");
         PROJ_TO_WKT_METHOD.put("krovak", "Krovak");
         PROJ_TO_WKT_METHOD.put("cass", "Cassini-Soldner");
         PROJ_TO_WKT_METHOD.put("laea", "Lambert Azimuthal Equal Area");
@@ -393,9 +395,17 @@ public final class CRSSerializer {
             }
         }
 
-        // Geostationary (geos) defining parameters
-        if (params.h != null) {
-            sb.append(" +h=").append(params.h);
+        // The heights: +h of geos and tpers, and +h_0 of col_urban, which a WKT or
+        // PROJJSON definition holds as h
+        if ("col_urban".equals(innerProjection(normProj, params))) {
+            sb.append(" +h_0=").append(ColombiaUrban.resolveOriginHeight(params));
+        } else {
+            if (params.h != null) {
+                sb.append(" +h=").append(params.h);
+            }
+            if (params.h0 != null) {
+                sb.append(" +h_0=").append(params.h0);
+            }
         }
         if (params.sweep != null) {
             sb.append(" +sweep=").append(params.sweep);
@@ -671,6 +681,9 @@ public final class CRSSerializer {
             methodName = "Krovak";
         } else if ("labrd".equals(proj)) {
             methodName = "Laborde_Oblique_Mercator";
+        } else if ("col_urban".equals(proj)) {
+            // Esri's name: GDAL has no WKT1 form of the method
+            methodName = "IGAC_Plano_Cartesiano";
         } else if (isSouthOrientatedTransverseMercator(proj, params)) {
             methodName = "Transverse_Mercator_South_Orientated";
         } else if (isWestOrientatedLambert(proj, params)) {
@@ -730,6 +743,10 @@ public final class CRSSerializer {
         }
         if ("labrd".equals(proj)) {
             appendWkt1LabordeParameters(sb, params);
+            return;
+        }
+        if ("col_urban".equals(proj)) {
+            appendWkt1ColombiaUrbanParameters(sb, params);
             return;
         }
 
@@ -832,6 +849,21 @@ public final class CRSSerializer {
         double unitToMeter = linearUnitToMeter(params);
         sb.append(",PARAMETER[\"false_easting\",").append(params.x0 / unitToMeter).append("]");
         sb.append(",PARAMETER[\"false_northing\",").append(params.y0 / unitToMeter).append("]");
+    }
+
+    /** Emit Esri's WKT1 parameter vocabulary of IGAC_Plano_Cartesiano, as PROJ does. */
+    private static void appendWkt1ColombiaUrbanParameters(
+            StringBuilder sb, ProjectionParams params) {
+        // Linear parameters are in the unit of the PROJCS, the height included
+        double unitToMeter = linearUnitToMeter(params);
+        sb.append(",PARAMETER[\"False_Easting\",").append(params.x0 / unitToMeter).append("]");
+        sb.append(",PARAMETER[\"False_Northing\",").append(params.y0 / unitToMeter).append("]");
+        sb.append(",PARAMETER[\"Longitude_Of_Center\",")
+          .append(formatAngle(params.getLong0() * RAD_TO_DEG)).append("]");
+        sb.append(",PARAMETER[\"Latitude_Of_Center\",")
+          .append(formatAngle(params.getLat0() * RAD_TO_DEG)).append("]");
+        sb.append(",PARAMETER[\"Height\",")
+          .append(ColombiaUrban.resolveOriginHeight(params) / unitToMeter).append("]");
     }
 
     /** Emit the GDAL WKT1 parameter vocabulary used for EPSG Krovak CRSs. */
@@ -1098,6 +1130,10 @@ public final class CRSSerializer {
             appendWkt2LabordeParameters(sb, params);
             return;
         }
+        if ("col_urban".equals(proj)) {
+            appendWkt2ColombiaUrbanParameters(sb, params);
+            return;
+        }
 
         // Latitude of natural origin (omerc emits "Latitude of projection centre" below)
         if (params.lat0 != null && !isOmerc && !polarStereoVariantB) {
@@ -1236,6 +1272,25 @@ public final class CRSSerializer {
         appendWkt2LengthUnit(sb, params);
         sb.append("]");
         sb.append(",PARAMETER[\"False northing\",").append(params.y0 / unitToMeter);
+        appendWkt2LengthUnit(sb, params);
+        sb.append("]");
+    }
+
+    /** Emit the EPSG parameter vocabulary of method 1052, Colombia Urban. */
+    private static void appendWkt2ColombiaUrbanParameters(
+            StringBuilder sb, ProjectionParams params) {
+        appendWkt2AngleParameter(sb, "Latitude of natural origin", params.getLat0());
+        appendWkt2AngleParameter(sb, "Longitude of natural origin", params.getLong0());
+
+        double unitToMeter = linearUnitToMeter(params);
+        sb.append(",PARAMETER[\"False easting\",").append(params.x0 / unitToMeter);
+        appendWkt2LengthUnit(sb, params);
+        sb.append("]");
+        sb.append(",PARAMETER[\"False northing\",").append(params.y0 / unitToMeter);
+        appendWkt2LengthUnit(sb, params);
+        sb.append("]");
+        sb.append(",PARAMETER[\"Projection plane origin height\",")
+          .append(ColombiaUrban.resolveOriginHeight(params) / unitToMeter);
         appendWkt2LengthUnit(sb, params);
         sb.append("]");
     }
@@ -1730,6 +1785,19 @@ public final class CRSSerializer {
                 standardScaleFactor("ortho", params), "unity"));
             parameters.add(buildProjJsonParam("Easting at projection centre", params.x0, "metre"));
             parameters.add(buildProjJsonParam("Northing at projection centre", params.y0, "metre"));
+            conversion.put("parameters", parameters);
+            return conversion;
+        }
+
+        if ("col_urban".equals(proj)) {
+            parameters.add(buildProjJsonParam("Latitude of natural origin",
+                params.getLat0() * RAD_TO_DEG, "degree"));
+            parameters.add(buildProjJsonParam("Longitude of natural origin",
+                params.getLong0() * RAD_TO_DEG, "degree"));
+            parameters.add(buildProjJsonParam("False easting", params.x0, "metre"));
+            parameters.add(buildProjJsonParam("False northing", params.y0, "metre"));
+            parameters.add(buildProjJsonParam("Projection plane origin height",
+                ColombiaUrban.resolveOriginHeight(params), "metre"));
             conversion.put("parameters", parameters);
             return conversion;
         }
@@ -2723,6 +2791,9 @@ public final class CRSSerializer {
                         != LambertConformalConic.isWestOrientated(refParams)
                     || ("labrd".equals(normalizedInput) && Math.abs(
                         Laborde.resolveAzimuth(params) - Laborde.resolveAzimuth(refParams)) > 1e-9)
+                    || ("col_urban".equals(normalizedInput) && Math.abs(
+                        ColombiaUrban.resolveOriginHeight(params)
+                            - ColombiaUrban.resolveOriginHeight(refParams)) > 1e-3)
                     || booleanValue(params.approx) != booleanValue(refParams.approx)
                     || booleanValue(params.over) != booleanValue(refParams.over)
                     || booleanValue(params.noUoff) != booleanValue(refParams.noUoff)
@@ -3649,6 +3720,11 @@ public final class CRSSerializer {
                 "latitude of projection centre", krovakLatitudeOfCentre(params), format);
             requireFiniteStandardAngle(
                 "longitude of origin", krovakLongitudeOfOrigin(params), format);
+        } else if ("col_urban".equals(proj)) {
+            requireFiniteStandardAngle("latitude of origin", params.getLat0(), format);
+            requireFiniteStandardAngle("central meridian", params.getLong0(), format);
+            requireFiniteStandardValue("projection plane origin height",
+                ColombiaUrban.resolveOriginHeight(params), format);
         } else if ("labrd".equals(proj)) {
             requireFiniteStandardAngle("latitude of projection centre", params.lat0, format);
             requireFiniteStandardAngle(

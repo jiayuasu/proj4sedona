@@ -194,6 +194,11 @@ public final class ProjString {
             case "h":
                 def.setH(parseDouble(paramVal));
                 break;
+            case "h_0":
+                // The projection plane origin height of col_urban. Not a spelling of +h:
+                // PROJ reads each for its own projections only
+                def.setH0(parseDouble(paramVal));
+                break;
             case "o_proj":
                 def.setOProj(paramVal);
                 break;

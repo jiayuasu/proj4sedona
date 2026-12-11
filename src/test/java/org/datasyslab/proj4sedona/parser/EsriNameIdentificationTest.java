@@ -98,6 +98,17 @@ class EsriNameIdentificationTest {
             + METER + "]";
     }
 
+    /** Colombia Urban with invented parameters, as Esri writes the urban grids. */
+    private static String colombiaUrban(String name, String gcs, double height) {
+        return "PROJCS[\"" + name + "\"," + gcs
+            + ",PROJECTION[\"IGAC_Plano_Cartesiano\"],PARAMETER[\"False_Easting\",90000.0],"
+            + "PARAMETER[\"False_Northing\",100000.0],PARAMETER[\"Longitude_Of_Center\",-74.0],"
+            + "PARAMETER[\"Latitude_Of_Center\",4.5],PARAMETER[\"Height\"," + height + "],"
+            + METER + "]";
+    }
+
+    private static final String MAGNA_GCS = gcs("GCS_MAGNA", "D_MAGNA", GRS80);
+
     private static final String S_JTSK_GCS = gcs("GCS_S_JTSK", "D_S_JTSK",
         "SPHEROID[\"Bessel_1841\",6377397.155,299.1528128]");
 
@@ -233,6 +244,12 @@ class EsriNameIdentificationTest {
             parameter("Latitude of natural origin", 62, "degree") + "," + parameter("Longitude of natural origin", -9, "degree") + ","
             + parameter("Scale factor at natural origin", 1, "unity") + "," + parameter("False easting", 1000, "metre") + ","
             + parameter("False northing", 2000, "metre"), "metre", "west", "north"));
+        // Invented parameters; EPSG lists the urban grids of Colombia north-first.
+        String magna = geographic("MAGNA-SIRGAS", 4686, datum("Marco Geocentrico Nacional de Referencia", GRS80_JSON));
+        CATALOG.put("6247", projected("MAGNA-SIRGAS / Bogota urban grid", 6247, magna, "Colombia Urban",
+            parameter("Latitude of natural origin", 4.5, "degree") + "," + parameter("Longitude of natural origin", -74, "degree") + ","
+            + parameter("False easting", 90000, "metre") + "," + parameter("False northing", 100000, "metre") + ","
+            + parameter("Projection plane origin height", 2500, "metre"), "metre", "north", "east"));
         // EPSG lists NZTM north-first.
         CATALOG.put("2193", transverseMercator("NZGD2000 / New Zealand Transverse Mercator 2000", 2193, nzgd2000, -1, 172.5, 0.9993, 1550000, 9500000, "north", "east"));
     }
@@ -355,6 +372,13 @@ class EsriNameIdentificationTest {
         assertEquals("EPSG:25831", identify(plainLambert));
         assertNull(identify(plainLambert.replace("Lambert_Conformal_Conic",
             "Lambert_Conic_Conformal_(West_Orientated)")));
+    }
+
+    @Test
+    @DisplayName("A Colombia Urban name is trusted only with the origin height of its definition")
+    void colombiaUrbanNameNeedsTheOriginHeightOfItsDefinition() {
+        assertEquals("EPSG:6247", identify(colombiaUrban("MAGNA_Bogota_DC_2005", MAGNA_GCS, 2500.0)));
+        assertNull(identify(colombiaUrban("MAGNA_Bogota_DC_2005", MAGNA_GCS, 2600.0)));
     }
 
     @Test
