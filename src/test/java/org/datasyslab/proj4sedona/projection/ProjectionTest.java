@@ -170,6 +170,9 @@ class ProjectionTest {
         // With R_A, es should be 0
         assertEquals(0.0, result.es, DELTA);
         assertEquals(0.0, result.e, DELTA);
+        // Both axes are the authalic radius, so the second eccentricity is 0 too
+        assertEquals(0.0, result.ep2, 0.0);
+        assertEquals(6371007.181082429, result.a, 1e-6);
     }
 
     // ========== ProjectionRegistry Tests ==========

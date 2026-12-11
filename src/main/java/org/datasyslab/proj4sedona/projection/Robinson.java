@@ -149,6 +149,11 @@ public class Robinson implements Projection {
             if (p.y - y0 < 0) lat = -lat;
         }
 
+        // Clamp longitudes beyond +-180 degrees from lon_0, so they keep their hemisphere
+        // (proj4js e8750a4)
+        if (!Boolean.TRUE.equals(over) && Math.abs(lon) > Math.PI) {
+            lon = ProjMath.sign(lon) * Math.PI;
+        }
         lon = ProjMath.adjustLon(lon + long0, over);
         return new Point(lon, lat, p.z);
     }

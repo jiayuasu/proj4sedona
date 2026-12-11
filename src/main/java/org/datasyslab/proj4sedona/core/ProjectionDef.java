@@ -67,6 +67,7 @@ public class ProjectionDef {
     private Boolean rA;            // R_A: Use authalic radius
     private Boolean approx;        // Use approximate algorithms
     private Boolean over;          // Allow longitude wrapping
+    private Boolean hyperbolic;    // hyperbolic: Hyperbolic Cassini-Soldner (EPSG method 9833)
     private Boolean noUoff;        // no_uoff / no_off: Oblique Mercator without origin offset (variant A)
     private Boolean noRot;         // no_rot: Oblique Mercator without rectification rotation
     private Double longWrap;       // lon_wrap: center of longitude wrapping range
@@ -252,6 +253,9 @@ public class ProjectionDef {
 
     public Boolean getOver() { return over; }
     public void setOver(Boolean over) { this.over = over; }
+
+    public Boolean getHyperbolic() { return hyperbolic; }
+    public void setHyperbolic(Boolean hyperbolic) { this.hyperbolic = hyperbolic; }
 
     public Boolean getNoUoff() { return noUoff; }
     public void setNoUoff(Boolean noUoff) { this.noUoff = noUoff; }

@@ -146,7 +146,7 @@ public final class DatumUtils {
             // If (X,Y,Z)=(0,0,0) then Height becomes semi-minor axis
             // of ellipsoid (=center of mass), Latitude becomes PI/2
             if (rr / a < genau) {
-                return new Point(p.x, p.y, p.z);
+                return new Point(longitude, Values.HALF_PI, -b);
             }
         } else {
             // Ellipsoidal (geodetic) longitude

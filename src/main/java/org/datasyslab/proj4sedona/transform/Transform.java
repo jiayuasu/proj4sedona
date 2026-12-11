@@ -66,13 +66,43 @@ public final class Transform {
      * Canonical geocentric identity: matches any registered alias of the Geocentric
      * projection (geocent/geocentric/Geocent/Geocentric), not just the raw "geocent"
      * spelling (mirrors proj4js, whose geocent init sets a canonical name).
+     *
+     * <p>This runs for every coordinate, so it compares without building a lower-case
+     * copy of the name: a name read from WKT, such as "Transverse Mercator", would cost
+     * a string per point.</p>
      */
-    private static boolean isGeocent(ProjectionParams params) {
-        if (params.projName == null) {
-            return false;
+    static boolean isGeocent(ProjectionParams params) {
+        return isGeocentName(params.projName);
+    }
+
+    /** Whether a projection name is one of the Geocentric projection's, in any case. */
+    static boolean isGeocentName(String projName) {
+        return "geocent".equalsIgnoreCase(projName) || "geocentric".equalsIgnoreCase(projName);
+    }
+
+    /**
+     * The array form of a transformed point for an input of the given number of components:
+     * {@link Point#toArray()}, which leaves out a zero z, except that a two-component input
+     * from a geocentric source stays two components.
+     *
+     * <p>From a geocentric source the transform keeps the height it computes, because
+     * {@code (X, Y, 0)} is a position in the equatorial plane and not a missing height. A
+     * caller who passed only X and Y still gets two components back, whatever that height
+     * is, as from proj4js's array adapter: otherwise the shape of the result would depend on
+     * whether the point happens to lie on the ellipsoid.</p>
+     *
+     * @param result the transformed point
+     * @param inputComponents the length of the coordinate array that was transformed
+     * @param source the CRS the input was in
+     * @param dest the CRS of the result
+     * @return the result as an array
+     */
+    public static double[] toArray(Point result, int inputComponents, Proj source, Proj dest) {
+        if (inputComponents == 2
+                && isGeocent(source.getParams()) && !isGeocent(dest.getParams())) {
+            return new double[] {result.x, result.y};
         }
-        String n = params.projName.toLowerCase(java.util.Locale.ROOT);
-        return "geocent".equals(n) || "geocentric".equals(n);
+        return result.toArray();
     }
 
     /**
@@ -167,13 +197,15 @@ public final class Transform {
     public static Point transform(Proj source, Proj dest, Point point, boolean enforceAxis) {
         // Create a copy to avoid modifying the input
         Point p = point.copy();
-        boolean hasZ = p.z != 0;
 
         // Validate input coordinates
         CheckSanity.check(p);
 
         ProjectionParams srcParams = source.getParams();
         ProjectionParams destParams = dest.getParams();
+        // A zero z means a 2D input, except from a geocentric source: there Z = 0 is the
+        // equatorial plane, and the geodetic height it converts to must be kept.
+        boolean hasZ = p.z != 0 || isGeocent(srcParams);
 
         // Step 1: Handle datum shift through WGS84 if needed
         if (srcParams.datum != null && destParams.datum != null && 

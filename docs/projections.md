@@ -59,10 +59,10 @@ double[] resultSouth = Proj4.proj4(
 
 ### Equidistant Cylindrical (Plate Carree)
 
-Equidistant cylindrical projection. Maps longitude and latitude directly to x and y.
+Equidistant cylindrical projection. On a sphere it maps longitude and latitude directly to x and y (EPSG method 1029). On an ellipsoid it uses the ellipsoidal formulas of EPSG method 1028, as PROJ 9.8 does: northings follow the meridian arc, and eastings are scaled at the standard parallel `+lat_ts`.
 
 - PROJ name: `eqc`
-- Aliases: `Equidistant_Cylindrical`, `Plate_Carree`, `Equirectangular`
+- Aliases: `Equidistant_Cylindrical`, `Equidistant_Cylindrical_Spherical`, `Equidistant_Cylindrical_Ellipsoidal`, `Plate_Carree`, `Equirectangular`
 
 ```java
 double[] result = Proj4.proj4(
@@ -104,10 +104,12 @@ double[] result = Proj4.proj4(
 
 ### Cassini-Soldner
 
-Transverse cylindrical projection, true to scale along the central meridian. Used by older national and cadastral grids (e.g. EPSG:2066).
+Transverse cylindrical projection, true to scale along the central meridian. Used by older national and cadastral grids (e.g. EPSG:2066). The ellipsoidal form follows PROJ: the inverse is refined by iteration, and returns no result where it does not converge.
+
+`+hyperbolic`, or the method name `Hyperbolic Cassini-Soldner` (EPSG method 9833), selects the hyperbolic variant used by EPSG:3139 (Vanua Levu Grid). It is exported as `+hyperbolic` in a PROJ string and as that method in WKT2 and PROJJSON; WKT1 has no such method, so the WKT1 exporter rejects it.
 
 - PROJ name: `cass`
-- Aliases: `Cassini`, `Cassini_Soldner`
+- Aliases: `Cassini`, `Cassini_Soldner`, `Hyperbolic_Cassini_Soldner`
 
 ```java
 double[] result = Proj4.proj4(
@@ -163,6 +165,8 @@ double[] result = Proj4.proj4(
 ```
 
 ## Pseudocylindrical Projections
+
+These projections show the whole world inside a bounded outline. The inverse clamps a coordinate outside that outline to the edge it lies beyond: a point past the pole returns latitude ±90, and a point more than 180 degrees from `+lon_0` returns the antimeridian on its own side, so it stays in its hemisphere. With `+over`, longitudes are not clamped.
 
 ### Sinusoidal
 
@@ -319,7 +323,9 @@ double[] result = Proj4.proj4(
 
 ### Krovak
 
-Oblique conformal conic used by the Czech and Slovak national grids (EPSG:5514 / EPSG:2065, S-JTSK). Always on the Bessel 1841 ellipsoid; output is south-west oriented (negative), as in proj4js.
+Oblique conformal conic used by the Czech and Slovak national grids (EPSG:5514 / EPSG:2065, S-JTSK). Always on the Bessel 1841 ellipsoid; the default output is the north-orientated form with negative eastings and northings (EPSG:5514), and `+axis=swu` gives the traditional positive southings and westings.
+
+`+x_0` and `+y_0` follow EPSG methods 9819 and 1041, as PROJ does: the false easting is added to the westing and the false northing to the southing, before the north-orientated sign flip. `+x_0=100` therefore moves the north-orientated easting by -100.
 
 - PROJ name: `krovak`
 - Aliases: `Krovak`, `Krovak Modified`, `Krovak (North Orientated)`, `Krovak Modified (North Orientated)`
@@ -427,10 +433,12 @@ double[] result = Proj4.proj4(
 
 ### Orthographic
 
-View of the globe from infinite distance; only the near hemisphere is projectable (far-side points return null).
+View of the globe from infinite distance; only the near hemisphere is projectable (far-side points return null). On an ellipsoid it uses the ellipsoidal formulas (EPSG method 9840), as PROJ does; the inverse returns no result outside the projected disc.
+
+`+alpha` rotates the grid about the projection centre and `+k_0` scales it. Either one makes the CRS a Local Orthographic (EPSG method 1130), which is the method name the WKT and PROJJSON exports then use.
 
 - PROJ name: `ortho`
-- Aliases: `Orthographic`
+- Aliases: `Orthographic`, `Local_Orthographic`
 
 ```java
 double[] result = Proj4.proj4(

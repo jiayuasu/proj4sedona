@@ -175,6 +175,10 @@ public final class ProjString {
             case "over":
                 def.setOver(true);
                 break;
+            case "hyperbolic":
+                // On presence, whatever its value: PROJ reads "+hyperbolic=" the same way
+                def.setHyperbolic(true);
+                break;
             case "no_uoff":
             case "no_off":
                 def.setNoUoff(true);

@@ -77,6 +77,38 @@ class GeocentricTest {
     }
 
     @Test
+    void testOriginInvertsToThePoleAtTheCentre() {
+        // The centre of the Earth has no geodetic direction; the conversion's convention is
+        // latitude 90, longitude 0 and a height of minus the semi-minor axis. It used to
+        // hand the geocentric (0, 0, 0) back as if it were lon/lat/height (proj4js 37557dc).
+        Point ll = Proj4.proj4(WGS84, GEOCENT).inverse(new Point(0, 0, 0));
+        assertEquals(0, ll.x, 1e-12, "longitude");
+        assertEquals(90, ll.y, 1e-12, "latitude");
+        assertEquals(-6356752.314245179, ll.z, 1e-6, "height");
+    }
+
+    @Test
+    void testGeocentricPointInTheEquatorialPlaneKeepsItsHeight() {
+        // Z = 0 is a coordinate of a geocentric point, not a missing height: 7000 km out
+        // along the X axis is 621863 m above the ellipsoid (PROJ 9.8.1)
+        Point ll = Proj4.proj4(WGS84, GEOCENT).inverse(new Point(7000000, 0, 0));
+        assertEquals(0, ll.x, 1e-12, "longitude");
+        assertEquals(0, ll.y, 1e-12, "latitude");
+        assertEquals(621863.0, ll.z, 1e-6, "height");
+    }
+
+    @Test
+    void testOriginHeightIsTheRadiusOnASphere() {
+        Point ll = Proj4.transform(
+            new Proj("+proj=geocent +a=6371000 +b=6371000 +units=m +no_defs"),
+            new Proj("+proj=longlat +a=6371000 +b=6371000 +no_defs"),
+            new Point(0, 0, 0));
+        assertEquals(0, ll.x, 1e-12, "longitude");
+        assertEquals(90, ll.y, 1e-12, "latitude");
+        assertEquals(-6371000, ll.z, 1e-6, "height");
+    }
+
+    @Test
     void testNonMeterUnitsScaleAllAxes() {
         // A geocentric CRS carries its linear unit on all three axes. PROJ scales
         // X/Y/Z uniformly (reference below); proj4js scales only x/y, leaving z in
@@ -113,6 +145,53 @@ class GeocentricTest {
         assertEquals(-470928.890965, r.x, M_EPSLN, "first (north) = ECEF Y");
         assertEquals(3548342.473034, r.y, M_EPSLN, "second (east) = ECEF X");
         assertEquals(5261327.157452, r.z, M_EPSLN, "third (up) = computed ECEF Z, not 0");
+    }
+
+    @Test
+    void testTwoComponentGeocentricInputKeepsTwoComponents() {
+        // A caller who passes X and Y gets two components back, whatever height the
+        // conversion computes, as from proj4js's transformer adapter. 7000 km out along
+        // the X axis is 621863 m up and 6378137 m is on the ellipsoid: both results
+        // must have the same shape.
+        Converter conv = Proj4.proj4(WGS84, GEOCENT);
+        for (double x : new double[] {7000000, 6378137}) {
+            double[] viaConverter = conv.inverse(new double[] {x, 0});
+            assertEquals(2, viaConverter.length, "Converter, X = " + x);
+            assertEquals(0, viaConverter[0], 1e-12, "longitude");
+            assertEquals(0, viaConverter[1], 1e-12, "latitude");
+
+            double[] viaProj4 = Proj4.proj4(GEOCENT, WGS84, new double[] {x, 0});
+            assertEquals(2, viaProj4.length, "Proj4.proj4, X = " + x);
+
+            double[][] viaBatch = Proj4.transformBatch(GEOCENT, WGS84, new double[][] {{x, 0}});
+            assertEquals(2, viaBatch[0].length, "Proj4.transformBatch, X = " + x);
+        }
+    }
+
+    @Test
+    void testThreeComponentGeocentricInputKeepsItsComputedHeight() {
+        // With an explicit Z = 0 the point is in the equatorial plane, and its height
+        // is part of the result
+        double[] viaConverter = Proj4.proj4(WGS84, GEOCENT).inverse(new double[] {7000000, 0, 0});
+        assertEquals(3, viaConverter.length, "Converter");
+        assertEquals(621863.0, viaConverter[2], 1e-6, "height");
+
+        double[] viaProj4 = Proj4.proj4(GEOCENT, WGS84, new double[] {7000000, 0, 0});
+        assertEquals(3, viaProj4.length, "Proj4.proj4");
+        assertEquals(621863.0, viaProj4[2], 1e-6, "height");
+
+        double[][] viaBatch = Proj4.transformBatch(GEOCENT, WGS84, new double[][] {{7000000, 0, 0}});
+        assertEquals(3, viaBatch[0].length, "Proj4.transformBatch");
+        assertEquals(621863.0, viaBatch[0][2], 1e-6, "height");
+    }
+
+    @Test
+    void testTwoComponentInputToGeocentricStillGetsItsComputedZ() {
+        // The other direction is unchanged: longitude and latitude alone still give
+        // X, Y and the computed Z
+        double[] xyz = Proj4.proj4(WGS84, GEOCENT, new double[] {-7.56, 55.95});
+        assertEquals(3, xyz.length);
+        assertEquals(5261327.157452, xyz[2], M_EPSLN, "computed Z");
     }
 
     @Test

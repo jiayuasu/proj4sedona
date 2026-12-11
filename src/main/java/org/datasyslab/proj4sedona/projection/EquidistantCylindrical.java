@@ -10,14 +10,23 @@ import org.datasyslab.proj4sedona.core.Point;
  * 
  * <p>A simple cylindrical projection where meridians and parallels are
  * equally spaced straight lines. Also known as Plate Carrée when lat_ts=0.</p>
+ *
+ * <p>On an ellipsoid this is EPSG method 1028: northings follow the meridian arc and
+ * eastings are scaled by the prime vertical radius at the standard parallel, as in
+ * proj4js (b43772f) and PROJ 9.8. On a sphere it reduces to EPSG method 1029. The
+ * latitude difference from the origin is not wrapped (proj4js 2422c93), so a pole can
+ * be more than 90 degrees away from {@code lat_0}.</p>
  */
 public class EquidistantCylindrical implements Projection {
 
     private static final String[] NAMES = {
-        "Equidistant_Cylindrical", "Plate_Carree", "eqc", "Equirectangular"
+        "Equidistant_Cylindrical", "Plate_Carree", "eqc", "Equirectangular",
+        "Equidistant_Cylindrical_Spherical", "Equidistant_Cylindrical_Ellipsoidal"
     };
 
-    private double a, lat0, latTs, long0, x0, y0, rc;
+    private double a, es, lat0, latTs, long0, x0, y0, rc, ml0;
+    private double[] en;
+    private boolean ellipsoidal;
     private Boolean over;
 
     @Override
@@ -33,6 +42,15 @@ public class EquidistantCylindrical implements Projection {
         this.y0 = defaultToZero(params.y0);
         this.over = params.over;
         this.rc = Math.cos(latTs);
+
+        this.es = params.es;
+        this.ellipsoidal = es != 0.0 && !Double.isNaN(es);
+        if (ellipsoidal) {
+            double sinphi1 = Math.sin(latTs);
+            this.rc *= 1 / Math.sqrt(1 - es * sinphi1 * sinphi1);
+            this.en = ProjMath.pjEnfn(es);
+            this.ml0 = ProjMath.pjMlfn(lat0, Math.sin(lat0), Math.cos(lat0), en);
+        }
     }
 
     /**
@@ -55,9 +73,11 @@ public class EquidistantCylindrical implements Projection {
     @Override
     public Point forward(Point p) {
         double lon = ProjMath.adjustLon(p.x - long0, over);
-        double lat = ProjMath.adjustLat(p.y - lat0);
+        double lat = p.y;
         double x = a * lon * rc + x0;
-        double y = a * lat + y0;
+        double y = ellipsoidal
+            ? a * (ProjMath.pjMlfn(lat, Math.sin(lat), Math.cos(lat), en) - ml0) + y0
+            : a * (lat - lat0) + y0;
         return new Point(x, y, p.z);
     }
 
@@ -66,7 +86,9 @@ public class EquidistantCylindrical implements Projection {
         double x = p.x - x0;
         double y = p.y - y0;
         double lon = ProjMath.adjustLon(x / (a * rc) + long0, over);
-        double lat = ProjMath.adjustLat(lat0 + y / a);
+        double lat = ellipsoidal
+            ? ProjMath.pjInvMlfn(y / a + ml0, es, en)
+            : lat0 + y / a;
         return new Point(lon, lat, p.z);
     }
 }

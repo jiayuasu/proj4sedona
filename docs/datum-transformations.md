@@ -100,6 +100,25 @@ Proj osgb = new Proj("+proj=longlat +ellps=airy " +
 Proj custom = new Proj("+proj=longlat +a=6378137 +rf=298.257223563 +towgs84=0,0,0");
 ```
 
+### Projecting on the Authalic Sphere (`+R_A`)
+
+`+R_A` replaces the ellipsoid with the sphere of the same surface area, for the projection
+only. The datum keeps the ellipsoid, as in PROJ, so datum shifts are computed on the
+ellipsoid and `+datum=`, `+towgs84=` and `+nadgrids=` mean what they mean without `+R_A`:
+
+```java
+// ESRI:54003, World Miller Cylindrical: WGS 84 datum, projected on its authalic sphere
+double[] xy = Proj4.proj4(
+    "+proj=longlat +datum=WGS84",
+    "+proj=mill +R_A +lon_0=0 +datum=WGS84 +units=m",
+    new double[]{100, 40}
+);  // [11119505.197809, 4698879.749326]
+```
+
+`Proj.getParams()` then describes the sphere (`a == b`, the authalic radius, `es == 0`), and
+`getParams().datum` the ellipsoid. PROJ string export writes the ellipsoid next to `+R_A`;
+the WKT and PROJJSON exporters reject `+R_A`.
+
 ## Built-In Datums
 
 Proj4Sedona mirrors proj4js's complete generated registry: 493 canonical datum

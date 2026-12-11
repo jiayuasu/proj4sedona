@@ -187,9 +187,10 @@ class ScaleFactorZeroParityTest {
             "+proj=tmerc +approx +R_A +lat_0=0 +lon_0=3 "
                 + "+ellps=WGS84 +units=m +no_defs");
         Point projected = project(projection, 10, 50);
-        // Current proj4js 955bfd6 takes the spherical traditional-TM path.
-        assertEquals(500664.2004314585, projected.x, 1e-8);
-        assertEquals(5589456.452970307, projected.y, 1e-8);
+        // The spherical traditional-TM path on the authalic sphere (proj4js da4974a).
+        // Expected values from PROJ 9.8.1.
+        assertEquals(500104.531505001, projected.x, 1e-6);
+        assertEquals(5583208.262886381, projected.y, 1e-6);
     }
 
     @Test
@@ -272,14 +273,15 @@ class ScaleFactorZeroParityTest {
     }
 
     @Test
-    @DisplayName("Mercator derives lat_ts scale from its recomputed axes with R_A")
+    @DisplayName("Mercator derives lat_ts scale on the authalic sphere with R_A")
     void testMercatorAuthalicFlagLatTsScale() {
         Proj projection = new Proj(
             "+proj=merc +R_A +lat_ts=30 +ellps=WGS84 +units=m +no_defs");
         Point projected = project(projection, 10, 50);
-        // Current proj4js 955bfd6: merc.init recomputes eccentricity from a/b.
-        assertEquals(964862.8025089651, projected.x, 1e-8);
-        assertEquals(5558928.87201279, projected.y, 1e-8);
+        // merc.init recomputes eccentricity from a/b, which +R_A now sets to the authalic
+        // radius (proj4js da4974a). Expected values from PROJ 9.8.1.
+        assertEquals(962977.397881579, projected.x, 1e-6);
+        assertEquals(5576398.069352903, projected.y, 1e-6);
     }
 
     @ParameterizedTest(name = "k={0}")

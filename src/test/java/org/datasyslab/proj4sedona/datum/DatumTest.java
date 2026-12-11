@@ -356,7 +356,11 @@ class DatumTest {
         Point result = DatumUtils.geocentricToGeodetic(p, Values.SRS_WGS84_ESQUARED,
             Values.SRS_WGS84_SEMIMAJOR, Values.SRS_WGS84_SEMIMINOR);
 
+        // Longitude 0, latitude pi/2 and a height of minus the semi-minor axis
         assertNotNull(result);
+        assertEquals(0.0, result.x, 0.0);
+        assertEquals(Math.PI / 2, result.y, 0.0);
+        assertEquals(-Values.SRS_WGS84_SEMIMINOR, result.z, 0.0);
     }
 
     @Test

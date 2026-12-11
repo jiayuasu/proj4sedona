@@ -511,12 +511,10 @@ class CfGridMappingTest {
             "grid_mapping_name", "orthographic",
             "latitude_of_projection_origin", 40.0,
             "longitude_of_projection_origin", -100.0);
-        // The translation matches pyproj; the expected values are PROJ 9.5.1 for
-        // +proj=ortho +lat_0=40 +lon_0=-100 +R=6378137 because proj4js (and this
-        // port) implements the spherical orthographic evaluated on the semi-major
-        // axis, while PROJ computes the ellipsoidal form on an ellipsoidal CRS
-        // (which puts (-95, 35) at x=455861.736, ~500 m away).
-        assertProjects(attrs, null, -95.0, 35.0, 455359.46824163693, -543111.7347346254, 1e-3);
+        // The translation matches pyproj. With no figure given the CRS is on WGS 84, so
+        // this is the ellipsoidal orthographic; the expected values are PROJ 9.8.1 for
+        // +proj=ortho +lat_0=40 +lon_0=-100 +ellps=WGS84.
+        assertProjects(attrs, null, -95.0, 35.0, 455861.736144949, -541438.570223465, 1e-3);
     }
 
     @Test

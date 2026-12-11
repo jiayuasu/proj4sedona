@@ -37,6 +37,9 @@ class KrovakTest {
             + "+x_0=0 +y_0=0 +ellps=bessel +pm=greenwich +units=m +no_defs";
     private static final String KROVAK = KROVAK_NO_SCALE + " +k=0.9999";
     private static final String BESSEL_LL = "+proj=longlat +ellps=bessel +no_defs";
+    private static final String FALSE_ORIGIN_KROVAK =
+        "+proj=krovak +lat_0=49.5 +lon_0=24.8333333333333 +alpha=30.2881397222222 +k=0.9999 "
+            + "+x_0=100 +y_0=200 +ellps=bessel +units=m +no_defs";
 
     @BeforeEach
     void setUp() {
@@ -80,17 +83,65 @@ class KrovakTest {
     }
 
     @Test
-    void testFalseEastingNorthingApplied() {
-        // proj4js's krovak ignores +x_0/+y_0; this port applies them (matching PROJ and
-        // the codebase convention). A 500000 offset must shift the zero-offset result.
+    void testFalseOriginCountsWestAndSouthBeforeTheSignFlip() {
+        // EPSG methods 9819 and 1041 add the false easting to the westing and the false
+        // northing to the southing; the north-orientated form then negates both. Expected
+        // values from PROJ 9.8.1 (cs2cs), zero-offset result (-743101.013895, -1043898.660356).
         Converter conv = Proj4.proj4(BESSEL_LL, KROVAK
             .replace("+x_0=0 +y_0=0", "+x_0=500000 +y_0=500000"));
         Point xy = conv.forward(new Point(14.42, 50.08));
-        assertEquals(-743101.013895 + 500000, xy.x, XY_EPSLN, "easting with offset");
-        assertEquals(-1043898.660356 + 500000, xy.y, XY_EPSLN, "northing with offset");
+        assertEquals(-1243101.013895, xy.x, 1e-6, "easting with a false origin");
+        assertEquals(-1543898.660356, xy.y, 1e-6, "northing with a false origin");
         Point ll = conv.inverse(new Point(xy.x, xy.y));
-        assertEquals(14.42, ll.x, LL_EPSLN);
-        assertEquals(50.08, ll.y, LL_EPSLN);
+        assertEquals(14.42, ll.x, 1e-9);
+        assertEquals(50.08, ll.y, 1e-9);
+    }
+
+    @Test
+    void testUnequalFalseOriginMatchesProj() {
+        // proj4js test point (ba9071a), forward value confirmed with PROJ 9.8.1. The inverse
+        // is the exact inverse of the forward, as in proj4js; PROJ 9.8.1's own inverse swaps
+        // x_0 and y_0 and only round-trips when the two are equal.
+        Converter conv = Proj4.proj4(BESSEL_LL, FALSE_ORIGIN_KROVAK);
+        Point xy = conv.forward(new Point(15.5, 49.8));
+        assertEquals(-670362.149983, xy.x, 1e-6);
+        assertEquals(-1084986.436647, xy.y, 1e-6);
+        Point ll = conv.inverse(new Point(-670362.149983, -1084986.436647));
+        assertEquals(15.5, ll.x, 1e-9);
+        assertEquals(49.8, ll.y, 1e-9);
+    }
+
+    @Test
+    void testFalseOriginWithSouthWestAxes() {
+        // PROJ 9.8.1: +axis=swu exposes southing + y_0 and westing + x_0
+        Converter conv = Proj4.proj4(BESSEL_LL, FALSE_ORIGIN_KROVAK + " +axis=swu");
+        Point sw = conv.forward(new Point(15.5, 49.8), true);
+        assertEquals(1084986.436647, sw.x, 1e-6, "southing");
+        assertEquals(670362.149983, sw.y, 1e-6, "westing");
+        Point ll = conv.inverse(sw, true);
+        assertEquals(15.5, ll.x, 1e-9);
+        assertEquals(49.8, ll.y, 1e-9);
+    }
+
+    @Test
+    void testFalseOriginSurvivesEveryExport() {
+        for (String definition : new String[] {
+                FALSE_ORIGIN_KROVAK, FALSE_ORIGIN_KROVAK + " +axis=swu"}) {
+            Proj original = new Proj(definition);
+            Point want = Proj4.proj4(BESSEL_LL, definition).forward(new Point(15.5, 49.8), true);
+            for (String serialized : new String[] {
+                    CRSSerializer.toProjString(original),
+                    CRSSerializer.toWkt1(original),
+                    CRSSerializer.toWkt2(original),
+                    CRSSerializer.toProjJson(original)}) {
+                Proj reimported = new Proj(serialized);
+                assertEquals(100.0, reimported.getParams().x0, 0.0, serialized);
+                assertEquals(200.0, reimported.getParams().y0, 0.0, serialized);
+                Point got = Proj4.proj4(BESSEL_LL, serialized).forward(new Point(15.5, 49.8), true);
+                assertEquals(want.x, got.x, 1e-6, serialized);
+                assertEquals(want.y, got.y, 1e-6, serialized);
+            }
+        }
     }
 
     @Test

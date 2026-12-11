@@ -15,7 +15,9 @@ import org.datasyslab.proj4sedona.core.DatumParams;
 import org.datasyslab.proj4sedona.core.Proj;
 import org.datasyslab.proj4sedona.core.ProjectionDef;
 import org.datasyslab.proj4sedona.defs.Defs;
+import org.datasyslab.proj4sedona.projection.CassiniSoldner;
 import org.datasyslab.proj4sedona.projection.Krovak;
+import org.datasyslab.proj4sedona.projection.Orthographic;
 import org.datasyslab.proj4sedona.projection.ProjectionParams;
 import org.datasyslab.proj4sedona.projection.ProjectionRegistry;
 
@@ -236,6 +238,10 @@ public final class CRSSerializer {
         }
         boolean isOmerc = "omerc".equals(normProj);
         boolean isKrovak = "krovak".equals(normProj);
+        // ob_tran hands the parameters it does not use itself to its inner projection,
+        // so +alpha and +hyperbolic are decided by that projection
+        String innerProj = "ob_tran".equals(normProj) && params.oProj != null
+            ? normalizeProjName(params.oProj) : normProj;
 
         // Projection name. normalizeProjName maps any WKT/GeoTools method name or
         // registered alias to the PROJ short code, so a CRS that round-tripped
@@ -319,6 +325,11 @@ public final class CRSSerializer {
         if (isKrovak) {
             sb.append(" +alpha=").append(formatAngle(
                 Krovak.CO_LATITUDE_OF_CONE_AXIS * RAD_TO_DEG));
+        }
+        // The rotation of a Local Orthographic grid
+        if ("ortho".equals(innerProj) && Orthographic.resolveAzimuth(params) != 0.0) {
+            sb.append(" +alpha=").append(formatAngle(
+                Orthographic.resolveAzimuth(params) * RAD_TO_DEG));
         }
 
         // False easting/northing
@@ -414,7 +425,8 @@ public final class CRSSerializer {
         }
 
         // Ellipsoid parameters
-        appendEllipsoidParams(sb, params);
+        ProjectionParams ellipsoid = ellipsoidForProjString(params);
+        appendEllipsoidParams(sb, ellipsoid);
 
         // Datum. Mirrors PROJ's CRS export: +datum= accepts only the fixed pj_datums
         // short codes (in their exact canonical case — "WGS84" and "NAD83" are
@@ -428,7 +440,7 @@ public final class CRSSerializer {
         // PROJ's arc-second/ppm representation, and +nadgrids= for grid shifts (both
         // are emitted when both are present, so the re-parsed datum state is
         // identical — the grid stays authoritative, as in proj4js).
-        String projDatumToken = resolveProjDatumToken(params);
+        String projDatumToken = resolveProjDatumToken(ellipsoid);
         if (projDatumToken != null) {
             sb.append(" +datum=").append(projDatumToken);
         } else if (params.datum != null) {
@@ -488,6 +500,9 @@ public final class CRSSerializer {
         }
 
         // Flags
+        if (isHyperbolicCassini(innerProj, params)) {
+            sb.append(" +hyperbolic");
+        }
         if (Boolean.TRUE.equals(params.rA)) {
             sb.append(" +R_A");
         }
@@ -501,6 +516,28 @@ public final class CRSSerializer {
         sb.append(" +no_defs");
 
         return sb.toString();
+    }
+
+    /**
+     * The parameters whose ellipsoid and datum a PROJ string names. Under {@code +R_A} the
+     * projection parameters hold the authalic sphere, and the ellipsoid it was derived from
+     * stays on the datum. The export reads the axes from there: writing the sphere next to
+     * {@code +R_A} would lose the datum's ellipsoid, and with it the datum, on re-import.
+     */
+    private static ProjectionParams ellipsoidForProjString(ProjectionParams params) {
+        DatumParams datum = params.datum;
+        if (!Boolean.TRUE.equals(params.rA) || datum == null
+                || !(datum.getA() > 0) || !(datum.getB() > 0)) {
+            return params;
+        }
+        ProjectionParams ellipsoid = new ProjectionParams();
+        ellipsoid.a = datum.getA();
+        ellipsoid.b = datum.getB();
+        ellipsoid.rf = params.rf;
+        ellipsoid.ellps = params.ellps;
+        ellipsoid.datum = datum;
+        ellipsoid.datumCode = params.datumCode;
+        return ellipsoid;
     }
 
     private static void appendEllipsoidParams(StringBuilder sb, ProjectionParams params) {
@@ -659,6 +696,10 @@ public final class CRSSerializer {
             appendWkt1KrovakParameters(sb, params);
             return;
         }
+        if (isLocalOrthographic(proj, params)) {
+            appendWkt1LocalOrthographicParameters(sb, params);
+            return;
+        }
 
         boolean polarStereoVariantB = isPolarStereographicVariantB(proj, params);
 
@@ -726,6 +767,23 @@ public final class CRSSerializer {
         if (params.y0 != 0.0) {
             sb.append(",PARAMETER[\"false_northing\",").append(params.y0 / unitToMeter).append("]");
         }
+    }
+
+    /** Emit the GDAL WKT1 parameter vocabulary of Local Orthographic, as PROJ does. */
+    private static void appendWkt1LocalOrthographicParameters(
+            StringBuilder sb, ProjectionParams params) {
+        sb.append(",PARAMETER[\"latitude_of_center\",")
+          .append(formatAngle(params.getLat0() * RAD_TO_DEG)).append("]");
+        sb.append(",PARAMETER[\"longitude_of_center\",")
+          .append(formatAngle(params.getLong0() * RAD_TO_DEG)).append("]");
+        sb.append(",PARAMETER[\"azimuth\",")
+          .append(formatAngle(Orthographic.resolveAzimuth(params) * RAD_TO_DEG)).append("]");
+        sb.append(",PARAMETER[\"scale_factor\",")
+          .append(standardScaleFactor("ortho", params)).append("]");
+
+        double unitToMeter = linearUnitToMeter(params);
+        sb.append(",PARAMETER[\"false_easting\",").append(params.x0 / unitToMeter).append("]");
+        sb.append(",PARAMETER[\"false_northing\",").append(params.y0 / unitToMeter).append("]");
     }
 
     /** Emit the GDAL WKT1 parameter vocabulary used for EPSG Krovak CRSs. */
@@ -984,6 +1042,10 @@ public final class CRSSerializer {
             appendWkt2KrovakParameters(sb, params);
             return;
         }
+        if (isLocalOrthographic(proj, params)) {
+            appendWkt2LocalOrthographicParameters(sb, params);
+            return;
+        }
 
         // Latitude of natural origin (omerc emits "Latitude of projection centre" below)
         if (params.lat0 != null && !isOmerc && !polarStereoVariantB) {
@@ -1085,6 +1147,26 @@ public final class CRSSerializer {
             appendWkt2LengthUnit(sb, params);
             sb.append("]");
         }
+    }
+
+    /** Emit the EPSG parameter vocabulary of method 1130, Local Orthographic. */
+    private static void appendWkt2LocalOrthographicParameters(
+            StringBuilder sb, ProjectionParams params) {
+        appendWkt2AngleParameter(sb, "Latitude of projection centre", params.getLat0());
+        appendWkt2AngleParameter(sb, "Longitude of projection centre", params.getLong0());
+        appendWkt2AngleParameter(sb, "Azimuth at projection centre",
+            Orthographic.resolveAzimuth(params));
+        sb.append(",PARAMETER[\"Scale factor at projection centre\",")
+          .append(standardScaleFactor("ortho", params))
+          .append(",SCALEUNIT[\"unity\",1]]");
+
+        double unitToMeter = linearUnitToMeter(params);
+        sb.append(",PARAMETER[\"Easting at projection centre\",").append(params.x0 / unitToMeter);
+        appendWkt2LengthUnit(sb, params);
+        sb.append("]");
+        sb.append(",PARAMETER[\"Northing at projection centre\",").append(params.y0 / unitToMeter);
+        appendWkt2LengthUnit(sb, params);
+        sb.append("]");
     }
 
     /** Emit the EPSG parameter vocabulary shared by Krovak methods 9819 and 1041. */
@@ -1562,6 +1644,21 @@ public final class CRSSerializer {
                 standardScaleFactor("krovak", params), "unity"));
             parameters.add(buildProjJsonParam("False easting", params.x0, "metre"));
             parameters.add(buildProjJsonParam("False northing", params.y0, "metre"));
+            conversion.put("parameters", parameters);
+            return conversion;
+        }
+
+        if (isLocalOrthographic(proj, params)) {
+            parameters.add(buildProjJsonParam("Latitude of projection centre",
+                params.getLat0() * RAD_TO_DEG, "degree"));
+            parameters.add(buildProjJsonParam("Longitude of projection centre",
+                params.getLong0() * RAD_TO_DEG, "degree"));
+            parameters.add(buildProjJsonParam("Azimuth at projection centre",
+                Orthographic.resolveAzimuth(params) * RAD_TO_DEG, "degree"));
+            parameters.add(buildProjJsonParam("Scale factor at projection centre",
+                standardScaleFactor("ortho", params), "unity"));
+            parameters.add(buildProjJsonParam("Easting at projection centre", params.x0, "metre"));
+            parameters.add(buildProjJsonParam("Northing at projection centre", params.y0, "metre"));
             conversion.put("parameters", parameters);
             return conversion;
         }
@@ -2531,6 +2628,7 @@ public final class CRSSerializer {
                     || (!parameterizedUtm && (!Objects.equals(params.zone, refParams.zone)
                         || booleanValue(params.utmSouth) != booleanValue(refParams.utmSouth)))
                     || booleanValue(params.rA) != booleanValue(refParams.rA)
+                    || CassiniSoldner.isHyperbolic(params) != CassiniSoldner.isHyperbolic(refParams)
                     || booleanValue(params.approx) != booleanValue(refParams.approx)
                     || booleanValue(params.over) != booleanValue(refParams.over)
                     || booleanValue(params.noUoff) != booleanValue(refParams.noUoff)
@@ -3065,6 +3163,12 @@ public final class CRSSerializer {
             return isKrovakNorthOrientated(params)
                 ? "Krovak (North Orientated)" : "Krovak";
         }
+        if (isHyperbolicCassini(proj, params)) {
+            return "Hyperbolic Cassini-Soldner";
+        }
+        if (isLocalOrthographic(proj, params)) {
+            return "Local Orthographic";
+        }
         if (isPolarStereographic(proj, params)) {
             return isPolarStereographicVariantB(proj, params)
                 ? "Polar Stereographic (variant B)"
@@ -3192,6 +3296,7 @@ public final class CRSSerializer {
         if ("gstmerc".equals(proj) || "omerc".equals(proj)
                 || "somerc".equals(proj) || "lcc".equals(proj)
                 || "sterea".equals(proj) || "gnom".equals(proj)
+                || "ortho".equals(proj)
                 || isApproximateTransverseMercator(proj, params)) {
             return defaultScaleOne(params.k0);
         }
@@ -3298,6 +3403,12 @@ public final class CRSSerializer {
         }
         if (Boolean.TRUE.equals(params.rA)) {
             throw unsupportedStandardParameter("+R_A cannot be represented losslessly");
+        }
+        if (format == StandardFormat.WKT1 && isHyperbolicCassini(proj, params)) {
+            // WKT1 has no such method (PROJ refuses the export as well); writing plain
+            // Cassini_Soldner would silently drop the hyperbolic term
+            throw unsupportedStandardParameter(
+                "Hyperbolic Cassini-Soldner has no WKT1 representation");
         }
         boolean approximateTransverseMercator =
             isApproximateTransverseMercator(proj, params);
@@ -3582,6 +3693,16 @@ public final class CRSSerializer {
         String normalized = ProjectionRegistry.getNormalizedProjName(
             projectionName.toLowerCase(Locale.ROOT));
         return "fast_transverse_mercator".equals(normalized);
+    }
+
+    /** Orthographic with a rotated or scaled grid (EPSG method 1130). */
+    private static boolean isLocalOrthographic(String proj, ProjectionParams params) {
+        return "ortho".equals(proj) && Orthographic.isLocal(params);
+    }
+
+    /** Cassini-Soldner in its hyperbolic variant (EPSG method 9833). */
+    private static boolean isHyperbolicCassini(String proj, ProjectionParams params) {
+        return "cass".equals(proj) && CassiniSoldner.isHyperbolic(params);
     }
 
     /** The canonical PROJ axis forms distinguish the two EPSG Krovak methods. */
