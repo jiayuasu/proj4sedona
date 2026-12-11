@@ -1,5 +1,8 @@
 package org.datasyslab.proj4sedona.defs;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonParser;
+import com.google.gson.reflect.TypeToken;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -8,12 +11,28 @@ import org.datasyslab.proj4sedona.core.Point;
 import org.datasyslab.proj4sedona.core.ProjectionDef;
 import org.datasyslab.proj4sedona.transform.Converter;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for the Defs registry (Phase 12).
  */
 class DefsTest {
+
+    private static final String SURVEY_CRS = " {\n  \"type\": \"GeographicCRS\", \"name\": \"Survey grid\","
+            + "\"datum\":{\"type\":\"GeodeticReferenceFrame\",\"name\":\"Survey datum\","
+            + "\"ellipsoid\":{\"name\":\"Survey sphere\",\"radius\":6400000}},"
+            + "\"coordinate_system\":{\"subtype\":\"ellipsoidal\",\"axis\":["
+            + "{\"name\":\"Latitude\",\"abbreviation\":\"Lat\",\"direction\":\"north\",\"unit\":\"degree\"},"
+            + "{\"name\":\"Longitude\",\"abbreviation\":\"Lon\",\"direction\":\"east\",\"unit\":\"degree\"},"
+            + "{\"name\":\"Height\",\"abbreviation\":\"h\",\"direction\":\"up\",\"unit\":\"metre\"}]},"
+            + "\"id\":{\"authority\":\"SURVEY\",\"code\":\"001\",\"version\":\"v1\"}}\n";
+    private static final String SURVEY_WKT = "GEOGCS[\"Survey grid\",DATUM[\"Survey datum\","
+            + "SPHEROID[\"Survey sphere\",6400000,0]],PRIMEM[\"Greenwich\",0],"
+            + "UNIT[\"degree\",0.0174532925199433]]";
 
     @BeforeEach
     void setUp() {
@@ -26,6 +45,92 @@ class DefsTest {
     }
 
     // ==================== Basic Registry Operations ====================
+
+    @Test
+    void metadataKeepsTheRegisteredDocumentThroughAliases() {
+        Defs.globals();
+        Defs.clearProviders();
+        Defs.set("TEST:7", SURVEY_CRS);
+        Defs.alias("TEST:alias", "test:7");
+
+        assertEquals(SURVEY_CRS, Defs.getProjJson("test:7"));
+        assertEquals(SURVEY_CRS, Defs.getProjJson("TEST:alias"));
+
+        Defs.set("TEST:7", "+proj=merc +a=6371000 +units=m");
+        ProjectionDef replacement = Defs.get("TEST:7");
+        Double originalB = replacement.getB();
+        assertNull(Defs.getProjJson("TEST:7"));
+        assertEquals(originalB, replacement.getB());
+        assertEquals(SURVEY_CRS, Defs.getProjJson("TEST:alias"));
+
+        Defs.remove("TEST:alias");
+        assertNull(Defs.getProjJson("TEST:alias"));
+    }
+
+    @Test
+    void firstLookupKeepsAnExplicitBuiltinOverride() {
+        Defs.set("epsg:3857", SURVEY_CRS);
+        assertEquals(SURVEY_CRS, Defs.getProjJson("EPSG:3857"));
+        assertEquals("longlat", Defs.get("EPSG:3857").getProjName());
+
+        assertNull(Defs.getProjJson("GOOGLE"));
+        assertEquals("merc", Defs.get("GOOGLE").getProjName());
+    }
+
+    @Test
+    void metadataForMapRegistrationCapturesTheSuppliedDocument() {
+        Map<String, Object> document = new Gson().fromJson(SURVEY_CRS,
+                new TypeToken<Map<String, Object>>() {});
+        Defs.set("TEST:map", document);
+        document.put("name", "Replacement");
+
+        assertEquals(JsonParser.parseString(SURVEY_CRS),
+                JsonParser.parseString(Defs.getProjJson("TEST:map")));
+    }
+
+    @Test
+    void metadataLookupSharesProviderResultsWithProjectionLookup() {
+        Defs.globals();
+        Defs.clearProviders();
+        List<String> requests = new ArrayList<>();
+        Defs.registerProvider(new CRSProvider() {
+            public String getName() { return "survey-catalog"; }
+
+            public CRSResult resolve(String authority, String code) {
+                requests.add(code);
+                return CRSResult.projJson(SURVEY_CRS);
+            }
+        }, 1);
+
+        assertNotNull(Defs.get("TEST:warm"));
+        assertEquals(SURVEY_CRS, Defs.getProjJson("test:warm"));
+        assertEquals(SURVEY_CRS, Defs.getProjJson("TEST:cold"));
+        assertNotNull(Defs.get("test:cold"));
+        assertEquals(List.of("warm", "cold"), requests);
+
+        Defs.clearProviders();
+        assertEquals(SURVEY_CRS, Defs.getProjJson("TEST:warm"));
+        assertNull(Defs.getProjJson("TEST:missing"));
+    }
+
+    @Test
+    void definitionsWithoutSourceProjJsonHaveNoDocument() {
+        Defs.globals();
+        Defs.removeProvider("spatialreference.org");
+
+        for (String name : List.of("EPSG:3857", "EPSG:4269", "EPSG:4326")) {
+            assertNotNull(Defs.get(name));
+            assertNull(Defs.getProjJson(name));
+        }
+
+        Defs.set("TEST:wkt", SURVEY_WKT);
+        assertNotNull(Defs.get("TEST:wkt"));
+        assertNull(Defs.getProjJson("TEST:wkt"));
+
+        Defs.set("TEST:object", SURVEY_CRS);
+        Defs.set("TEST:object", new ProjectionDef());
+        assertNull(Defs.getProjJson("TEST:object"));
+    }
 
     @Test
     void testSetAndGetProjString() {

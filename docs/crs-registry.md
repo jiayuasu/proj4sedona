@@ -37,6 +37,23 @@ ProjectionDef def = Defs.get("MY:CUSTOM_CRS");
 Defs.remove("MY:CUSTOM_CRS");
 ```
 
+### Retrieving source PROJJSON
+
+`Defs.getProjJson(name)` uses the same registry entry as `Defs.get(name)`.
+If a caller registers a PROJJSON string or the selected provider returns
+`CRSResult.projJson(...)`, the registry retains the original text, including
+its identifiers and axes. For a PROJJSON map it takes a JSON snapshot at
+registration. To change the source document, register the replacement with
+`Defs.set`.
+
+On a cache miss the lookup consults the configured providers and propagates
+provider failures. It returns `null` for an unknown name or a definition
+supplied as WKT, a PROJ string, or a `ProjectionDef`. This includes the
+default built-in definition for `EPSG:3857`. Registering a catalog document
+with `Defs.set` replaces the executable definition for subsequent projection
+lookups. When only file metadata is needed, supply the document directly to
+the writer if it supports an explicit CRS.
+
 ### Aliases
 
 Create an alias that points to an existing definition:
