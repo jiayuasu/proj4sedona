@@ -1,5 +1,8 @@
 package org.datasyslab.proj4sedona.defs;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import org.datasyslab.proj4sedona.Proj4;
 import org.datasyslab.proj4sedona.core.Point;
 import org.datasyslab.proj4sedona.core.Proj;
@@ -11,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class RegisteredMercatorTest {
     private static final String PSEUDO = "Popular Visualisation Pseudo Mercator";
@@ -53,6 +57,18 @@ class RegisteredMercatorTest {
     }
 
     @Test
+    void explicitEllipsoidalMercatorWithAConflictingLabelIsNotWebMercator() {
+        String doc = projectedCrs("Mercator (variant A)", 9804,
+                ",\"id\":{\"authority\":\"EPSG\",\"code\":3857}")
+                .replace("Survey datum", "World Geodetic System 1984");
+        assertNull(new Proj(doc).toEpsgCode());
+        assertCoordinates(doc, ELLIPSOIDAL_NORTHING);
+        Defs.set("EPSG:3857", doc);
+        assertNull(new Proj("EPSG:3857").toEpsgCode());
+        assertCoordinates("EPSG:3857", ELLIPSOIDAL_NORTHING);
+    }
+
+    @Test
     void exportedPseudoMercatorPreservesTheMethodWithoutAnAuthorityLookup() {
         Defs.set("EPSG:3857", "+proj=longlat +datum=WGS84");
         Defs.set("SURVEY:tiles", projectedCrs("Local method label", 1024, ""));
@@ -60,6 +76,49 @@ class RegisteredMercatorTest {
         for (String definition : List.of(projection.toProjString(), projection.toWkt1(),
                 projection.toWkt2(), projection.toProjJson())) {
             assertCoordinates(definition, PSEUDO_NORTHING);
+        }
+    }
+
+    @Test
+    void identifiesWgs84PseudoMercatorWithAndWithoutAnAssertedCode() {
+        JsonObject json = JsonParser.parseString(projectedCrs(PSEUDO, 1024, "")
+                .replace("Survey datum", "World Geodetic System 1984")).getAsJsonObject();
+        String unlabelled = json.toString();
+        JsonObject id = new JsonObject();
+        id.addProperty("authority", "EPSG");
+        id.addProperty("code", 3857);
+        json.add("id", id);
+        String wkt = new Proj(unlabelled).toWkt2();
+        String labelledWkt = wkt.substring(0, wkt.length() - 1) + ",ID[\"EPSG\",3857]]";
+
+        for (String definition : List.of(json.toString(), labelledWkt, unlabelled, wkt)) {
+            Proj projection = new Proj(definition);
+            assertEquals("EPSG:3857", projection.toEpsgCode(), definition);
+            assertEquals(id, JsonParser.parseString(projection.toProjJson()).getAsJsonObject().get("id"));
+            assertCoordinates(definition, PSEUDO_NORTHING);
+        }
+    }
+
+    @Test
+    void rejectsModifiedWebMercatorDefinitionsRegisteredUnder3857() {
+        String foreignDatum = projectedCrs(PSEUDO, 1024, "");
+        JsonObject document = JsonParser.parseString(foreignDatum
+                .replace("Survey datum", "World Geodetic System 1984")).getAsJsonObject();
+        JsonArray axes = document.getAsJsonObject("coordinate_system").getAsJsonArray("axis");
+        JsonObject northing = axes.get(1).getAsJsonObject();
+        northing.addProperty("unit", "foot");
+        String mixedUnits = document.toString();
+        northing.addProperty("unit", "metre");
+        axes.add(JsonParser.parseString("{\"name\":\"Height\",\"abbreviation\":\"h\","
+                + "\"direction\":\"up\",\"unit\":\"metre\"}"));
+
+        String web = "+proj=webmerc +datum=WGS84 ";
+        for (String definition : List.of(web + "+x_0=400", web + "+axis=neu", web + "+units=ft",
+                foreignDatum, mixedUnits, document.toString())) {
+            Defs.set("EPSG:3857", definition);
+            Defs.alias("survey-tiles", "EPSG:3857");
+            assertNull(new Proj("EPSG:3857").toEpsgCode(), definition);
+            assertNull(new Proj("survey-tiles").toEpsgCode(), definition);
         }
     }
 

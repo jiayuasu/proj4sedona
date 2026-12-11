@@ -12,6 +12,7 @@ import org.datasyslab.proj4sedona.projection.Projection;
 import org.datasyslab.proj4sedona.projection.ProjectionParams;
 import org.datasyslab.proj4sedona.projection.ProjectionRegistry;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -30,6 +31,8 @@ public class Proj {
     // Legacy definitions can identify Web Mercator by title while naming a
     // generic Mercator operation. Mirrors proj4js lib/parseCode.js checkMercator().
     private static final Set<String> WEB_MERCATOR_CODES = Set.of("3857", "900913", "3785", "102113");
+    private static final Set<String> LEGACY_MERCATOR_NAMES =
+        Set.of("merc", "mercator", "mercator_1sp", "mercator_auxiliary_sphere");
 
     private ProjectionParams params;
     private Projection projection;
@@ -201,9 +204,13 @@ public class Proj {
         }
         String title = def.getTitle();
         if (title != null) {
-            String lower = title.toLowerCase();
+            String lower = title.toLowerCase(Locale.ROOT);
             if (lower.startsWith("epsg:") && WEB_MERCATOR_CODES.contains(lower.substring(5))) {
-                if ("webmerc".equals(ProjectionRegistry.resolveProjCode(def.getProjName()))) {
+                // A stated conversion method (e.g. Mercator variant A) wins over
+                // a conflicting CRS label. Only legacy generic spellings need this fallback.
+                String method = def.getProjName();
+                if (method == null || !LEGACY_MERCATOR_NAMES.contains(
+                        ProjectionRegistry.getNormalizedProjName(method).toLowerCase(Locale.ROOT))) {
                     return def;
                 }
                 ProjectionDef hardcoded = Defs.get("EPSG:3857");

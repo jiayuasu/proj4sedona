@@ -14,6 +14,7 @@ import org.datasyslab.proj4sedona.core.CoordinateAxis;
 import org.datasyslab.proj4sedona.core.DatumParams;
 import org.datasyslab.proj4sedona.core.Proj;
 import org.datasyslab.proj4sedona.core.ProjectionDef;
+import org.datasyslab.proj4sedona.defs.BuiltInCRSProvider;
 import org.datasyslab.proj4sedona.defs.Defs;
 import org.datasyslab.proj4sedona.projection.Krovak;
 import org.datasyslab.proj4sedona.projection.ProjectionParams;
@@ -1924,37 +1925,10 @@ public final class CRSSerializer {
         if (geographic && !isSafeGeographicAuthorityCandidate(params)) {
             return null;
         }
-        if (!matchesResolvedDefinition(params, alias.getCode(), alias.getBaseCrs())) {
+        if (!matchesDefinition(params, alias.getCode(), alias.getBaseCrs(), true)) {
             return null;
         }
         return parseAuthorityCode(alias.getCode());
-    }
-
-    /**
-     * Whether the parameters describe the CRS a code denotes, resolving the code's
-     * definition through the ordinary provider chain (bundled, cached, or fetched on
-     * demand). Unlike {@link #matchesDefinition}, which serves blind candidate probing and
-     * must stay offline, this is only called for a code a name has singled out, and the
-     * caller passes the geographic CRS of that code's datum, which it already knows.
-     */
-    private static boolean matchesResolvedDefinition(
-            ProjectionParams params, String code, String referenceDatumCrs) {
-        try {
-            // Local sources first (bundled, cached, local providers), so a code the library
-            // already knows never costs a fetch; only then the full chain, remote included.
-            ProjectionDef def = Defs.getLocal(code);
-            if (def == null) {
-                def = Defs.get(code);
-            }
-            if (def == null) {
-                return false;
-            }
-            return matchesReference(params, new Proj(def), referenceDatumCrs);
-        } catch (Exception e) {
-            // An unavailable or malformed source cannot vouch for the name; identification
-            // answers null rather than propagating the failure into serialization.
-            return false;
-        }
     }
 
     /**
@@ -2379,20 +2353,58 @@ public final class CRSSerializer {
     }
 
     private static boolean matchesDefinition(ProjectionParams params, String code) {
+        return matchesDefinition(params, code, null, false);
+    }
+
+    private static boolean matchesDefinition(ProjectionParams params, String code,
+            String referenceDatumCrs, boolean allowRemote) {
         try {
-            // Blind candidate probing is a local computation: only a bundled or cached
-            // definition can serve as the reference, and the reference is built from that
-            // definition directly. Resolving the code through Proj(String) would consult the
-            // provider chain, which may reach the remote catalog and must not be shadowed
-            // either way.
-            ProjectionDef local = Defs.getLocal(code);
-            if (local == null) {
-                return false;
+            if ("EPSG:3857".equals(code)) {
+                Proj reference = "webmerc".equals(normalizeProjName(params.projName))
+                    ? WebMercatorReferences.WGS84 : WebMercatorReferences.SPHERICAL_SHORTCUT;
+                return hasWebMercatorAxes(params) && matchesReference(params, reference, referenceDatumCrs);
             }
-            return matchesReference(params, new Proj(local), null);
+            // Blind candidate probing stays local. An Esri name singles out a code
+            // whose definition may also be fetched from the configured providers.
+            ProjectionDef def = Defs.getLocal(code);
+            if (def == null && allowRemote) {
+                def = Defs.get(code);
+            }
+            return def != null && matchesReference(params, new Proj(def), referenceDatumCrs);
         } catch (Exception e) {
             return false;
         }
+    }
+
+    // Identification accepts either method 1024 on its WGS84 base or the historical
+    // spherical Mercator shortcut. Neither reference comes from an overridable registry slot.
+    private static final class WebMercatorReferences {
+        static final Proj WGS84 = new Proj("+proj=webmerc +datum=WGS84 +units=m");
+        static final Proj SPHERICAL_SHORTCUT =
+            new Proj(new BuiltInCRSProvider().resolve("epsg", "3857").getDefinition());
+    }
+
+    private static boolean hasWebMercatorAxes(ProjectionParams params) {
+        if (params.coordinateSystemType != null
+                && !"Cartesian".equalsIgnoreCase(params.coordinateSystemType)) {
+            return false;
+        }
+        List<CoordinateAxis> axes = params.coordinateAxes;
+        // PROJ strings have only a compact axis order, checked by matchesReference.
+        if (axes == null || axes.isEmpty()) {
+            return true;
+        }
+        return axes.size() == 2 && isMetreAxis(axes.get(0), "east", 1)
+            && isMetreAxis(axes.get(1), "north", 2);
+    }
+
+    private static boolean isMetreAxis(CoordinateAxis axis, String direction, int order) {
+        CoordinateAxis.Unit unit = axis.getUnit();
+        return direction.equalsIgnoreCase(axis.getDirection()) && axis.getMeridian() == null
+            && (axis.getOrder() == null || axis.getOrder() == order)
+            && (unit == null || ("LinearUnit".equalsIgnoreCase(unit.getType())
+                && unit.getConversionFactor() != null
+                && Math.abs(unit.getConversionFactor() - 1.0) <= 1e-12));
     }
 
     /**
