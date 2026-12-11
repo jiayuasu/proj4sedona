@@ -27,10 +27,8 @@ import java.util.Set;
  */
 public class Proj {
 
-    // Known web mercator EPSG codes whose WKT2/PROJJSON definitions are
-    // traditionally wrong (they declare the WGS84 ellipsoid instead of a sphere).
-    // When we detect one of these after parsing, we replace it with the correct
-    // hard-coded definition.  Mirrors: proj4js lib/parseCode.js checkMercator()
+    // Legacy definitions can identify Web Mercator by title while naming a
+    // generic Mercator operation. Mirrors proj4js lib/parseCode.js checkMercator().
     private static final Set<String> WEB_MERCATOR_CODES = Set.of("3857", "900913", "3785", "102113");
 
     private ProjectionParams params;
@@ -189,19 +187,12 @@ public class Proj {
             }
         }
 
-        // Check for special Web Mercator case in all code paths.
-        // Web Mercator definitions are commonly malformed (WGS84 ellipsoid
-        // instead of sphere), so always replace with the correct hard-coded
-        // definition. Mirrors: proj4js PR #553.
         return checkWebMercator(out);
     }
 
     /**
-     * If the parsed definition matches a known web mercator EPSG code,
-     * return the hard-coded (correct, sphere-based) definition instead.
-     * Web mercator WKT2/PROJJSON definitions are traditionally wrong because
-     * they declare the WGS84 ellipsoid (a != b) instead of a sphere; the
-     * hard-coded replacement uses a sphere with a == b == 6378137.
+     * A definition with an explicit Web Mercator operation supplies its own datum,
+     * units and origin. Older definitions can identify the operation only by title.
      * Mirrors: proj4js PR #546, #553 / lib/parseCode.js checkMercator()
      */
     private static ProjectionDef checkWebMercator(ProjectionDef def) {
@@ -212,6 +203,9 @@ public class Proj {
         if (title != null) {
             String lower = title.toLowerCase();
             if (lower.startsWith("epsg:") && WEB_MERCATOR_CODES.contains(lower.substring(5))) {
+                if ("webmerc".equals(ProjectionRegistry.resolveProjCode(def.getProjName()))) {
+                    return def;
+                }
                 ProjectionDef hardcoded = Defs.get("EPSG:3857");
                 if (hardcoded != null) {
                     return hardcoded;

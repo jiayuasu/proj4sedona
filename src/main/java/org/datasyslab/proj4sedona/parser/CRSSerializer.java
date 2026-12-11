@@ -21,6 +21,8 @@ import org.datasyslab.proj4sedona.projection.ProjectionRegistry;
 
 import java.util.*;
 
+import static org.datasyslab.proj4sedona.projection.Mercator.WEB_MERCATOR_METHOD;
+
 /**
  * Serializes CRS (Coordinate Reference System) definitions to various formats.
  * 
@@ -62,6 +64,7 @@ public final class CRSSerializer {
         PROJ_TO_WKT_METHOD.put("tmerc", "Transverse Mercator");
         PROJ_TO_WKT_METHOD.put("utm", "Transverse Mercator");  // UTM uses TM
         PROJ_TO_WKT_METHOD.put("merc", "Mercator");
+        PROJ_TO_WKT_METHOD.put("webmerc", WEB_MERCATOR_METHOD);
         PROJ_TO_WKT_METHOD.put("lcc", "Lambert Conformal Conic");
         PROJ_TO_WKT_METHOD.put("aea", "Albers Equal Area");
         PROJ_TO_WKT_METHOD.put("stere", "Stereographic");
@@ -111,7 +114,6 @@ public final class CRSSerializer {
         // conversion.method.name in PROJJSON emitted by pyproj/PROJ.
         WKT_TO_PROJ_METHOD.put("mercator (variant a)", "merc");
         WKT_TO_PROJ_METHOD.put("mercator (variant b)", "merc");
-        WKT_TO_PROJ_METHOD.put("popular visualisation pseudo mercator", "merc");
         WKT_TO_PROJ_METHOD.put("lambert conic conformal (1sp)", "lcc");
         WKT_TO_PROJ_METHOD.put("lambert conic conformal (2sp)", "lcc");
         WKT_TO_PROJ_METHOD.put("lambert conic conformal (1sp variant b)", "lcc");
@@ -3161,7 +3163,7 @@ public final class CRSSerializer {
 
     /** Effective scale to serialize, or null when another parameter defines it. */
     private static Double serializedScaleFactor(String proj, ProjectionParams params) {
-        if ("cea".equals(proj) || "eqc".equals(proj)
+        if ("webmerc".equals(proj) || "cea".equals(proj) || "eqc".equals(proj)
                 || isPolarStereographicVariantB(proj, params)
                 || mercatorLatTsDeterminesScale(proj, params)) {
             return null;

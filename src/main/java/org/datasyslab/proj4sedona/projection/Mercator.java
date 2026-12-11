@@ -14,9 +14,10 @@ import org.datasyslab.proj4sedona.core.Point;
  */
 public class Mercator implements Projection {
 
+    public static final String WEB_MERCATOR_METHOD = "Popular Visualisation Pseudo Mercator";
+    private static final String[] WEB_MERCATOR_NAMES = {"webmerc", WEB_MERCATOR_METHOD};
     public static final String[] NAMES = {
         "Mercator", 
-        "Popular Visualisation Pseudo Mercator", 
         "Mercator_1SP", 
         "Mercator_Auxiliary_Sphere", 
         "Mercator_Variant_A", 
@@ -35,10 +36,19 @@ public class Mercator implements Projection {
     private Double latTs;       // Latitude of true scale
     private boolean sphere;     // True if sphere
     private Boolean over;       // Longitude wrapping
+    private final boolean webMercator;
+
+    public Mercator() {
+        this(false);
+    }
+
+    Mercator(boolean webMercator) {
+        this.webMercator = webMercator;
+    }
 
     @Override
     public String[] getNames() {
-        return NAMES;
+        return webMercator ? WEB_MERCATOR_NAMES : NAMES;
     }
 
     @Override
@@ -49,7 +59,9 @@ public class Mercator implements Projection {
         this.y0 = params.y0;
         this.long0 = params.getLong0();
         this.latTs = params.latTs;
-        this.sphere = params.sphere;
+        // EPSG method 1024 uses the semi-major axis as its radius. The datum
+        // retains the base ellipsoid for transformations to and from other CRSs.
+        this.sphere = webMercator || params.sphere;
         this.over = params.over;
 
         // Calculate eccentricity from a and b
@@ -58,7 +70,7 @@ public class Mercator implements Projection {
         this.es = 1 - con * con;
         this.e = Math.sqrt(this.es);
 
-        this.k0 = resolveScaleFactor(params);
+        this.k0 = webMercator ? 1.0 : resolveScaleFactor(params);
     }
 
     /** Resolve Mercator's lat_ts precedence followed by Proj's falsy scale fallback. */

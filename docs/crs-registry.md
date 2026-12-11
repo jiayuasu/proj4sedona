@@ -49,8 +49,10 @@ registration. To change the source document, register the replacement with
 On a cache miss the lookup consults the configured providers and propagates
 provider failures. It returns `null` for an unknown name or a definition
 supplied as WKT, a PROJ string, or a `ProjectionDef`. This includes the
-default built-in definition for `EPSG:3857`. A caller that needs its full
-document can supply PROJJSON from its own catalog using `Defs.set`.
+default built-in definition for `EPSG:3857`. Registering a catalog document
+with `Defs.set` replaces the executable definition for subsequent projection
+lookups. When only file metadata is needed, supply the document directly to
+the writer if it supports an explicit CRS.
 
 ### Aliases
 
