@@ -222,7 +222,7 @@ CompletableFuture<GridData> future = GridCdnFetcher.fetchAndLoadAsync("ca_nrc_nt
 
 ## Supported Projections
 
-34 map projections — the complete proj4js set — plus the longlat identity transform. Identity is listed under Other below but is not counted among the 34:
+34 map projections — the proj4js set except Laborde and Colombia Urban, which proj4js 2.23.0 added (see [Upstream Sync Status](#upstream-sync-status)) — plus the longlat identity transform. Identity is listed under Other below but is not counted among the 34:
 - **Cylindrical**: Mercator, Transverse Mercator, UTM, Miller, Equirectangular, Cylindrical Equal Area, Cassini-Soldner, Swiss Oblique Mercator, Hotine Oblique Mercator, Gauss-Schreiber Transverse Mercator
 - **Pseudocylindrical**: Sinusoidal, Mollweide, Robinson, Equal Earth, Eckert VI, Van der Grinten
 - **Conic**: Lambert Conformal Conic, Albers Equal Area, Equidistant Conic, Polyconic, Krovak, Bonne
@@ -273,12 +273,30 @@ known to be wrong; each is noted in the relevant Javadoc and pinned by a test):
 
 | Upstream | Ported through | Date |
 |---|---|---|
-| [proj4js](https://github.com/proj4js/proj4js) | commit `7b94f6b` | 2026-10-13 |
-| [wkt-parser](https://github.com/proj4js/wkt-parser) | v1.6.0 | 2026-10-13 |
+| [proj4js](https://github.com/proj4js/proj4js) | commit `eeb627c`, except the projections listed below | 2026-12-08 |
+| [wkt-parser](https://github.com/proj4js/wkt-parser) | v1.9.0 | 2026-11-12 |
 | [mgrs](https://github.com/proj4js/mgrs) | v2.2.0 | 2026-07-21 |
 
-Some covered behavior is newer than the published `proj4@2.22.0` npm package and may
-differ until the next upstream release.
+The proj4js commit is newer than the published `proj4@2.23.0` npm package, so some
+covered behavior may differ from that package until the next upstream release.
+
+Five proj4js changes up to that commit add a projection or a variant of one and are not
+ported yet:
+
+| proj4js | Adds | Until it is ported |
+|---|---|---|
+| `d9b3d0c`, `4db3f2a` | Guam projection: `+proj=aeqd +guam`, method Guam Projection (EPSG:3993) | The method name is an unknown projection. In a PROJ string `+guam` is ignored and the plain Azimuthal Equidistant is used, up to 17 cm off on Guam. |
+| `35ddac2`, `1fd16ee` | Laborde: `+proj=labrd`, Laborde Oblique Mercator (EPSG:8441, EPSG:29701) | Unknown projection. |
+| `5ef2521`, `ba9071a` | Modified Krovak: `+proj=mod_krovak`, Krovak Modified and Krovak Modified (North Orientated) (EPSG:5515, EPSG:5516) | `mod_krovak` is an unknown projection. The two method names are read as the plain Krovak, about 3 cm off in each axis in Czechia. The false origin handling of these commits is ported. |
+| `91140f3`, `d7fd394` | Transverse Mercator (South Orientated) and Lambert Conic Conformal (West Orientated) | Unknown projections. |
+| `663a156`, `f3bc92d` | Colombia Urban: `+proj=col_urban`, `IGAC_Plano_Cartesiano` (EPSG:6244 to EPSG:6275) | Unknown projection. |
+
+One of proj4js's own test points is deliberately not matched: `+proj=laea +R_A ...
++datum=NAD27` from WGS 84. proj4js applies no datum shift to NAD27 when its grids are
+not loaded, and Proj4Sedona falls back to the registry's Helmert transformation for
+EPSG:4267 instead (see
+[Datum Transformations](docs/datum-transformations.md#grid-based-datum-shift)), which
+moves that point's projected coordinates 8.3 m east and 2.5 m south.
 
 The datum registry is synchronized as a complete snapshot of proj4js's generated
 `lib/constants/Datum.js`, rather than inferred from the commit range above. The pinned
@@ -295,10 +313,10 @@ To find upstream changes that may need porting since the last sync:
 
 ```bash
 # In a proj4js checkout:
-git log 7b94f6b..origin/main -- lib/
+git log eeb627c..origin/main -- lib/
 
 # For wkt-parser, diff the published packages:
-npm pack wkt-parser@1.6.0 && npm pack wkt-parser@latest
+npm pack wkt-parser@1.9.0 && npm pack wkt-parser@latest
 
 # For MGRS, diff the published packages:
 npm pack mgrs@2.2.0 && npm pack mgrs@latest
