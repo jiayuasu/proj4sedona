@@ -93,16 +93,12 @@ class EquidistantCylindricalTest {
     }
 
     @Test
-    void sphericalLatitudeNormalizationMatchesProj4jsAtHalfPiBoundary() {
-        Proj projection = new Proj(EQC.replace("+datum=WGS84", "+R=6378137"));
-
-        Point projected = projection.forward(new Point(25 * Values.D2R, 110 * Values.D2R));
-        assertEquals(1447316.6044498428, projected.x, XY_TOLERANCE);
-        assertEquals(-10024432.171394622, projected.y, XY_TOLERANCE);
-
-        Point geographic = projection.inverse(projected);
-        assertEquals(25 * Values.D2R, geographic.x, ANGULAR_TOLERANCE);
-        assertEquals(-70 * Values.D2R, geographic.y, ANGULAR_TOLERANCE);
+    void sphericalLatitudeDifferenceIsNotWrapped() {
+        // The pole is 120 degrees from a -30 degree origin; wrapping that difference into
+        // [-90, 90] used to put the north pole south of the origin (proj4js 2422c93).
+        assertForwardAndInverse("+proj=longlat +R=6371000 +no_defs",
+            "+proj=eqc +lat_ts=30 +lat_0=-30 +R=6371000 +units=m +no_defs",
+            10, 90, 962976.312461, 13343391.197347);
     }
 
     @Test

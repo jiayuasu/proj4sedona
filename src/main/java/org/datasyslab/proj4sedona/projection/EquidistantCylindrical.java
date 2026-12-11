@@ -13,7 +13,9 @@ import org.datasyslab.proj4sedona.core.Point;
  *
  * <p>On an ellipsoid this is EPSG method 1028: northings follow the meridian arc and
  * eastings are scaled by the prime vertical radius at the standard parallel, as in
- * proj4js (b43772f) and PROJ 9.8. On a sphere it reduces to EPSG method 1029.</p>
+ * proj4js (b43772f) and PROJ 9.8. On a sphere it reduces to EPSG method 1029. The
+ * latitude difference from the origin is not wrapped (proj4js 2422c93), so a pole can
+ * be more than 90 degrees away from {@code lat_0}.</p>
  */
 public class EquidistantCylindrical implements Projection {
 
@@ -74,7 +76,7 @@ public class EquidistantCylindrical implements Projection {
         double x = a * lon * rc + x0;
         double y = ellipsoidal
             ? a * (ProjMath.pjMlfn(lat, Math.sin(lat), Math.cos(lat), en) - ml0) + y0
-            : a * ProjMath.adjustLat(lat - lat0) + y0;
+            : a * (lat - lat0) + y0;
         return new Point(x, y, p.z);
     }
 
@@ -85,7 +87,7 @@ public class EquidistantCylindrical implements Projection {
         double lon = ProjMath.adjustLon(x / (a * rc) + long0, over);
         double lat = ellipsoidal
             ? ProjMath.pjInvMlfn(y / a + ml0, es, en)
-            : ProjMath.adjustLat(lat0 + y / a);
+            : lat0 + y / a;
         return new Point(lon, lat, p.z);
     }
 }
