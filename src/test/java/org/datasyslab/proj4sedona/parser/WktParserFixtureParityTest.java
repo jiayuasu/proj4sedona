@@ -87,9 +87,6 @@ class WktParserFixtureParityTest {
         // wkt-parser maps both polar axes (north along 90°E, north along 0°E) to "enu".
         // This port keeps the declared directions, which its polar axis handling needs.
         divergences.put("18:axis", "polar axes keep their declared north/north directions");
-        // ELLIPSOID["Clarke 1858",20926348,...,LENGTHUNIT["Clarke's foot",0.3047972654]]:
-        // wkt-parser converts the semi-major axis to metres; this port does not yet.
-        divergences.put("24:a", "a WKT2 ellipsoid's length unit is not applied");
         return Collections.unmodifiableMap(divergences);
     }
 
