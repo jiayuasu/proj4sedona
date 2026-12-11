@@ -433,10 +433,12 @@ double[] result = Proj4.proj4(
 
 ### Orthographic
 
-View of the globe from infinite distance; only the near hemisphere is projectable (far-side points return null).
+View of the globe from infinite distance; only the near hemisphere is projectable (far-side points return null). On an ellipsoid it uses the ellipsoidal formulas (EPSG method 9840), as PROJ does; the inverse returns no result outside the projected disc.
+
+`+alpha` rotates the grid about the projection centre and `+k_0` scales it. Either one makes the CRS a Local Orthographic (EPSG method 1130), which is the method name the WKT and PROJJSON exports then use.
 
 - PROJ name: `ortho`
-- Aliases: `Orthographic`
+- Aliases: `Orthographic`, `Local_Orthographic`
 
 ```java
 double[] result = Proj4.proj4(
