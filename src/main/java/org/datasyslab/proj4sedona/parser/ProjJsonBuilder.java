@@ -32,14 +32,37 @@ public final class ProjJsonBuilder {
     /**
      * Build a PROJJSON-like Map from a parsed WKT2 AST.
      * 
-     * @param root The root WKT node (List structure from WktTokenizer)
+     * @param root The root WKT node (List structure from WktTokenizer); it is not
+     *             modified
      * @return Map representing the PROJJSON structure
      */
     public static Map<String, Object> build(List<Object> root) {
         if (root == null || root.isEmpty()) {
             return new HashMap<>();
         }
-        return convert(root, new HashMap<>());
+        return convert(normalizeKeywords(root), new HashMap<>());
+    }
+
+    /**
+     * A copy of a WKT2 node with every keyword in upper case: WKT2 keywords are case
+     * insensitive (ISO 19162, 6.5; wkt-parser 6d0e49c). Only the keyword that opens a
+     * node changes. Quoted text and enumerated values such as {@code Cartesian} or
+     * {@code geocentricX} keep their spelling.
+     */
+    @SuppressWarnings("unchecked")
+    private static List<Object> normalizeKeywords(List<Object> node) {
+        List<Object> normalized = new ArrayList<>(node.size());
+        for (int i = 0; i < node.size(); i++) {
+            Object child = node.get(i);
+            if (child instanceof List) {
+                normalized.add(normalizeKeywords((List<Object>) child));
+            } else if (i == 0 && child instanceof String) {
+                normalized.add(((String) child).toUpperCase(Locale.ROOT));
+            } else {
+                normalized.add(child);
+            }
+        }
+        return normalized;
     }
 
     /**

@@ -128,4 +128,66 @@ class WktParserBackportsTest {
             }
         }
     }
+
+    /** wkt-parser 6d0e49c: WKT2 keywords are case insensitive. */
+    @Nested
+    class CaseInsensitiveWkt2Keywords {
+
+        private static final String GEOGCRS =
+                "GEOGCRS[\"WGS 84\",DATUM[\"World Geodetic System 1984\","
+                + "ELLIPSOID[\"WGS 84\",6378137,298.257223563,LENGTHUNIT[\"metre\",1]]],"
+                + "PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433]],"
+                + "CS[ellipsoidal,2],AXIS[\"geodetic latitude (Lat)\",north,ORDER[1],"
+                + "ANGLEUNIT[\"degree\",0.0174532925199433]],"
+                + "AXIS[\"geodetic longitude (Lon)\",east,ORDER[2],"
+                + "ANGLEUNIT[\"degree\",0.0174532925199433]],ID[\"EPSG\",4326]]";
+
+        /** Lower-cases every keyword, leaving quoted text and enumerated values alone. */
+        private String withKeywords(String wkt, boolean lower) {
+            java.util.regex.Matcher matcher =
+                    java.util.regex.Pattern.compile("([A-Za-z_]+)\\[").matcher(wkt);
+            StringBuffer out = new StringBuffer();
+            while (matcher.find()) {
+                String keyword = matcher.group(1);
+                String cased = lower
+                        ? keyword.toLowerCase()
+                        : keyword.charAt(0) + keyword.substring(1).toLowerCase();
+                matcher.appendReplacement(out, cased + "[");
+            }
+            matcher.appendTail(out);
+            return out.toString();
+        }
+
+        @Test
+        void lowerCaseKeywordsParseLikeUpperCaseOnes() {
+            ProjectionDef upper = WktParser.parse(GEOGCRS);
+            ProjectionDef lower = WktParser.parse(withKeywords(GEOGCRS, true));
+
+            assertEquals("longlat", lower.getProjName());
+            assertEquals(upper.getA(), lower.getA());
+            assertEquals(upper.getRf(), lower.getRf());
+            assertEquals(upper.getAxis(), lower.getAxis());
+            assertEquals(upper.getUnits(), lower.getUnits());
+            assertEquals(upper.getTitle(), lower.getTitle());
+        }
+
+        @Test
+        void mixedCaseKeywordsParseLikeUpperCaseOnes() {
+            ProjectionDef upper = WktParser.parse(GEOGCRS);
+            ProjectionDef mixed = WktParser.parse(withKeywords(GEOGCRS, false));
+
+            assertEquals("longlat", mixed.getProjName());
+            assertEquals(upper.getA(), mixed.getA());
+            assertEquals(upper.getAxis(), mixed.getAxis());
+        }
+
+        @Test
+        void theSyntaxTreeHandedToTheBuilderIsNotModified() {
+            List<Object> ast = WktParser.parseToAst(withKeywords(GEOGCRS, true));
+
+            ProjJsonBuilder.build(ast);
+
+            assertEquals("geogcrs", ast.get(0));
+        }
+    }
 }

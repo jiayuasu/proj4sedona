@@ -72,7 +72,6 @@ class WktParserFixtureParityTest {
 
     private static Map<Integer, String> pending() {
         Map<Integer, String> pending = new TreeMap<>();
-        pending.put(1, "6d0e49c: WKT2 keywords are case insensitive");
         pending.put(11, "15d3733: compound CRS through its horizontal CRS");
         pending.put(26, "6a5ceff: the standard parallel of eqc is lat_ts");
         pending.put(29, "6a5ceff: the standard parallel of eqc is lat_ts");

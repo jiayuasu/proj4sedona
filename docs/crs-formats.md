@@ -130,6 +130,8 @@ Both WKT versions are read leniently where the standards allow more than one spe
   `GEOGCS("WGS 84", DATUM(...), ...)`. A name that is registered with `Defs` is
   looked up first, so a registered name such as `NAD83(HARN)` is never parsed as WKT.
 - Numbers may use an exponent in either case (`2.19e-07` or `2.19E-07`).
+- WKT2 keywords are case insensitive: `projcrs[...]` and `Geogcrs[...]` are read like
+  `PROJCRS[...]` and `GEOGCRS[...]`.
 
 ### Detecting WKT Version
 
