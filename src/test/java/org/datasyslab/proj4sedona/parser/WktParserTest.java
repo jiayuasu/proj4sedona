@@ -1025,9 +1025,11 @@ class WktParserTest {
         }
 
         // Internal consistency: a Greenwich longitude of 5 deg is 5 - 2.33722917 deg
-        // east of the Paris meridian.
+        // east of the Paris meridian. The source is NTF on the Greenwich meridian with
+        // the registry's own EPSG_4807 shift (since proj4js 2e46d09), so the datums
+        // are identical and only the prime meridian differs.
         Point out = org.datasyslab.proj4sedona.Proj4
-            .proj4("+proj=longlat +datum=WGS84 +no_defs", full)
+            .proj4("+proj=longlat +ellps=clrk80ign +towgs84=-168,-60,320 +no_defs", full)
             .forward(new Point(5.0, 48.0));
         assertEquals(5.0 - 2.33722917, out.x, 1e-9, "lon relative to Paris");
         assertEquals(48.0, out.y, 1e-9, "lat unchanged");

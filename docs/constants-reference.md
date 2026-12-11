@@ -6,8 +6,8 @@ Proj4Sedona includes built-in definitions for datums, ellipsoids, linear units, 
 
 Retrieved via `Datum.get(code)`. The `towgs84` field contains the parameters for transforming to WGS84.
 
-The registry mirrors the complete generated proj4js datum snapshot: 461 canonical
-definitions, comprising 460 three- or seven-parameter transformations and the NAD27
+The registry mirrors the complete generated proj4js datum snapshot: 493 canonical
+definitions, comprising 492 three- or seven-parameter transformations and the NAD27
 grid definition. This includes authority keys such as `EPSG_4124`, `ESRI_104101`, and
 `IGNF_ANAA92G`, in addition to the familiar short names below. The authoritative
 machine-readable list is
@@ -63,12 +63,14 @@ Retrieved via `Ellipsoid.get(code)`. Each ellipsoid defines the shape of the Ear
 | `GRS80` | 6378137 | rf=298.257222101 | GRS 1980 (IUGG, 1980) |
 | `IAU76` | 6378140 | rf=298.257 | IAU 1976 |
 | `airy` | 6377563.396 | b=6356256.91 | Airy 1830 |
-| `APL4` | 6378137 | rf=298.25 | Appl. Physics. 1965 |
+| `APL4.9` | 6378137 | rf=298.25 | Appl. Physics. 1965 |
 | `NWL9D` | 6378145 | rf=298.25 | Naval Weapons Lab., 1965 |
 | `mod_airy` | 6377340.189 | b=6356034.446 | Modified Airy |
 | `andrae` | 6377104.43 | rf=300 | Andrae 1876 (Den., Iclnd.) |
+| `danish` | 6377019.2563 | rf=300 | Andrae 1876 (Denmark, Iceland) |
 | `aust_SA` | 6378160 | rf=298.25 | Australian Natl and S. Amer. 1969 |
 | `GRS67` | 6378160 | rf=298.247167427 | GRS 67 (IUGG 1967) |
+| `GSK2011` | 6378136.5 | rf=298.2564151 | GSK-2011 |
 | `bessel` | 6377397.155 | rf=299.1528128 | Bessel 1841 |
 | `bess_nam` | 6377483.865 | rf=299.1528128 | Bessel 1841 (Namibia) |
 | `clrk66` | 6378206.4 | b=6356583.8 | Clarke 1866 |
@@ -94,14 +96,19 @@ Retrieved via `Ellipsoid.get(code)`. Each ellipsoid defines the shape of the Ear
 | `mprts` | 6397300 | rf=191 | Maupertius 1738 |
 | `new_intl` | 6378157.5 | b=6356772.2 | New International 1967 |
 | `plessis` | 6376523 | b=6355863 | Plessis 1817 (France) |
+| `PZ90` | 6378136 | rf=298.25784 | PZ-90 |
 | `krass` | 6378245 | rf=298.3 | Krassovsky, 1942 |
 | `SEasia` | 6378155 | b=6356773.3205 | Southeast Asia |
 | `walbeck` | 6376896 | b=6355834.8467 | Walbeck |
 | `WGS60` | 6378165 | rf=298.3 | WGS 60 |
 | `WGS66` | 6378145 | rf=298.25 | WGS 66 |
-| `WGS7` | 6378135 | rf=298.26 | WGS 72 |
+| `WGS72` | 6378135 | rf=298.26 | WGS 72 |
 | `WGS84` | 6378137 | rf=298.257223563 | WGS 84 |
 | `sphere` | 6370997 | b=6370997 | Normal Sphere (r=6370997) |
+
+The codes are PROJ's. `WGS7` and `APL4`, proj4js's names for `WGS72` and `APL4.9` before 2.23.0,
+still resolve as aliases; exports always write the PROJ code. An unknown `+ellps` falls back to
+WGS 84, as in proj4js.
 
 ## Units
 

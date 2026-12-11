@@ -101,7 +101,7 @@ public final class Datum {
      */
     @Deprecated
     public static final Datum EPSG_4269 = new Datum("EPSG_4269", "0,0,0", null, null, null);
-    public static final Datum EPSG_4230 = register("EPSG_4230", "-68.863,-134.888,-111.49,-0.53,-0.14,0.57,-3.4", null, null);
+    public static final Datum EPSG_4230 = register("EPSG_4230", "-89.5,-93.8,-123.1,0,0,-0.156,1.2", null, null);
 
     // Datums added / corrected from proj4js v2.20.4 (PR #551).
     // Rotation values were corrected from microradians to arcseconds.
