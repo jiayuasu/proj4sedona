@@ -160,6 +160,9 @@ public class ProjectionParams {
     /** Hyperbolic Cassini-Soldner (+hyperbolic), EPSG method 9833 */
     public Boolean hyperbolic;
 
+    /** Guam projection (+guam), the variant of aeqd that is EPSG method 9831 */
+    public Boolean guam;
+
     /** Oblique Mercator without origin offset (+no_uoff / +no_off, variant A) */
     public Boolean noUoff;
 

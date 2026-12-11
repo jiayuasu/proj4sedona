@@ -390,8 +390,10 @@ double[] result = Proj4.proj4(
 
 Azimuthal projection preserving distances from the center point.
 
+`+guam`, or the method name `Guam Projection` (EPSG method 9831), selects the Guam projection used by EPSG:3993 (Guam 1963 / Guam SPCS), a simplified form for points near the origin. It has no spherical form: on a sphere the flag is ignored, as in PROJ. It is exported as `+guam` in a PROJ string and as that method in WKT2 and PROJJSON; WKT1 has no such method, so the WKT1 exporter rejects it.
+
 - PROJ name: `aeqd`
-- Aliases: `Azimuthal_Equidistant`
+- Aliases: `Azimuthal_Equidistant`, `Guam_Projection`
 
 ```java
 double[] result = Proj4.proj4(

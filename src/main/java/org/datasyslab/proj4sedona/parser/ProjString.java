@@ -179,6 +179,11 @@ public final class ProjString {
                 // On presence, whatever its value: PROJ reads "+hyperbolic=" the same way
                 def.setHyperbolic(true);
                 break;
+            case "guam":
+                // On presence, whatever its value, as PROJ reads the flag of a CRS: cs2cs
+                // and projinfo take "+guam=f" for the Guam projection too
+                def.setGuam(true);
+                break;
             case "no_uoff":
             case "no_off":
                 def.setNoUoff(true);

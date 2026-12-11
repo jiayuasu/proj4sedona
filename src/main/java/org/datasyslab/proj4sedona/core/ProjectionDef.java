@@ -68,6 +68,7 @@ public class ProjectionDef {
     private Boolean approx;        // Use approximate algorithms
     private Boolean over;          // Allow longitude wrapping
     private Boolean hyperbolic;    // hyperbolic: Hyperbolic Cassini-Soldner (EPSG method 9833)
+    private Boolean guam;          // guam: Guam projection, a variant of aeqd (EPSG method 9831)
     private Boolean noUoff;        // no_uoff / no_off: Oblique Mercator without origin offset (variant A)
     private Boolean noRot;         // no_rot: Oblique Mercator without rectification rotation
     private Double longWrap;       // lon_wrap: center of longitude wrapping range
@@ -256,6 +257,9 @@ public class ProjectionDef {
 
     public Boolean getHyperbolic() { return hyperbolic; }
     public void setHyperbolic(Boolean hyperbolic) { this.hyperbolic = hyperbolic; }
+
+    public Boolean getGuam() { return guam; }
+    public void setGuam(Boolean guam) { this.guam = guam; }
 
     public Boolean getNoUoff() { return noUoff; }
     public void setNoUoff(Boolean noUoff) { this.noUoff = noUoff; }

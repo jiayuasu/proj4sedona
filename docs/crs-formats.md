@@ -314,7 +314,8 @@ mode (`+R_A`), `ob_tran`, Tilted Perspective, unsupported Oblique Mercator varia
 (`+no_rot` and the two-point form), and custom grid-shift operations. Approximate
 Transverse Mercator is format-dependent: WKT2 and PROJJSON reject it, while WKT1 emits
 the executable `Fast_Transverse_Mercator` method. Other uses of `+approx` are rejected
-by all standard exporters. WKT2 and
+by all standard exporters. A method that WKT1 does not have is rejected by the WKT1
+exporter only: Hyperbolic Cassini-Soldner and the Guam projection. WKT2 and
 PROJJSON preserve coordinate-affecting three- and seven-parameter `+towgs84`
 operations as a `BoundCRS` targeting WGS 84. This includes zero-valued operations
 on a non-WGS84 ellipsoid when they are not recoverable from a canonical named datum;

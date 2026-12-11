@@ -15,6 +15,7 @@ import org.datasyslab.proj4sedona.core.DatumParams;
 import org.datasyslab.proj4sedona.core.Proj;
 import org.datasyslab.proj4sedona.core.ProjectionDef;
 import org.datasyslab.proj4sedona.defs.Defs;
+import org.datasyslab.proj4sedona.projection.AzimuthalEquidistant;
 import org.datasyslab.proj4sedona.projection.CassiniSoldner;
 import org.datasyslab.proj4sedona.projection.Krovak;
 import org.datasyslab.proj4sedona.projection.Orthographic;
@@ -144,6 +145,7 @@ public final class CRSSerializer {
         WKT_TO_PROJ_METHOD.put("lambert cylindrical equal area (spherical)", "cea");
         WKT_TO_PROJ_METHOD.put("lambert azimuthal equal area (spherical)", "laea");
         WKT_TO_PROJ_METHOD.put("modified azimuthal equidistant", "aeqd");
+        WKT_TO_PROJ_METHOD.put("guam projection", "aeqd");
         WKT_TO_PROJ_METHOD.put("transverse mercator (south orientated)", "tmerc");
         WKT_TO_PROJ_METHOD.put("transverse mercator zoned grid system", "tmerc");
         WKT_TO_PROJ_METHOD.put("hyperbolic cassini-soldner", "cass");
@@ -502,6 +504,9 @@ public final class CRSSerializer {
         // Flags
         if (isHyperbolicCassini(innerProj, params)) {
             sb.append(" +hyperbolic");
+        }
+        if (isGuamProjection(innerProjection(normProj, params), params)) {
+            sb.append(" +guam");
         }
         if (Boolean.TRUE.equals(params.rA)) {
             sb.append(" +R_A");
@@ -2629,6 +2634,7 @@ public final class CRSSerializer {
                         || booleanValue(params.utmSouth) != booleanValue(refParams.utmSouth)))
                     || booleanValue(params.rA) != booleanValue(refParams.rA)
                     || CassiniSoldner.isHyperbolic(params) != CassiniSoldner.isHyperbolic(refParams)
+                    || AzimuthalEquidistant.isGuam(params) != AzimuthalEquidistant.isGuam(refParams)
                     || booleanValue(params.approx) != booleanValue(refParams.approx)
                     || booleanValue(params.over) != booleanValue(refParams.over)
                     || booleanValue(params.noUoff) != booleanValue(refParams.noUoff)
@@ -3166,6 +3172,9 @@ public final class CRSSerializer {
         if (isHyperbolicCassini(proj, params)) {
             return "Hyperbolic Cassini-Soldner";
         }
+        if (isGuamProjection(proj, params)) {
+            return "Guam Projection";
+        }
         if (isLocalOrthographic(proj, params)) {
             return "Local Orthographic";
         }
@@ -3409,6 +3418,12 @@ public final class CRSSerializer {
             // Cassini_Soldner would silently drop the hyperbolic term
             throw unsupportedStandardParameter(
                 "Hyperbolic Cassini-Soldner has no WKT1 representation");
+        }
+        if (format == StandardFormat.WKT1 && isGuamProjection(proj, params)) {
+            // Neither has the Guam projection (PROJ refuses the export as well); writing
+            // Azimuthal_Equidistant would be another projection
+            throw unsupportedStandardParameter(
+                "The Guam projection has no WKT1 representation");
         }
         boolean approximateTransverseMercator =
             isApproximateTransverseMercator(proj, params);
@@ -3703,6 +3718,23 @@ public final class CRSSerializer {
     /** Cassini-Soldner in its hyperbolic variant (EPSG method 9833). */
     private static boolean isHyperbolicCassini(String proj, ProjectionParams params) {
         return "cass".equals(proj) && CassiniSoldner.isHyperbolic(params);
+    }
+
+    /**
+     * The projection whose own parameters and flags a PROJ string carries: the inner
+     * projection of a General Oblique Transformation, which hands it every parameter it
+     * does not use itself, and otherwise the projection.
+     *
+     * @param proj pre-normalized projection short name (from normalizeProjName)
+     */
+    private static String innerProjection(String proj, ProjectionParams params) {
+        return "ob_tran".equals(proj) && params.oProj != null
+            ? normalizeProjName(params.oProj) : proj;
+    }
+
+    /** Azimuthal Equidistant in its Guam form (EPSG method 9831). */
+    private static boolean isGuamProjection(String proj, ProjectionParams params) {
+        return "aeqd".equals(proj) && AzimuthalEquidistant.isGuam(params);
     }
 
     /** The canonical PROJ axis forms distinguish the two EPSG Krovak methods. */

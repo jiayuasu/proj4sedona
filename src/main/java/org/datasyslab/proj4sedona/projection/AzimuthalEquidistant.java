@@ -4,28 +4,58 @@ import org.datasyslab.proj4sedona.common.ProjMath;
 import org.datasyslab.proj4sedona.constants.Values;
 import org.datasyslab.proj4sedona.core.Point;
 
+import java.util.Locale;
+
 /**
  * Azimuthal Equidistant projection implementation.
  * Mirrors: lib/projections/aeqd.js
  * 
  * <p>An azimuthal projection that preserves distances from the center point.
  * Commonly used for radio/telecommunications coverage maps and air route maps.</p>
+ *
+ * <p>{@code +guam}, or the method name Guam Projection (EPSG method 9831, used by
+ * EPSG:3993 Guam 1963 / Guam SPCS), selects the Guam projection: a simplified form for
+ * points near the origin, as in PROJ's aeqd.cpp and proj4js since d9b3d0c. Like PROJ it
+ * has no spherical form, so on a sphere the flag is ignored.</p>
  */
 public class AzimuthalEquidistant implements Projection {
 
-    private static final String[] NAMES = {"Azimuthal_Equidistant", "aeqd"};
+    private static final String[] NAMES = {"Azimuthal_Equidistant", "Guam_Projection", "aeqd"};
 
-    private double a, es, f, lat0, long0, x0, y0;
+    /** The normalized, lower-case method name that selects the Guam projection. */
+    private static final String GUAM_NAME = "guam_projection";
+
+    private double a, e, es, f, lat0, long0, x0, y0;
     private double sinP12, cosP12;
     private boolean sphere;
+    private boolean guam;
+    private double[] en;
+    private double m1;
     private Boolean over;
 
     @Override
     public String[] getNames() { return NAMES; }
 
+    /**
+     * Whether the parameters describe the Guam projection: by the {@code +guam} flag, or
+     * by the method name of a WKT or PROJJSON definition, and only on an ellipsoid.
+     */
+    public static boolean isGuam(ProjectionParams params) {
+        if (params.sphere || params.es == 0) {
+            return false;
+        }
+        if (Boolean.TRUE.equals(params.guam)) {
+            return true;
+        }
+        return params.projName != null && GUAM_NAME.equals(
+            ProjectionRegistry.getNormalizedProjName(params.projName)
+                .toLowerCase(Locale.ROOT));
+    }
+
     @Override
     public void init(ProjectionParams params) {
         this.a = params.a;
+        this.e = params.e;
         this.es = params.es;
         this.lat0 = params.getLat0();
         this.long0 = params.getLong0();
@@ -37,6 +67,12 @@ public class AzimuthalEquidistant implements Projection {
         sinP12 = Math.sin(lat0);
         cosP12 = Math.cos(lat0);
         f = es / (1 + Math.sqrt(1 - es));  // Flattening
+
+        this.guam = isGuam(params);
+        if (guam) {
+            en = ProjMath.pjEnfn(es);
+            m1 = ProjMath.pjMlfn(lat0, sinP12, cosP12, en);
+        }
     }
 
     @Override
@@ -64,6 +100,11 @@ public class AzimuthalEquidistant implements Projection {
                 x = x0 + a * kp * cosphi * Math.sin(dlon);
                 y = y0 + a * kp * (cosP12 * sinphi - sinP12 * cosphi * Math.cos(dlon));
             }
+        } else if (guam) {
+            double t = 1 / Math.sqrt(1 - es * sinphi * sinphi);
+            x = x0 + a * dlon * cosphi * t;
+            y = y0 + a * (ProjMath.pjMlfn(lat, sinphi, cosphi, en) - m1
+                + 0.5 * dlon * dlon * cosphi * sinphi * t);
         } else {
             double e0 = ProjMath.e0fn(es);
             double e1 = ProjMath.e1fn(es);
@@ -129,6 +170,19 @@ public class AzimuthalEquidistant implements Projection {
                         rh * cosP12 * cosz - y * sinP12 * sinz), over);
                 }
             }
+        } else if (guam) {
+            // Three iterations, as in PROJ: exact near the origin, where the Guam
+            // projection is used, and not further out
+            double xs = x / a;
+            double x2 = 0.5 * xs * xs;
+            double t = 0;
+            lat = lat0;
+            for (int i = 0; i < 3; i++) {
+                t = e * Math.sin(lat);
+                t = Math.sqrt(1 - t * t);
+                lat = ProjMath.pjInvMlfn(m1 + y / a - x2 * Math.tan(lat) * t, es, en);
+            }
+            lon = ProjMath.adjustLon(long0 + xs * t / Math.cos(lat), over);
         } else {
             double e0 = ProjMath.e0fn(es);
             double e1 = ProjMath.e1fn(es);

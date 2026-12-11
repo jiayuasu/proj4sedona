@@ -443,6 +443,7 @@ public class Proj {
         p.rA = def.getRA();
         p.approx = def.getApprox();
         p.hyperbolic = def.getHyperbolic();
+        p.guam = def.getGuam();
         p.over = def.getOver();
 
         // Original
