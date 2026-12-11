@@ -9,7 +9,7 @@ Proj4Sedona provides coordinate system transformations, datum conversions, and p
 **Key Features:**
 - High-performance: faster than Python's pyproj
 - Format support: PROJ strings, WKT1/WKT2, PROJJSON, EPSG codes
-- 34 map projections (Mercator, UTM, Lambert, Albers, Krovak, Oblique Mercator, Equal Earth, Geocentric, etc.), plus the longlat identity transform
+- 36 map projections (Mercator, UTM, Lambert, Albers, Krovak, Oblique Mercator, Equal Earth, Geocentric, etc.), plus the longlat identity transform
 - MGRS coordinate conversion
 - GeoTIFF datum grids with PROJ CDN integration
 - JTS geometry transformation support
@@ -22,7 +22,7 @@ Full documentation is available in the [docs/](docs/) folder:
 - [Getting Started](docs/getting-started.md) -- installation and first transformation
 - [Coordinate Transformations](docs/coordinate-transformations.md) -- single, batch, and flat array transforms
 - [CRS Formats](docs/crs-formats.md) -- PROJ strings, WKT1, WKT2, PROJJSON, EPSG codes
-- [Projections](docs/projections.md) -- all 34 map projections plus the longlat identity
+- [Projections](docs/projections.md) -- all 36 map projections plus the longlat identity
 - [Datum Transformations](docs/datum-transformations.md) -- 3-param, 7-param, and grid-based shifts
 - [Grid Shifts](docs/grid-shifts.md) -- NTv2/GeoTIFF grid loading and CDN auto-fetching
 - [MGRS Coordinates](docs/mgrs.md) -- Military Grid Reference System conversion
@@ -222,12 +222,14 @@ CompletableFuture<GridData> future = GridCdnFetcher.fetchAndLoadAsync("ca_nrc_nt
 
 ## Supported Projections
 
-34 map projections — the complete proj4js set — plus the longlat identity transform. Identity is listed under Other below but is not counted among the 34:
-- **Cylindrical**: Mercator, Transverse Mercator, UTM, Miller, Equirectangular, Cylindrical Equal Area, Cassini-Soldner, Swiss Oblique Mercator, Hotine Oblique Mercator, Gauss-Schreiber Transverse Mercator
+36 map projections — the complete proj4js set — plus the longlat identity transform. Identity is listed under Other below but is not counted among the 36:
+- **Cylindrical**: Mercator, Transverse Mercator, UTM, Miller, Equirectangular, Cylindrical Equal Area, Cassini-Soldner, Swiss Oblique Mercator, Hotine Oblique Mercator, Laborde Oblique Mercator, Gauss-Schreiber Transverse Mercator
 - **Pseudocylindrical**: Sinusoidal, Mollweide, Robinson, Equal Earth, Eckert VI, Van der Grinten
 - **Conic**: Lambert Conformal Conic, Albers Equal Area, Equidistant Conic, Polyconic, Krovak, Bonne
 - **Azimuthal**: Lambert Azimuthal Equal Area, Stereographic, Oblique Stereographic Alternative, Azimuthal Equidistant, Orthographic, Gnomonic, Tilted Perspective
-- **Other**: Geostationary Satellite, New Zealand Map Grid, Geocentric (ECEF), Quadrilateralized Spherical Cube, General Oblique Transformation (rotated pole), Identity (longlat)
+- **Other**: Geostationary Satellite, New Zealand Map Grid, Colombia Urban, Geocentric (ECEF), Quadrilateralized Spherical Cube, General Oblique Transformation (rotated pole), Identity (longlat)
+
+Several of these also cover variants that EPSG lists as methods of their own: the Guam projection (`+proj=aeqd +guam`), Hyperbolic Cassini-Soldner, Local Orthographic, modified Krovak (`+proj=mod_krovak`), Transverse Mercator (South Orientated) and Lambert Conic Conformal (West Orientated). See [Projections](docs/projections.md).
 
 ## NetCDF CF Grid Mappings
 
@@ -273,12 +275,19 @@ known to be wrong; each is noted in the relevant Javadoc and pinned by a test):
 
 | Upstream | Ported through | Date |
 |---|---|---|
-| [proj4js](https://github.com/proj4js/proj4js) | commit `7b94f6b` | 2026-10-13 |
-| [wkt-parser](https://github.com/proj4js/wkt-parser) | v1.6.0 | 2026-10-13 |
+| [proj4js](https://github.com/proj4js/proj4js) | commit `eeb627c` | 2026-12-08 |
+| [wkt-parser](https://github.com/proj4js/wkt-parser) | v1.9.0 | 2026-11-12 |
 | [mgrs](https://github.com/proj4js/mgrs) | v2.2.0 | 2026-07-21 |
 
-Some covered behavior is newer than the published `proj4@2.22.0` npm package and may
-differ until the next upstream release.
+The proj4js commit is newer than the published `proj4@2.23.0` npm package, so some
+covered behavior may differ from that package until the next upstream release.
+
+One of proj4js's own test points is deliberately not matched: `+proj=laea +R_A ...
++datum=NAD27` from WGS 84. proj4js applies no datum shift to NAD27 when its grids are
+not loaded, and Proj4Sedona falls back to the registry's Helmert transformation for
+EPSG:4267 instead (see
+[Datum Transformations](docs/datum-transformations.md#grid-based-datum-shift)), which
+moves that point's projected coordinates 8.3 m east and 2.5 m south.
 
 The datum registry is synchronized as a complete snapshot of proj4js's generated
 `lib/constants/Datum.js`, rather than inferred from the commit range above. The pinned
@@ -295,10 +304,10 @@ To find upstream changes that may need porting since the last sync:
 
 ```bash
 # In a proj4js checkout:
-git log 7b94f6b..origin/main -- lib/
+git log eeb627c..origin/main -- lib/
 
 # For wkt-parser, diff the published packages:
-npm pack wkt-parser@1.6.0 && npm pack wkt-parser@latest
+npm pack wkt-parser@1.9.0 && npm pack wkt-parser@latest
 
 # For MGRS, diff the published packages:
 npm pack mgrs@2.2.0 && npm pack mgrs@latest

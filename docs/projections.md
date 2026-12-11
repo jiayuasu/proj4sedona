@@ -1,6 +1,6 @@
 # Projections
 
-Proj4Sedona supports 34 map projections — the complete proj4js set — plus the geographic identity (longlat) transform, covering cylindrical, pseudocylindrical, conic, azimuthal, and special families. The identity transform is documented under Other Projections but is not itself a map projection and is not counted among the 34. This page lists each projection with its PROJ name, aliases, and a usage example.
+Proj4Sedona supports 36 map projections — the complete proj4js set — plus the geographic identity (longlat) transform, covering cylindrical, pseudocylindrical, conic, azimuthal, and special families. The identity transform is documented under Other Projections but is not itself a map projection and is not counted among the 36. This page lists each projection with its PROJ name, aliases, and a usage example.
 
 ## Cylindrical Projections
 
@@ -603,6 +603,7 @@ double[] rotated = Proj4.proj4(
 | Cylindrical | Cassini-Soldner | `cass` | Equidistant (central meridian) |
 | Cylindrical | Swiss Oblique Mercator | `somerc` | Conformal |
 | Cylindrical | Hotine Oblique Mercator | `omerc` | Conformal |
+| Cylindrical | Laborde Oblique Mercator | `labrd` | Conformal |
 | Pseudocylindrical | Sinusoidal | `sinu` | Equal-area |
 | Pseudocylindrical | Mollweide | `moll` | Equal-area |
 | Pseudocylindrical | Robinson | `robin` | Compromise |
@@ -613,7 +614,7 @@ double[] rotated = Proj4.proj4(
 | Conic | Albers Equal Area | `aea` | Equal-area |
 | Conic | Equidistant Conic | `eqdc` | Equidistant |
 | Conic | Polyconic | `poly` | Compromise |
-| Conic | Krovak | `krovak` | Conformal |
+| Conic | Krovak | `krovak`, `mod_krovak` | Conformal |
 | Conic | Bonne | `bonne` | Equal-area |
 | Azimuthal | Lambert Azimuthal Equal Area | `laea` | Equal-area |
 | Azimuthal | Stereographic | `stere` | Conformal |
@@ -625,6 +626,7 @@ double[] rotated = Proj4.proj4(
 | Cylindrical | Gauss-Schreiber Transverse Mercator | `gstmerc` | Conformal |
 | Azimuthal | Tilted Perspective | `tpers` | Perspective |
 | Other | New Zealand Map Grid | `nzmg` | Conformal (regional fit) |
+| Other | Colombia Urban | `col_urban` | Local tangent plane (city extent) |
 | Other | Geocentric (ECEF) | `geocent` | Coordinate conversion |
 | Other | Quadrilateralized Spherical Cube | `qsc` | Approximately equal-area |
 | Other | General Oblique Transformation | `ob_tran` | Meta-projection (rotated pole) |
