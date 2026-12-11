@@ -167,13 +167,15 @@ public final class Transform {
     public static Point transform(Proj source, Proj dest, Point point, boolean enforceAxis) {
         // Create a copy to avoid modifying the input
         Point p = point.copy();
-        boolean hasZ = p.z != 0;
 
         // Validate input coordinates
         CheckSanity.check(p);
 
         ProjectionParams srcParams = source.getParams();
         ProjectionParams destParams = dest.getParams();
+        // A zero z means a 2D input, except from a geocentric source: there Z = 0 is the
+        // equatorial plane, and the geodetic height it converts to must be kept.
+        boolean hasZ = p.z != 0 || isGeocent(srcParams);
 
         // Step 1: Handle datum shift through WGS84 if needed
         if (srcParams.datum != null && destParams.datum != null && 

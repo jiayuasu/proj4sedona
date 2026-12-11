@@ -77,6 +77,38 @@ class GeocentricTest {
     }
 
     @Test
+    void testOriginInvertsToThePoleAtTheCentre() {
+        // The centre of the Earth has no geodetic direction; the conversion's convention is
+        // latitude 90, longitude 0 and a height of minus the semi-minor axis. It used to
+        // hand the geocentric (0, 0, 0) back as if it were lon/lat/height (proj4js 37557dc).
+        Point ll = Proj4.proj4(WGS84, GEOCENT).inverse(new Point(0, 0, 0));
+        assertEquals(0, ll.x, 1e-12, "longitude");
+        assertEquals(90, ll.y, 1e-12, "latitude");
+        assertEquals(-6356752.314245179, ll.z, 1e-6, "height");
+    }
+
+    @Test
+    void testGeocentricPointInTheEquatorialPlaneKeepsItsHeight() {
+        // Z = 0 is a coordinate of a geocentric point, not a missing height: 7000 km out
+        // along the X axis is 621863 m above the ellipsoid (PROJ 9.8.1)
+        Point ll = Proj4.proj4(WGS84, GEOCENT).inverse(new Point(7000000, 0, 0));
+        assertEquals(0, ll.x, 1e-12, "longitude");
+        assertEquals(0, ll.y, 1e-12, "latitude");
+        assertEquals(621863.0, ll.z, 1e-6, "height");
+    }
+
+    @Test
+    void testOriginHeightIsTheRadiusOnASphere() {
+        Point ll = Proj4.transform(
+            new Proj("+proj=geocent +a=6371000 +b=6371000 +units=m +no_defs"),
+            new Proj("+proj=longlat +a=6371000 +b=6371000 +no_defs"),
+            new Point(0, 0, 0));
+        assertEquals(0, ll.x, 1e-12, "longitude");
+        assertEquals(90, ll.y, 1e-12, "latitude");
+        assertEquals(-6371000, ll.z, 1e-6, "height");
+    }
+
+    @Test
     void testNonMeterUnitsScaleAllAxes() {
         // A geocentric CRS carries its linear unit on all three axes. PROJ scales
         // X/Y/Z uniformly (reference below); proj4js scales only x/y, leaving z in
