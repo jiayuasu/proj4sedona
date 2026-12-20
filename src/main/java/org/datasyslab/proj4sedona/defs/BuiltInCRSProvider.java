@@ -25,6 +25,12 @@ import java.util.Map;
  */
 public final class BuiltInCRSProvider implements CRSProvider {
 
+    /** Canonical definition of EPSG:4326. */
+    public static final String WGS84 = "+title=WGS 84 (long/lat) +proj=longlat +ellps=WGS84 +datum=WGS84 +units=degrees";
+
+    /** Canonical definition of EPSG:3857. */
+    public static final String WEB_MERCATOR = "+title=WGS 84 / Pseudo-Mercator +proj=merc +a=6378137 +b=6378137 +lat_ts=0.0 +lon_0=0.0 +x_0=0.0 +y_0=0 +k=1.0 +units=m +nadgrids=@null +no_defs";
+
     /** Map from normalized authority:code to PROJ.4 string */
     private final Map<String, String> definitions;
 
@@ -57,24 +63,30 @@ public final class BuiltInCRSProvider implements CRSProvider {
         return proj4 != null ? CRSResult.proj4(proj4) : null;
     }
 
+    /** Return the local WGS 84 UTM definition without consulting registered providers. */
+    public static String wgs84Utm(int zone, boolean south) {
+        if (zone < 1 || zone > 60) {
+            throw new IllegalArgumentException("UTM zone must be between 1 and 60");
+        }
+        return "+proj=utm +zone=" + zone + (south ? " +south" : "") + " +datum=WGS84 +units=m";
+    }
+
     // ========== Population ==========
 
     private void populate() {
         // WGS84 - Geographic CRS
-        put("EPSG:4326", "+title=WGS 84 (long/lat) +proj=longlat +ellps=WGS84 +datum=WGS84 +units=degrees");
+        put("EPSG:4326", WGS84);
 
         // NAD83 - North American Datum 1983
         put("EPSG:4269", "+title=NAD83 (long/lat) +proj=longlat +a=6378137.0 +b=6356752.31414036 +ellps=GRS80 +datum=NAD83 +units=degrees");
 
         // Web Mercator (Pseudo-Mercator)
-        put("EPSG:3857", "+title=WGS 84 / Pseudo-Mercator +proj=merc +a=6378137 +b=6378137 +lat_ts=0.0 +lon_0=0.0 +x_0=0.0 +y_0=0 +k=1.0 +units=m +nadgrids=@null +no_defs");
+        put("EPSG:3857", WEB_MERCATOR);
 
         // UTM zones WGS84 (1–60, North and South)
         for (int zone = 1; zone <= 60; zone++) {
-            put("EPSG:" + (32600 + zone),
-                    "+proj=utm +zone=" + zone + " +datum=WGS84 +units=m");
-            put("EPSG:" + (32700 + zone),
-                    "+proj=utm +zone=" + zone + " +south +datum=WGS84 +units=m");
+            put("EPSG:" + (32600 + zone), wgs84Utm(zone, false));
+            put("EPSG:" + (32700 + zone), wgs84Utm(zone, true));
         }
 
         // UTM zones NAD83 (1–23 North; EPSG:26901–26923) and NAD27 (1–22 North;

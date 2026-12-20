@@ -1,6 +1,7 @@
 package org.datasyslab.proj4sedona.common;
 
 import org.datasyslab.proj4sedona.constants.Values;
+import org.datasyslab.proj4sedona.core.Point;
 
 /**
  * Common mathematical functions for projections.
@@ -559,6 +560,13 @@ public final class ProjMath {
      * @return Array [real_result, imaginary_result]
      */
     public static double[] clensCmplx(double[] pp, double argR, double argI) {
+        Point result = new Point(0, 0);
+        clensCmplx(pp, argR, argI, result);
+        return new double[]{result.x, result.y};
+    }
+
+    /** Evaluate the complex Clenshaw sum into the real (x) and imaginary (y) parts of out. */
+    public static void clensCmplx(double[] pp, double argR, double argI, Point out) {
         double sinArgR = Math.sin(argR);
         double cosArgR = Math.cos(argR);
         double sinhArgI = Math.sinh(argI);
@@ -581,7 +589,8 @@ public final class ProjMath {
         }
         r = sinArgR * coshArgI;
         im = cosArgR * sinhArgI;
-        return new double[]{r * hr - im * hi, r * hi + im * hr};
+        out.x = r * hr - im * hi;
+        out.y = r * hi + im * hr;
     }
 
     /**
