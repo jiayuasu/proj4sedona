@@ -9,6 +9,7 @@ import org.datasyslab.proj4sedona.datum.DatumTransform;
 import org.datasyslab.proj4sedona.datum.DatumUtils;
 import org.datasyslab.proj4sedona.common.ProjMath;
 import org.datasyslab.proj4sedona.projection.ProjectionParams;
+import org.datasyslab.proj4sedona.projection.UTM;
 
 /**
  * Core transformation pipeline between two coordinate reference systems.
@@ -195,8 +196,45 @@ public final class Transform {
      * @return The transformed point in destination CRS units, or null if transformation fails
      */
     public static Point transform(Proj source, Proj dest, Point point, boolean enforceAxis) {
-        // Create a copy to avoid modifying the input
-        Point p = point.copy();
+        return transformOwned(source, dest, point.copy(), enforceAxis);
+    }
+
+    // Projectors may return a different point. Commit its coordinates only on success
+    // and restore the input if a later step fails after modifying it.
+    static Point transformInPlace(Proj source, Proj dest, Point point) {
+        double x = point.x;
+        double y = point.y;
+        double z = point.z;
+        double m = point.m;
+        Point result = null;
+        try {
+            result = transformOwned(source, dest, point, false);
+            return result == null ? null : point;
+        } finally {
+            if (result != point) {
+                point.x = result == null ? x : result.x;
+                point.y = result == null ? y : result.y;
+                point.z = result == null ? z : result.z;
+            }
+            point.m = m;
+        }
+    }
+
+    private static Point project(Proj proj, Point p, boolean inverse) {
+        // Subclasses may override forward/inverse or return a different point.
+        if (proj.getClass() == Proj.class && proj.getProjection().getClass() == UTM.class) {
+            UTM utm = (UTM) proj.getProjection();
+            // UTM.forward and inverse produce XYZ. Preserve that contract for downstream
+            // projections. The converter restores the caller's measure at the API boundary.
+            p.m = Double.NaN;
+            return inverse ? utm.inverseInPlace(p) : utm.forwardInPlace(p);
+        }
+        return inverse ? proj.inverse(p) : proj.forward(p);
+    }
+
+    // Both callers supply a writable point. Only the non-mutating API needs a copy.
+    private static Point transformOwned(Proj source, Proj dest, Point p, boolean enforceAxis) {
+        double measure = p.m;
 
         // Validate input coordinates
         CheckSanity.check(p);
@@ -238,8 +276,9 @@ public final class Transform {
         // Step 3: Transform source coordinates to geodetic (lon/lat in radians)
         if ("longlat".equals(srcParams.projName)) {
             // Already in lon/lat, just convert degrees to radians
-            p = new Point(p.x * Values.D2R, p.y * Values.D2R, p.z);
-            p.m = point.m;
+            p.x *= Values.D2R;
+            p.y *= Values.D2R;
+            p.m = measure;
         } else {
             // Apply unit conversion if needed
             if (srcParams.toMeter != null && srcParams.toMeter != 0 && srcParams.toMeter != 1) {
@@ -248,12 +287,20 @@ public final class Transform {
                 double zIn = isGeocent(srcParams)
                     ? p.z * srcParams.toMeter : p.z;
                 p = new Point(p.x * srcParams.toMeter, p.y * srcParams.toMeter, zIn);
-                p.m = point.m;
+                p.m = measure;
             }
             // Inverse projection: projected → geodetic
-            p = source.inverse(p);
-            if (p == null) {
+            Point inverse = project(source, p, true);
+            if (inverse == null) {
                 return null;
+            }
+            // A custom inverse may reuse its own scratch point on the next call.
+            // Keep subsequent mutations and the returned result on our working point.
+            if (inverse != p) {
+                p.x = inverse.x;
+                p.y = inverse.y;
+                p.z = inverse.z;
+                p.m = inverse.m;
             }
         }
 
@@ -271,7 +318,7 @@ public final class Transform {
         // Step 6: Adjust for destination prime meridian offset
         if (destParams.fromGreenwich != null && destParams.fromGreenwich != 0) {
             p = new Point(p.x - destParams.fromGreenwich, p.y, p.z);
-            p.m = point.m;
+            p.m = measure;
         }
 
         // Step 7: Transform geodetic to destination coordinates
@@ -282,11 +329,12 @@ public final class Transform {
                 p.x = destParams.longWrap + ProjMath.adjustLon(p.x - destParams.longWrap);
             }
             // Convert radians to degrees
-            p = new Point(p.x * Values.R2D, p.y * Values.R2D, p.z);
-            p.m = point.m;
+            p.x *= Values.R2D;
+            p.y *= Values.R2D;
+            p.m = measure;
         } else {
             // Forward projection: geodetic → projected
-            p = dest.forward(p);
+            p = project(dest, p, false);
             if (p == null) {
                 return null;
             }

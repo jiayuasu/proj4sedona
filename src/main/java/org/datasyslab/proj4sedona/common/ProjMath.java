@@ -1,6 +1,7 @@
 package org.datasyslab.proj4sedona.common;
 
 import org.datasyslab.proj4sedona.constants.Values;
+import org.datasyslab.proj4sedona.core.Point;
 
 /**
  * Common mathematical functions for projections.
@@ -513,17 +514,22 @@ public final class ProjMath {
      * @return Transformed angle (geodetic latitude)
      */
     public static double gatg(double[] pp, double B) {
-        double cos2B = 2 * Math.cos(2 * B);
+        return gatg(pp, B, Math.cos(2 * B), Math.sin(2 * B));
+    }
+
+    /** As {@link #gatg(double[], double)}, reusing the cosine and sine of twice B. */
+    public static double gatg(double[] pp, double B, double cos2B, double sin2B) {
+        double twiceCos2B = 2 * cos2B;
         int i = pp.length - 1;
         double h1 = pp[i];
         double h2 = 0;
         double h = h1;
         while (--i >= 0) {
-            h = -h2 + cos2B * h1 + pp[i];
+            h = -h2 + twiceCos2B * h1 + pp[i];
             h2 = h1;
             h1 = h;
         }
-        return B + h * Math.sin(2 * B);
+        return B + h * sin2B;
     }
 
     /**
@@ -559,6 +565,13 @@ public final class ProjMath {
      * @return Array [real_result, imaginary_result]
      */
     public static double[] clensCmplx(double[] pp, double argR, double argI) {
+        Point result = new Point(0, 0);
+        clensCmplx(pp, argR, argI, result);
+        return new double[]{result.x, result.y};
+    }
+
+    /** Evaluate the complex Clenshaw sum into the real (x) and imaginary (y) parts of out. */
+    public static void clensCmplx(double[] pp, double argR, double argI, Point out) {
         double sinArgR = Math.sin(argR);
         double cosArgR = Math.cos(argR);
         double sinhArgI = Math.sinh(argI);
@@ -581,7 +594,8 @@ public final class ProjMath {
         }
         r = sinArgR * coshArgI;
         im = cosArgR * sinhArgI;
-        return new double[]{r * hr - im * hi, r * hi + im * hr};
+        out.x = r * hr - im * hi;
+        out.y = r * hi + im * hr;
     }
 
     /**

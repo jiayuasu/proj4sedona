@@ -6,6 +6,7 @@ import org.datasyslab.proj4sedona.core.Proj;
 import org.junit.jupiter.api.Test;
 
 import java.lang.management.ManagementFactory;
+import java.util.function.UnaryOperator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -23,6 +24,47 @@ class TransformAllocationTest {
     private static final int POINTS = 50_000;
     private static final String PARAMETERS =
         " +lat_0=0 +lon_0=9 +k=0.9996 +x_0=500000 +y_0=0 +ellps=GRS80 +units=m +no_defs";
+
+    @Test
+    void inPlaceWebMercatorAndUtmDoNotAllocatePerPoint() {
+        Point source = new Point(-74, 40.72, 75, 345);
+        for (String code : new String[] {"EPSG:3857", "EPSG:32618"}) {
+            Converter converter = Proj4.cachedConverter("EPSG:4326", code);
+            assertNoPerPointAllocation(code + " forward", source, converter::forwardInPlace);
+            assertNoPerPointAllocation(code + " inverse", converter.forward(source), converter::inverseInPlace);
+        }
+        Converter utm = Proj4.cachedConverter("EPSG:4326", "EPSG:32618");
+        for (double longitude : new double[]{-72, -69}) {
+            // Check the zone boundary and a point outside the zone.
+            Point edge = new Point(longitude, 40.72);
+            assertNoPerPointAllocation("UTM edge forward", edge, utm::forwardInPlace);
+            assertNoPerPointAllocation("UTM edge inverse", utm.forward(edge), utm::inverseInPlace);
+        }
+    }
+
+    private static void assertNoPerPointAllocation(String name, Point input, UnaryOperator<Point> transform) {
+        com.sun.management.ThreadMXBean threads = allocationCountingThreads();
+        long thread = Thread.currentThread().getId();
+        Point point = input.copy();
+        double best = Double.MAX_VALUE;
+        // Warm up for three rounds and take the best of the next three.
+        for (int round = 0; round < 6; round++) {
+            double checksum = 0;
+            long before = threads.getThreadAllocatedBytes(thread);
+            for (int i = 0; i < POINTS; i++) {
+                point.x = input.x + (i % 1000) * 1e-6;
+                point.y = input.y;
+                Point result = transform.apply(point);
+                checksum += result.x + result.y;
+            }
+            long bytes = threads.getThreadAllocatedBytes(thread) - before;
+            assertTrue(Double.isFinite(checksum) && checksum != 0);
+            if (round >= 3) {
+                best = Math.min(best, bytes / (double) POINTS);
+            }
+        }
+        assertTrue(best < 1, name + " allocated " + best + " bytes per point");
+    }
 
     @Test
     void capitalsInTheProjectionNameDoNotAllocatePerPoint() {

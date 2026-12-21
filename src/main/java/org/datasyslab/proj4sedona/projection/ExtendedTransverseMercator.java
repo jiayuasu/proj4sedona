@@ -190,6 +190,10 @@ public class ExtendedTransverseMercator implements Projection {
      */
     @Override
     public Point forward(Point p) {
+        return forwardInPlace(new Point(p.x, p.y, p.z));
+    }
+
+    Point forwardInPlace(Point p) {
         if (useApprox) {
             return forwardApprox(p);
         }
@@ -204,12 +208,12 @@ public class ExtendedTransverseMercator implements Projection {
         double cosCe = Math.cos(Ce);
 
         Cn = Math.atan2(sinCn, cosCe * cosCn);
-        Ce = Math.atan2(sinCe * cosCn, Math.hypot(sinCn, cosCn * cosCe));
-        Ce = ProjMath.asinhy(Math.tan(Ce));
+        Ce = ProjMath.asinhy(sinCe * cosCn / Math.hypot(sinCn, cosCn * cosCe));
 
-        double[] tmp = ProjMath.clensCmplx(gtu, 2 * Cn, 2 * Ce);
-        Cn += tmp[0];
-        Ce += tmp[1];
+        // Reuse the point for the real and imaginary parts of the correction.
+        ProjMath.clensCmplx(gtu, 2 * Cn, 2 * Ce, p);
+        Cn += p.x;
+        Ce += p.y;
 
         double x, y;
         if (Math.abs(Ce) <= 2.623395162778) {
@@ -220,7 +224,9 @@ public class ExtendedTransverseMercator implements Projection {
             y = Double.POSITIVE_INFINITY;
         }
 
-        return new Point(x, y, p.z);
+        p.x = x;
+        p.y = y;
+        return p;
     }
 
     /**
@@ -241,7 +247,8 @@ public class ExtendedTransverseMercator implements Projection {
                 // proj4js returns the legacy numeric error sentinel 93 here. The
                 // Point-returning Java API represents the same singularity as a
                 // non-finite coordinate instead of leaking an incompatible type.
-                return new Point(Double.NaN, Double.NaN, p.z);
+                p.x = p.y = Double.NaN;
+                return p;
             }
             x = 0.5 * a * k0 * Math.log((1 + b) / (1 - b)) + x0;
             double temp = cosPhi * Math.cos(deltaLon) / Math.sqrt(1 - b * b);
@@ -265,7 +272,9 @@ public class ExtendedTransverseMercator implements Projection {
             y = a * (k0 * (ml - ml0 + sinPhi * deltaLon * al / 2 * (1 + als / 12 * (5 - t + 9 * c + 4 * cs + als / 30 * (61 + ts - 58 * t + 270 * c - 330 * t * c + als / 56 * (1385 + 543 * ts - ts * t - 3111 * t)))))) + y0;
         }
 
-        return new Point(x, y, p.z);
+        p.x = x;
+        p.y = y;
+        return p;
     }
 
     /**
@@ -273,6 +282,10 @@ public class ExtendedTransverseMercator implements Projection {
      */
     @Override
     public Point inverse(Point p) {
+        return inverseInPlace(new Point(p.x, p.y, p.z));
+    }
+
+    Point inverseInPlace(Point p) {
         if (useApprox) {
             return inverseApprox(p);
         }
@@ -285,27 +298,30 @@ public class ExtendedTransverseMercator implements Projection {
 
         double lon, lat;
         if (Math.abs(Ce) <= 2.623395162778) {
-            double[] tmp = ProjMath.clensCmplx(utg, 2 * Cn, 2 * Ce);
-            Cn += tmp[0];
-            Ce += tmp[1];
-            Ce = Math.atan(ProjMath.sinh(Ce));
+            // Reuse the point for the real and imaginary parts of the correction.
+            ProjMath.clensCmplx(utg, 2 * Cn, 2 * Ce, p);
+            Cn += p.x;
+            Ce += p.y;
 
+            double sinhCe = ProjMath.sinh(Ce);
             double sinCn = Math.sin(Cn);
             double cosCn = Math.cos(Cn);
-            double sinCe = Math.sin(Ce);
-            double cosCe = Math.cos(Ce);
-
-            Cn = Math.atan2(sinCn * cosCe, Math.hypot(sinCe, cosCe * cosCn));
-            Ce = Math.atan2(sinCe, cosCe * cosCn);
+            double h = Math.hypot(sinhCe, cosCn);
+            Ce = Math.atan2(sinhCe, cosCn);
+            Cn = Math.atan2(sinCn, h);
 
             lon = ProjMath.adjustLon(Ce + long0, over);
-            lat = ProjMath.gatg(cgb, Cn);
+            // Recover cos(2*Cn) and sin(2*Cn) from the atan2 inputs (proj4js 1736d6f).
+            double r2 = sinCn * sinCn + h * h;
+            lat = ProjMath.gatg(cgb, Cn, (h * h - sinCn * sinCn) / r2, 2 * sinCn * h / r2);
         } else {
             lon = Double.POSITIVE_INFINITY;
             lat = Double.POSITIVE_INFINITY;
         }
 
-        return new Point(lon, lat, p.z);
+        p.x = lon;
+        p.y = lat;
+        return p;
     }
 
     /**
@@ -354,6 +370,8 @@ public class ExtendedTransverseMercator implements Projection {
             }
         }
 
-        return new Point(lon, lat, p.z);
+        p.x = lon;
+        p.y = lat;
+        return p;
     }
 }

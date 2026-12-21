@@ -1,5 +1,6 @@
 package org.datasyslab.proj4sedona.defs;
 
+import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -9,6 +10,8 @@ import org.datasyslab.proj4sedona.core.Point;
 import org.datasyslab.proj4sedona.core.ProjectionDef;
 import org.datasyslab.proj4sedona.transform.Converter;
 
+import java.io.IOException;
+import java.net.InetSocketAddress;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -61,14 +64,31 @@ class SpatialReferenceFetcherTest {
 
     @Test
     @Timeout(value = 60, unit = TimeUnit.SECONDS)
-    void testFetchProjJson_NonExistent() {
-        // EPSG:999999 should not exist
-        UrlCRSFetcher.FetchResult result = cdnFetcher.fetch("epsg", "999999");
-
-        assertTrue(result.isNotFound(), "Should return NOT_FOUND for non-existent EPSG code");
-        assertNull(result.getBody());
-        assertTrue(cdnFetcher.isInNotFoundCache("epsg", "999999"),
-                "Rolling CDN misses should be cached for the configured TTL");
+    void testFetchProjJson_NonExistent() throws IOException {
+        // A live CDN miss may return a transient HTTP error. Exercise the configured
+        // path and negative-cache policy against a deterministic catalog 404.
+        HttpServer catalog = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        catalog.createContext("/ref/epsg/999999/projjson.json", exchange -> {
+            exchange.sendResponseHeaders(404, -1);
+            exchange.close();
+        });
+        catalog.start();
+        try {
+            UrlCRSFetcher fetcher = UrlCRSFetcher.builder()
+                    .baseUrl("http://127.0.0.1:" + catalog.getAddress().getPort())
+                    .pathTemplate(cdnFetcher.getPathTemplate())
+                    .cacheNotFound(cdnFetcher.isNotFoundCacheEnabled())
+                    .notFoundCacheTtl(cdnFetcher.getNotFoundCacheTtl())
+                    .build();
+            UrlCRSFetcher.FetchResult result = fetcher.fetch("epsg", "999999");
+            assertTrue(result.isNotFound(), "Should return NOT_FOUND for non-existent EPSG code");
+            assertNull(result.getBody());
+            assertTrue(fetcher.isInNotFoundCache("epsg", "999999"),
+                    "Rolling CDN misses should be cached for the configured TTL");
+            assertEquals(0, fetcher.fetch("epsg", "999999").getAttemptCount());
+        } finally {
+            catalog.stop(0);
+        }
     }
 
     @Test

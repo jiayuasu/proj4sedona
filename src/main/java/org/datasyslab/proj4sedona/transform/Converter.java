@@ -26,6 +26,32 @@ public class Converter {
     }
 
     /**
+     * Transform a caller-owned point from source to destination, preserving its measure.
+     * Uses the same projection and precision as {@link #forward(Point)}. Conversions
+     * between built-in WGS 84 and Web Mercator or WGS 84 UTM allocate no objects per
+     * coordinate. Other CRS pairs may allocate intermediate objects.
+     *
+     * @param point input and output coordinates
+     * @return the same point on success, or null if the transformation returned null
+     * @throws IllegalArgumentException if the input x or y is non-finite
+     */
+    public Point forwardInPlace(Point point) {
+        return Transform.transformInPlace(from, to, point);
+    }
+
+    /**
+     * Transform a caller-owned point from destination to source with the same precision
+     * and allocation behavior as {@link #forwardInPlace(Point)}.
+     *
+     * @param point input and output coordinates
+     * @return the same point on success, or null if the transformation returned null
+     * @throws IllegalArgumentException if the input x or y is non-finite
+     */
+    public Point inverseInPlace(Point point) {
+        return Transform.transformInPlace(to, from, point);
+    }
+
+    /**
      * Forward transformation: from source to destination.
      * 
      * @param point Input coordinates in source CRS

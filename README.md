@@ -96,6 +96,30 @@ double[] flatResults = Proj4.transformFlat(
 Converter conv = Proj4.cachedConverter("EPSG:4326", "EPSG:3857");
 ```
 
+### Reusing a coordinate
+
+Use `forwardInPlace` and `inverseInPlace` to reuse a mutable `Point` across vertices.
+They use the same projection and precision as `forward` and `inverse`, including the
+extended Transverse Mercator series for UTM unless you explicitly request `+approx`.
+Both methods preserve the measure and return the caller's point on success.
+
+```java
+Converter utm = Proj4.cachedConverter("EPSG:4326", "EPSG:32618");
+Point point = new Point(-74, 40.72, 75, 345);
+if (utm.forwardInPlace(point) != null && Double.isFinite(point.x) && Double.isFinite(point.y)) {
+    // point.x and point.y are now easting and northing in metres.
+    utm.inverseInPlace(point);
+}
+```
+
+Conversions between built-in WGS 84 and either Web Mercator or WGS 84 UTM allocate
+no temporary objects per vertex. Other CRS pairs may allocate intermediate objects.
+Each thread needs its own point.
+
+As with `forward` and `inverse`, non-finite input x or y raises `IllegalArgumentException`.
+A point outside the projection domain can produce a null result or non-finite coordinates.
+If a transformation returns null or throws, the original point is unchanged.
+
 ### Projection Caching
 
 Avoid repeated parsing overhead with projection caching:
