@@ -290,9 +290,17 @@ public final class Transform {
                 p.m = measure;
             }
             // Inverse projection: projected → geodetic
-            p = project(source, p, true);
-            if (p == null) {
+            Point inverse = project(source, p, true);
+            if (inverse == null) {
                 return null;
+            }
+            // A custom inverse may reuse its own scratch point on the next call.
+            // Keep subsequent mutations and the returned result on our working point.
+            if (inverse != p) {
+                p.x = inverse.x;
+                p.y = inverse.y;
+                p.z = inverse.z;
+                p.m = inverse.m;
             }
         }
 

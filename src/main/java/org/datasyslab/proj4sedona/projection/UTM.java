@@ -104,13 +104,26 @@ public class UTM implements Projection {
         return etmerc.inverse(p);
     }
 
-    /** Project radians to metres using the same series as {@link #forward(Point)}. */
+    /** Apply {@link #forward(Point)} in place, preserving the measure. */
     public Point forwardInPlace(Point p) {
-        return etmerc.forwardInPlace(p);
+        return getClass() == UTM.class
+            ? etmerc.forwardInPlace(p) : copyResult(p, forward(p.copy()));
     }
 
-    /** Invert metres to radians using the same series as {@link #inverse(Point)}. */
+    /** Apply {@link #inverse(Point)} in place, preserving the measure. */
     public Point inverseInPlace(Point p) {
-        return etmerc.inverseInPlace(p);
+        return getClass() == UTM.class
+            ? etmerc.inverseInPlace(p) : copyResult(p, inverse(p.copy()));
+    }
+
+    // Subclasses can modify the input or return a different point. Commit XYZ only on success.
+    private static Point copyResult(Point p, Point result) {
+        if (result == null) {
+            return null;
+        }
+        p.x = result.x;
+        p.y = result.y;
+        p.z = result.z;
+        return p;
     }
 }
