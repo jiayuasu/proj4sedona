@@ -208,8 +208,7 @@ public class ExtendedTransverseMercator implements Projection {
         double cosCe = Math.cos(Ce);
 
         Cn = Math.atan2(sinCn, cosCe * cosCn);
-        Ce = Math.atan2(sinCe * cosCn, Math.hypot(sinCn, cosCn * cosCe));
-        Ce = ProjMath.asinhy(Math.tan(Ce));
+        Ce = ProjMath.asinhy(sinCe * cosCn / Math.hypot(sinCn, cosCn * cosCe));
 
         // Reuse the point for the real and imaginary parts of the correction.
         ProjMath.clensCmplx(gtu, 2 * Cn, 2 * Ce, p);
@@ -303,18 +302,18 @@ public class ExtendedTransverseMercator implements Projection {
             ProjMath.clensCmplx(utg, 2 * Cn, 2 * Ce, p);
             Cn += p.x;
             Ce += p.y;
-            Ce = Math.atan(ProjMath.sinh(Ce));
 
+            double sinhCe = ProjMath.sinh(Ce);
             double sinCn = Math.sin(Cn);
             double cosCn = Math.cos(Cn);
-            double sinCe = Math.sin(Ce);
-            double cosCe = Math.cos(Ce);
-
-            Cn = Math.atan2(sinCn * cosCe, Math.hypot(sinCe, cosCe * cosCn));
-            Ce = Math.atan2(sinCe, cosCe * cosCn);
+            double h = Math.hypot(sinhCe, cosCn);
+            Ce = Math.atan2(sinhCe, cosCn);
+            Cn = Math.atan2(sinCn, h);
 
             lon = ProjMath.adjustLon(Ce + long0, over);
-            lat = ProjMath.gatg(cgb, Cn);
+            // Recover cos(2*Cn) and sin(2*Cn) from the atan2 inputs (proj4js 1736d6f).
+            double r2 = sinCn * sinCn + h * h;
+            lat = ProjMath.gatg(cgb, Cn, (h * h - sinCn * sinCn) / r2, 2 * sinCn * h / r2);
         } else {
             lon = Double.POSITIVE_INFINITY;
             lat = Double.POSITIVE_INFINITY;

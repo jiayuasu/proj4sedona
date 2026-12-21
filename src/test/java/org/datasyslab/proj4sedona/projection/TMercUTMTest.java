@@ -43,6 +43,19 @@ class TMercUTMTest {
         double[] pp = {0.1, 0.01, 0.001, 0.0001, 0.00001, 0.000001};
         double result = ProjMath.gatg(pp, 0.5);
         assertTrue(Double.isFinite(result));
+        assertEquals(result, ProjMath.gatg(pp, 0.5, Math.cos(1), Math.sin(1)));
+    }
+
+    @Test
+    void extendedSeriesAgreesWithProj4js() {
+        // Independent forward and inverse references from proj4js eeb627c (includes 1736d6f).
+        Converter etmerc = Proj4.proj4("EPSG:4326", "+proj=etmerc +datum=WGS84");
+        Point projected = etmerc.forward(new Point(76.7, 0.8));
+        assertEquals(13881431.692808412, projected.x, 1e-8);
+        assertEquals(410701.8628384565, projected.y, 1e-8);
+        Point geographic = etmerc.inverse(new Point(12200000, 400000));
+        assertEquals(72.9616249312743, geographic.x, 1e-12);
+        assertEquals(1.021594125085648, geographic.y, 1e-12);
     }
 
     @Test

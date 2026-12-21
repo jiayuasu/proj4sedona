@@ -514,17 +514,22 @@ public final class ProjMath {
      * @return Transformed angle (geodetic latitude)
      */
     public static double gatg(double[] pp, double B) {
-        double cos2B = 2 * Math.cos(2 * B);
+        return gatg(pp, B, Math.cos(2 * B), Math.sin(2 * B));
+    }
+
+    /** As {@link #gatg(double[], double)}, reusing the cosine and sine of twice B. */
+    public static double gatg(double[] pp, double B, double cos2B, double sin2B) {
+        double twiceCos2B = 2 * cos2B;
         int i = pp.length - 1;
         double h1 = pp[i];
         double h2 = 0;
         double h = h1;
         while (--i >= 0) {
-            h = -h2 + cos2B * h1 + pp[i];
+            h = -h2 + twiceCos2B * h1 + pp[i];
             h2 = h1;
             h1 = h;
         }
-        return B + h * Math.sin(2 * B);
+        return B + h * sin2B;
     }
 
     /**
