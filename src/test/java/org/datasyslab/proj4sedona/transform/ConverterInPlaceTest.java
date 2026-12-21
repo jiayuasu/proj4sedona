@@ -149,6 +149,23 @@ class ConverterInPlaceTest {
     }
 
     @Test
+    void utmInverseSuppliesTheSameIntermediateCoordinatesToCustomProjections() {
+        Proj target = new Proj("EPSG:3857") {
+            @Override
+            public Point forward(Point p) {
+                // UTM.inverse returns XYZ. The converter restores the measure at the end.
+                assertEquals(Double.NaN, p.m);
+                return super.forward(p);
+            }
+        };
+        Converter converter = new Converter(new Proj("EPSG:32618"), target);
+        Point input = new Point(584457, 4508156, 75, 345);
+        Point expected = converter.forward(input);
+        assertEquals(345, expected.m);
+        assertEquals(expected, converter.forwardInPlace(input));
+    }
+
+    @Test
     void projectionFailureRestoresTheOriginalPoint() {
         Proj failing = new Proj("EPSG:32618") {
             @Override
