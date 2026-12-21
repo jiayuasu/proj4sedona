@@ -34,8 +34,8 @@ class TransformAllocationTest {
             assertNoPerPointAllocation(code + " inverse", converter.forward(source), converter::inverseInPlace);
         }
         Converter utm = Proj4.cachedConverter("EPSG:4326", "EPSG:32618");
-        for (double longitude : new double[]{-72.005, -71, -69}) {
-            // Include the transition strip and extended fallback on both sides of the inverse guard.
+        for (double longitude : new double[]{-72, -69}) {
+            // Check the zone boundary and a point outside the zone.
             Point edge = new Point(longitude, 40.72);
             assertNoPerPointAllocation("UTM edge forward", edge, utm::forwardInPlace);
             assertNoPerPointAllocation("UTM edge inverse", utm.forward(edge), utm::inverseInPlace);

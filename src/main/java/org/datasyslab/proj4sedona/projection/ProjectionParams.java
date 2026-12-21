@@ -2,7 +2,6 @@ package org.datasyslab.proj4sedona.projection;
 
 import java.util.Collections;
 import java.util.List;
-import org.datasyslab.proj4sedona.constants.Values;
 import org.datasyslab.proj4sedona.core.CoordinateAxis;
 import org.datasyslab.proj4sedona.core.DatumParams;
 
@@ -272,12 +271,5 @@ public class ProjectionParams {
         if (latTs != null) return latTs;
         if (lat0 != null) return lat0;
         return 0.0;
-    }
-
-    /** Whether a direct WGS 84 projection can skip the datum and prime meridian steps. */
-    public boolean hasWgs84Datum() {
-        return datum != null && datum.isWgs84() && a == Values.SRS_WGS84_SEMIMAJOR
-            && Math.abs(es - Values.SRS_WGS84_ESQUARED) < 1e-15
-            && (fromGreenwich == null || fromGreenwich == 0);
     }
 }

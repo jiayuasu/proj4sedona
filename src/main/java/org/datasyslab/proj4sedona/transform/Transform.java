@@ -9,6 +9,7 @@ import org.datasyslab.proj4sedona.datum.DatumTransform;
 import org.datasyslab.proj4sedona.datum.DatumUtils;
 import org.datasyslab.proj4sedona.common.ProjMath;
 import org.datasyslab.proj4sedona.projection.ProjectionParams;
+import org.datasyslab.proj4sedona.projection.UTM;
 
 /**
  * Core transformation pipeline between two coordinate reference systems.
@@ -195,8 +196,47 @@ public final class Transform {
      * @return The transformed point in destination CRS units, or null if transformation fails
      */
     public static Point transform(Proj source, Proj dest, Point point, boolean enforceAxis) {
-        // Create a copy to avoid modifying the input
-        Point p = point.copy();
+        return transform(source, dest, point, enforceAxis, false);
+    }
+
+    // Projectors may return a different point. Commit its coordinates only on success
+    // and restore the input if a later step fails after modifying it.
+    static Point transformInPlace(Proj source, Proj dest, Point point) {
+        double x = point.x;
+        double y = point.y;
+        double z = point.z;
+        double m = point.m;
+        Point result = null;
+        try {
+            result = transform(source, dest, point, false, true);
+            return result == null ? null : point;
+        } finally {
+            if (result != point) {
+                point.x = result == null ? x : result.x;
+                point.y = result == null ? y : result.y;
+                point.z = result == null ? z : result.z;
+            }
+            point.m = m;
+        }
+    }
+
+    // A subclass can override forward/inverse or return a new point. Only bypass
+    // those methods for the exact built-in UTM implementation.
+    private static boolean isBuiltInUtm(Proj proj) {
+        return proj.getClass() == Proj.class && proj.getProjection().getClass() == UTM.class;
+    }
+
+    private static Point scaleAngles(Point p, double factor, boolean inPlace) {
+        if (!inPlace) {
+            return new Point(p.x * factor, p.y * factor, p.z);
+        }
+        p.x *= factor;
+        p.y *= factor;
+        return p;
+    }
+
+    private static Point transform(Proj source, Proj dest, Point point, boolean enforceAxis, boolean inPlace) {
+        Point p = inPlace ? point : point.copy();
 
         // Validate input coordinates
         CheckSanity.check(p);
@@ -238,7 +278,7 @@ public final class Transform {
         // Step 3: Transform source coordinates to geodetic (lon/lat in radians)
         if ("longlat".equals(srcParams.projName)) {
             // Already in lon/lat, just convert degrees to radians
-            p = new Point(p.x * Values.D2R, p.y * Values.D2R, p.z);
+            p = scaleAngles(p, Values.D2R, inPlace);
             p.m = point.m;
         } else {
             // Apply unit conversion if needed
@@ -251,7 +291,9 @@ public final class Transform {
                 p.m = point.m;
             }
             // Inverse projection: projected → geodetic
-            p = source.inverse(p);
+            p = inPlace && isBuiltInUtm(source)
+                ? ((UTM) source.getProjection()).inverseInPlace(p)
+                : source.inverse(p);
             if (p == null) {
                 return null;
             }
@@ -282,11 +324,13 @@ public final class Transform {
                 p.x = destParams.longWrap + ProjMath.adjustLon(p.x - destParams.longWrap);
             }
             // Convert radians to degrees
-            p = new Point(p.x * Values.R2D, p.y * Values.R2D, p.z);
+            p = scaleAngles(p, Values.R2D, inPlace);
             p.m = point.m;
         } else {
             // Forward projection: geodetic → projected
-            p = dest.forward(p);
+            p = inPlace && isBuiltInUtm(dest)
+                ? ((UTM) dest.getProjection()).forwardInPlace(p)
+                : dest.forward(p);
             if (p == null) {
                 return null;
             }

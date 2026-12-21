@@ -194,11 +194,10 @@ public class ExtendedTransverseMercator implements Projection {
     }
 
     Point forwardInPlace(Point p) {
-        return useApprox ? forwardApprox(p) : forwardExtended(p);
-    }
+        if (useApprox) {
+            return forwardApprox(p);
+        }
 
-    // The point doubles as scratch space for the complex Clenshaw sum.
-    Point forwardExtended(Point p) {
         double Ce = ProjMath.adjustLon(p.x - long0, over);
         double Cn = p.y;
 
@@ -212,6 +211,7 @@ public class ExtendedTransverseMercator implements Projection {
         Ce = Math.atan2(sinCe * cosCn, Math.hypot(sinCn, cosCn * cosCe));
         Ce = ProjMath.asinhy(Math.tan(Ce));
 
+        // Reuse the point for the real and imaginary parts of the correction.
         ProjMath.clensCmplx(gtu, 2 * Cn, 2 * Ce, p);
         Cn += p.x;
         Ce += p.y;
@@ -257,34 +257,24 @@ public class ExtendedTransverseMercator implements Projection {
             if (lat < 0) y = -y;
             y = a * k0 * (y - lat0) + y0;
         } else {
-            double tanPhi = Math.abs(cosPhi) > 1e-10 ? Math.tan(lat) : 0;
-            return forwardSeries(p, deltaLon, sinPhi, cosPhi, tanPhi, en);
+            // Ellipsoidal case
+            double al = cosPhi * deltaLon;
+            double als = al * al;
+            double c = ep2 * cosPhi * cosPhi;
+            double cs = c * c;
+            double tq = Math.abs(cosPhi) > 1e-10 ? Math.tan(lat) : 0;
+            double t = tq * tq;
+            double ts = t * t;
+            double con = 1 - es * sinPhi * sinPhi;
+            al = al / Math.sqrt(con);
+            double ml = ProjMath.pjMlfn(lat, sinPhi, cosPhi, en);
+
+            x = a * (k0 * al * (1 + als / 6 * (1 - t + c + als / 20 * (5 - 18 * t + ts + 14 * c - 58 * t * c + als / 42 * (61 + 179 * ts - ts * t - 479 * t))))) + x0;
+            y = a * (k0 * (ml - ml0 + sinPhi * deltaLon * al / 2 * (1 + als / 12 * (5 - t + 9 * c + 4 * cs + als / 30 * (61 + ts - 58 * t + 270 * c - 330 * t * c + als / 56 * (1385 + 543 * ts - ts * t - 3111 * t)))))) + y0;
         }
 
         p.x = x;
         p.y = y;
-        return p;
-    }
-
-    // Traditional ellipsoidal TM, shared by explicit +approx and bounded WGS84 UTM.
-    Point forwardSeries(Point p, double deltaLon, double sinPhi, double cosPhi,
-            double tanPhi, double[] meridian) {
-        double al = cosPhi * deltaLon;
-        double als = al * al;
-        double c = ep2 * cosPhi * cosPhi;
-        double t = tanPhi * tanPhi;
-        double ts = t * t;
-        al /= Math.sqrt(1 - es * sinPhi * sinPhi);
-        double ml = ProjMath.pjMlfn(p.y, sinPhi, cosPhi, meridian);
-        double x3 = 1 - t + c;
-        double x5 = 5 - 18 * t + ts + 14 * c - 58 * t * c;
-        double x7 = 61 + 179 * ts - ts * t - 479 * t;
-        double y4 = 5 - t + 9 * c + 4 * c * c;
-        double y6 = 61 + ts - 58 * t + 270 * c - 330 * t * c;
-        double y8 = 1385 + 543 * ts - ts * t - 3111 * t;
-        p.x = a * (k0 * al * (1 + als / 6 * (x3 + als / 20 * (x5 + als / 42 * x7)))) + x0;
-        p.y = a * (k0 * (ml - ml0 + sinPhi * deltaLon * al / 2
-            * (1 + als / 12 * (y4 + als / 30 * (y6 + als / 56 * y8))))) + y0;
         return p;
     }
 
@@ -297,11 +287,10 @@ public class ExtendedTransverseMercator implements Projection {
     }
 
     Point inverseInPlace(Point p) {
-        return useApprox ? inverseApprox(p) : inverseExtended(p);
-    }
+        if (useApprox) {
+            return inverseApprox(p);
+        }
 
-    // The point doubles as scratch space for the complex Clenshaw sum.
-    Point inverseExtended(Point p) {
         double Ce = (p.x - x0) / a;
         double Cn = (p.y - y0) / a;
 
@@ -310,6 +299,7 @@ public class ExtendedTransverseMercator implements Projection {
 
         double lon, lat;
         if (Math.abs(Ce) <= 2.623395162778) {
+            // Reuse the point for the real and imaginary parts of the correction.
             ProjMath.clensCmplx(utg, 2 * Cn, 2 * Ce, p);
             Cn += p.x;
             Ce += p.y;
@@ -364,9 +354,17 @@ public class ExtendedTransverseMercator implements Projection {
                 double sinPhi = Math.sin(phi);
                 double cosPhi = Math.cos(phi);
                 double tanPhi = Math.abs(cosPhi) > 1e-10 ? Math.tan(phi) : 0;
-                Point result = inverseSeries(p, x, phi, sinPhi, cosPhi, tanPhi);
-                result.x = ProjMath.adjustLon(result.x, over);
-                return result;
+                double c = ep2 * cosPhi * cosPhi;
+                double cs = c * c;
+                double t = tanPhi * tanPhi;
+                double ts = t * t;
+                con = 1 - es * sinPhi * sinPhi;
+                double d = x * Math.sqrt(con) / k0;
+                double ds = d * d;
+                con = con * tanPhi;
+
+                lat = phi - (con * ds / (1 - es)) * 0.5 * (1 - ds / 12 * (5 + 3 * t - 9 * c * t + c - 4 * cs - ds / 30 * (61 + 90 * t - 252 * c * t + 45 * ts + 46 * c - ds / 56 * (1385 + 3633 * t + 4095 * ts + 1574 * ts * t))));
+                lon = ProjMath.adjustLon(long0 + (d * (1 - ds / 6 * (1 + 2 * t + c - ds / 20 * (5 + 28 * t + 24 * ts + 8 * c * t + 6 * c - ds / 42 * (61 + 662 * t + 1320 * ts + 720 * ts * t)))) / cosPhi), over);
             } else {
                 lat = Math.PI / 2 * ProjMath.sign(y);
                 lon = 0;
@@ -375,26 +373,6 @@ public class ExtendedTransverseMercator implements Projection {
 
         p.x = lon;
         p.y = lat;
-        return p;
-    }
-
-    // Keep longitude unwrapped until the UTM caller has checked the estimated zone.
-    Point inverseSeries(Point p, double x, double phi, double sinPhi, double cosPhi, double tanPhi) {
-        double c = ep2 * cosPhi * cosPhi;
-        double t = tanPhi * tanPhi;
-        double ts = t * t;
-        double con = 1 - es * sinPhi * sinPhi;
-        double d = x * Math.sqrt(con) / k0;
-        double ds = d * d;
-        double x3 = 1 + 2 * t + c;
-        double x5 = 5 + 28 * t + 24 * ts + 8 * c * t + 6 * c;
-        double x7 = 61 + 662 * t + 1320 * ts + 720 * ts * t;
-        double y4 = 5 + 3 * t - 9 * c * t + c - 4 * c * c;
-        double y6 = 61 + 90 * t - 252 * c * t + 45 * ts + 46 * c;
-        double y8 = 1385 + 3633 * t + 4095 * ts + 1574 * ts * t;
-        p.x = long0 + d * (1 - ds / 6 * (x3 - ds / 20 * (x5 - ds / 42 * x7))) / cosPhi;
-        p.y = phi - (con * tanPhi * ds / (1 - es)) * 0.5
-            * (1 - ds / 12 * (y4 - ds / 30 * (y6 - ds / 56 * y8)));
         return p;
     }
 }
